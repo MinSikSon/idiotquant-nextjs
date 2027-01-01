@@ -8,9 +8,7 @@ export const CELL_WIDTH = 44;
 export const CELL_HEIGHT = 38;
 export const OFFSET_X = 34;
 export const OFFSET_Y = 40;
-export const LAND_RISE = 12;
-export const TILE_LIFT = 7;
-export const TILE_TEXT_RISE = 5.6;
+export const TILE_LIFT = 3;
 export const LAND_WIDTH = OFFSET_X + CELL_WIDTH * COLUMNS + 12;
 export const LAND_HEIGHT = OFFSET_Y + CELL_HEIGHT * ROWS + 8;
 

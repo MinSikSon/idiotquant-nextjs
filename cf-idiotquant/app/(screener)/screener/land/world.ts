@@ -1,8 +1,10 @@
-import { LAND_HEIGHT, LAND_IDS, LAND_RISE, LAND_WIDTH, TILE_LIFT, cellCenter, landCenter, tileCorners, type LandId, type Point } from './grid';
+import { bakeContinent, hexesOf, type Continent } from './continent';
+import { COLUMNS, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, ROWS, TILE_LIFT, landCenter, type LandId, type Point } from './grid';
 import { heroImage } from './heroImages';
+import { loadMapArt, loadShips, type MapArt } from './mapArt';
+import { createLife } from './mapLife';
+import { CASTLE, DETAIL, HARBOR, HEX_HEIGHT, HEX_RADIUS, HEX_WIDTH, buildingOn, gloomAt, isAfloat, isIsland, isSea, isSpecial, landCells, landMiddle, landOn, mapCell, pathBetween, seaLane, standing, toLand, toMap } from './realm';
 import { heroStance } from './skills';
-import { boxAround, isSpecial, landCells, paintSoil, sproutDistance } from './soil';
-import { landArt, roadKey } from './terrain';
 
 export type WorldScene = {
     owned: ReadonlySet<LandId>;
@@ -15,91 +17,60 @@ export type WorldScene = {
     hero: LandId;
 };
 export type Eye = Point & { scale: number; width: number; height: number };
-type TileLook = typeof LOOKS[number];
-type Tile = { land: LandId; cell: number; look: TileLook };
-type Coat = { top: string; shine: string; left: string; right: string };
-type Palette = Record<TileLook, Coat> & { sea: string; shade: string; hatch: string; cast: string };
+type Tint = readonly [red: number, green: number, blue: number];
+type Palette = Record<'board' | 'seam' | 'shine' | 'nearEdge' | 'wave' | 'side' | 'cast' | 'special' | 'specialEdge' | 'island' | 'islandEdge' | 'locked' | 'hatch' | 'owned' | 'miniFar' | 'miniNear', string>
+    & { far: string | null; near: Tint; nearGloom: Tint; specialNear: Tint; veil: readonly (readonly [at: number, color: string])[] };
 
-const TILE_GAP = 1.1;
-const TILE_EDGE = 1.3;
-const CORNER = 2;
-const CAST = { x: 7, y: 4 };
-const LOOKS = ['far', 'near', 'special', 'specialNear'] as const;
+const TILE_INSET = 3;
 const LIFT_MS = 70;
-const SPROUT_MS = 900;
-const WALK_MS = { least: 700, most: 1500, perStep: 13 };
-const SPROUT_AFTER = .3;
-const SPROUTS_AT_ONCE = 3;
-const HERO = { width: 20, height: 25, stride: 7, hop: 2.6, lean: .07 };
-const TRAIL_CLEAR = 15;
+const SPREAD_MS = 900;
+const SPREAD_REACH = 620;
+const WALK_MS = { least: 700, most: 2600, perStep: 4.5 };
+const FRESH_AT_ONCE = 3;
+const FRAME_MS = 30;
+const VEIL = { from: 120, to: 980 };
+const HERO = { width: 48, height: 60, x: -22, y: 4, hop: 5, lean: .07 };
+const BOAT_SIZE = .78;
+const TRAIL_CLEAR = 16;
+const TRAIL_STEP = 6;
 const INK = '#0a090c';
+const ROUTE = '#e58a24';
 const PADLOCK = ['..kkkkk..', '.kwwwwwk.', '.kwkkkwk.', '.kwk.kwk.', 'kkkkkkkkk', 'kwwwwwwwk', 'kwwwkwwwk', 'kwwwkwwwk', 'kwwwwwwwk', 'kkkkkkkkk'];
-
 const PALETTES: Record<'light' | 'dark', Palette> = {
     light: {
-        sea: '#dbe5e6', shade: '#bccacd', hatch: '#8a979c', cast: 'rgb(38 58 70 / 20%)',
-        far: { top: '#d3dcde', shine: '#e6eced', left: '#bac6c9', right: '#a2b0b5' }, near: { top: '#ffffff', shine: '#f0f4f4', left: '#ccd7da', right: '#a5b4ba' },
-        special: { top: '#cbc3ea', shine: '#ddd7f3', left: '#b2a8d8', right: '#968bc0' }, specialNear: { top: '#e0d7fb', shine: '#eee9ff', left: '#bcb0e2', right: '#9b8fc8' },
+        board: '#d6dfe6', seam: '#b3c1ca', shine: '#eaf0f4', far: null, near: [255, 250, 240], nearGloom: [30, 32, 18], nearEdge: '#c3cbcf', wave: '#b9c3c8', side: '#c9b795', cast: 'rgb(52 70 84 / 30%)',
+        special: '#d0c1ea', specialEdge: '#b9a8dc', specialNear: [232, 222, 252], island: '#aab1b8', islandEdge: '#8b939b', locked: '#c2cbd1', hatch: '#97a3ab', owned: '#9db87a', miniFar: '#c3ced6', miniNear: '#ffffff',
+        veil: [[0, 'rgb(255 255 255 / 50%)'], [.25, 'rgb(214 223 230 / 0%)'], [.5, 'rgb(96 106 122 / 20%)'], [.75, 'rgb(76 84 100 / 42%)'], [1, 'rgb(62 68 84 / 60%)']],
     },
     dark: {
-        sea: '#121419', shade: '#0a0b0e', hatch: '#14161b', cast: 'rgb(0 0 0 / 42%)',
-        far: { top: '#282c34', shine: '#343943', left: '#1f2329', right: '#181b20' }, near: { top: '#4d5360', shine: '#626978', left: '#383d48', right: '#282c34' },
-        special: { top: '#4a426f', shine: '#5b5285', left: '#393258', right: '#2c2645' }, specialNear: { top: '#7f6fc4', shine: '#9a8be0', left: '#5d5099', right: '#443a74' },
+        board: '#282d36', seam: '#14171c', shine: '#4a5261', far: '#373e4a', near: [84, 91, 105], nearGloom: [16, 16, 14], nearEdge: '#747d8e', wave: '#6c7687', side: '#31363f', cast: 'rgb(0 0 0 / 40%)',
+        special: '#4a426f', specialEdge: '#5f548c', specialNear: [112, 98, 172], island: '#4a505a', islandEdge: '#656d79', locked: '#1b1e24', hatch: '#30353e', owned: '#5d7048', miniFar: '#3a404a', miniNear: '#8b94a4',
+        veil: [[0, 'rgb(120 132 152 / 22%)'], [.25, 'rgb(40 45 54 / 0%)'], [.5, 'rgb(10 11 15 / 16%)'], [.75, 'rgb(8 9 12 / 28%)'], [1, 'rgb(6 7 10 / 40%)']],
     },
 };
 
-const standing = (id: LandId): Point => {
-    const { x, y } = landCenter(id);
-    return id === 'root' ? { x: x - 17, y: y + 30 } : { x: x - 14, y: y + 13 };
-};
-function hexes(cells: readonly number[], { inset = 0, x: right = 0, y: down = 0 } = {}) {
-    const path = new Path2D();
-    for (const cell of cells) {
-        const corners = tileCorners(cell, TILE_GAP + inset).map(({ x, y }) => ({ x: x + right, y: y + down })), [first] = corners, last = corners[5];
-        path.moveTo((first.x + last.x) / 2, (first.y + last.y) / 2);
-        corners.forEach(({ x, y }, index) => { const next = corners[(index + 1) % 6]; path.arcTo(x, y, next.x, next.y, CORNER); });
-        path.closePath();
-    }
-    return path;
-}
-function flatTiles(cells: readonly number[]) {
-    const shine = new Path2D();
-    for (const cell of cells) tileCorners(cell, TILE_GAP + TILE_EDGE / 2).slice(2).forEach(({ x, y }, index) => index ? shine.lineTo(x, y) : shine.moveTo(x, y));
-    return { edge: hexes(cells), face: hexes(cells, { inset: TILE_EDGE }), shine };
-}
-const paintTiles = (context: CanvasRenderingContext2D, { edge, face, shine }: ReturnType<typeof flatTiles>, coat: Coat) => {
-    context.fillStyle = coat.left;
-    context.fill(edge);
-    context.strokeStyle = coat.shine;
-    context.lineWidth = TILE_EDGE;
-    context.stroke(shine);
-    context.fillStyle = coat.top;
-    context.fill(face);
-};
-const paintWalls = (context: CanvasRenderingContext2D, cell: number, height: number, coat: Coat) => {
-    const [right, front, left] = tileCorners(cell, TILE_GAP);
-    for (const [from, to, color] of [[right, front, coat.right], [front, left, coat.left]] as const) {
-        context.fillStyle = color;
-        context.beginPath();
-        context.moveTo(from.x, from.y - height); context.lineTo(to.x, to.y - height); context.lineTo(to.x, to.y); context.lineTo(from.x, from.y);
-        context.fill();
-    }
-};
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const beside = ({ x, y }: Point): Point => ({ x: x + HERO.x, y: y + HERO.y });
 
-export function trailTo(scene: Pick<WorldScene, 'owned' | 'path'>) {
-    const { roads } = landArt(), joined: LandId[] = ['root', ...scene.owned];
-    return [...scene.path].flatMap(land => {
-        const from = joined.findLast(id => roads.has(roadKey(id, land)))!, ends = [landCenter(from), landCenter(land)];
-        joined.push(land);
-        return roads.get(roadKey(from, land))!.line.filter((point, step) => step % 8 === 5 && ends.every(end => Math.hypot(end.x - point.x, end.y - point.y) > TRAIL_CLEAR));
+export function trailTo({ owned, path }: Pick<WorldScene, 'owned' | 'path'>): Point[] {
+    const joined = new Set<LandId>(['root', ...owned]);
+    return [...path].flatMap(land => {
+        const from = [...joined].findLast(id => pathBetween(id, land, next => next === land).length === 2)!;
+        joined.add(land);
+        const ends = [landCenter(from), landCenter(land)], [start, end] = ends, far = Math.hypot(end.x - start.x, end.y - start.y);
+        return Array.from({ length: Math.floor(far / TRAIL_STEP) }, (_, step) => (step + .5) * TRAIL_STEP / far)
+            .map(share => ({ x: start.x + (end.x - start.x) * share, y: start.y + (end.y - start.y) * share }))
+            .filter(point => ends.every(stop => Math.hypot(stop.x - point.x, stop.y - point.y) > TRAIL_CLEAR));
     });
 }
 
-function walkBetween(from: LandId, to: LandId, start: Point) {
-    const road = landArt().roads.get(roadKey(from, to))?.line.slice(12, -12).map(({ x, y }) => ({ x, y: y + 4 })) ?? [];
-    const points = [start, ...road, standing(to)], lengths = points.slice(1).map((point, index) => Math.hypot(point.x - points[index].x, point.y - points[index].y));
-    const total = lengths.reduce((sum, length) => sum + length, 0);
+function walkTo(land: Continent, from: LandId, to: LandId, start: Point) {
+    const route = pathBetween(from, to, id => land.owned.has(id));
+    const points = [start, ...route.slice(1).flatMap((id, index) => {
+        const last = route[index], road = land.roads.get(id), back = land.roads.get(last);
+        return road?.from === last ? road.line : back?.from === id ? back.line.toReversed() : [standing(last), standing(id)];
+    }).map(beside), beside(standing(to))];
+    const lengths = points.slice(1).map((point, index) => Math.hypot(point.x - points[index].x, point.y - points[index].y)), total = lengths.reduce((sum, length) => sum + length, 0);
     return {
         total,
         at(walked: number): Point {
@@ -111,18 +82,25 @@ function walkBetween(from: LandId, to: LandId, start: Point) {
     };
 }
 
+const landAt = (point: Point) => {
+    let nearest = HEX_RADIUS, found: LandId | undefined;
+    for (let cell = 0; cell < COLUMNS * ROWS; cell++) {
+        const middle = mapCell(cell), far = Math.hypot(middle.x - point.x, middle.y - point.y);
+        if (far < nearest) { nearest = far; found = landOn(cell); }
+    }
+    return found;
+};
+
 export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement) {
     const view = canvas.getContext('2d')!, small = mini?.getContext('2d');
-    const soil = document.createElement('canvas');
-    soil.width = LAND_WIDTH; soil.height = LAND_HEIGHT;
-    const soilContext = soil.getContext('2d')!, image = soilContext.createImageData(LAND_WIDTH, LAND_HEIGHT);
     const lifts = new Map<LandId, number>(), faces = new Map<string, HTMLImageElement>();
-    const hero = { ...standing('root'), hop: 0, walked: 0, isLeft: false };
-    let palette = PALETTES.dark, scene: WorldScene | null = null, eye: Eye | null = null, tiles: Tile[] = [], trail: Point[] = [];
-    let grouped: { key: string; ground: ReturnType<typeof groupTiles> } | null = null, sprout: ((now: number) => boolean) | null = null;
-    let sprouting: ReadonlySet<LandId> = new Set(), frame = 0, last = 0;
+    const hero = { ...beside(standing('root')), land: 'root' as LandId, isLeft: false, isWalking: false };
+    let palette = PALETTES.dark, scene: WorldScene | null = null, eye: Eye | null = null, trail: Point[] = [];
+    let art: MapArt | null = null, life: ReturnType<typeof createLife> | null = null, ships: HTMLImageElement | null = null;
+    let land: Continent | null = null, spread: { before: Continent; from: Point; began: number } | null = null, walk: ((now: number) => boolean) | null = null;
+    let board: { key: string; lines: Path2D } | null = null, openedAt: number | null = null, frame = 0, last = 0, isSeen = true, isGone = false;
 
-    const wake = () => { frame ||= requestAnimationFrame(now => { frame = 0; render(now); }); };
+    const wake = () => { frame ||= requestAnimationFrame(now => { frame = 0; if (now - last < FRAME_MS && !walk && !spread) wake(); else render(now); }); };
     const faceOf = (form: string, url: string) => {
         const known = faces.get(form);
         if (known) return known;
@@ -132,91 +110,153 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         faces.set(form, face);
         return face;
     };
-    const raised = () => [...lifts.keys()];
-    function groupTiles() {
-        const isSoil = ({ land }: Tile) => (land === 'root' || scene!.owned.has(land)) && !sprouting.has(land);
-        const flat = tiles.filter(tile => !lifts.has(tile.land) && !isSoil(tile)), locked = flat.filter(tile => scene!.locked.has(tile.land)).map(tile => tile.cell);
-        return {
-            foot: hexes(tiles.map(tile => tile.cell), { y: 1.5 }),
-            looks: LOOKS.map(look => ({ look, shapes: flatTiles(flat.filter(tile => tile.look === look).map(tile => tile.cell)) })),
-            cast: hexes(tiles.filter(isSoil).map(tile => tile.cell), CAST),
-            locked: locked.map(cellCenter), hatched: hexes(locked),
-        };
-    }
-    const lockTiles = (context: CanvasRenderingContext2D, { locked, hatched }: ReturnType<typeof groupTiles>) => {
-        if (!locked.length) return;
-        const lines = new Path2D();
-        for (let x = -LAND_HEIGHT; x < LAND_WIDTH; x += 6) { lines.moveTo(x, LAND_HEIGHT); lines.lineTo(x + LAND_HEIGHT, 0); }
-        context.save();
-        context.clip(hatched);
-        context.strokeStyle = palette.hatch;
-        context.lineWidth = 1.6;
-        context.stroke(lines);
-        context.restore();
-        for (const { x, y } of locked) PADLOCK.forEach((row, j) => [...row].forEach((key, i) => {
+    const isShown = (id: LandId) => !scene!.hidden.has(id);
+    const isOwned = (id: LandId) => id === 'root' || scene!.owned.has(id);
+    const isNear = (id: LandId) => !scene!.locked.has(id) && (scene!.reachable.has(id) || scene!.path.has(id));
+    const middles = (lands: readonly LandId[]) => lands.flatMap(landCells).map(mapCell);
+
+    const drawBoard = (left: number, top: number, right: number, bottom: number) => {
+        const origin = mapCell(0), rows = [Math.floor((top - origin.y) / HEX_HEIGHT) - 1, Math.ceil((bottom - origin.y) / HEX_HEIGHT) + 1], columns = [Math.floor((left - origin.x) / HEX_WIDTH) - 1, Math.ceil((right - origin.x) / HEX_WIDTH) + 1];
+        const key = [...rows, ...columns].join();
+        if (board?.key !== key) {
+            const centers: Point[] = [];
+            for (let row = rows[0]; row <= rows[1]; row++) for (let column = columns[0]; column <= columns[1]; column++) centers.push({ x: origin.x + (column + (row & 1) / 2) * HEX_WIDTH, y: origin.y + row * HEX_HEIGHT });
+            board = { key, lines: hexesOf(centers, HEX_RADIUS) };
+        }
+        for (const [width, color] of [[3.4, palette.shine], [1.7, palette.seam]] as const) {
+            view.lineWidth = width;
+            view.strokeStyle = color;
+            view.stroke(board.lines);
+        }
+        const veil = view.createRadialGradient(CASTLE.x, CASTLE.y + 20, VEIL.from, CASTLE.x, CASTLE.y + 20, VEIL.to);
+        for (const [at, color] of palette.veil) veil.addColorStop(at, color);
+        view.fillStyle = veil;
+        view.fillRect(left, top, right - left, bottom - top);
+    };
+    const drawTile = (centers: readonly Point[], fill: string, edge: string, lineWidth = 2) => {
+        const shape = hexesOf(centers, HEX_RADIUS - TILE_INSET);
+        view.fillStyle = fill;
+        view.fill(shape);
+        view.strokeStyle = edge;
+        view.lineWidth = lineWidth;
+        view.stroke(shape);
+    };
+    const drawLocks = (lands: readonly LandId[]) => {
+        if (!lands.length) return;
+        const centers = middles(lands), size = DETAIL;
+        drawTile(centers, palette.locked, palette.seam);
+        const lines = new Path2D(), tall = LAND_HEIGHT * DETAIL + 200;
+        for (let x = -tall; x < LAND_WIDTH * DETAIL; x += 17) { lines.moveTo(x, tall); lines.lineTo(x + tall, 0); }
+        view.save();
+        view.clip(hexesOf(centers, HEX_RADIUS - TILE_INSET));
+        view.strokeStyle = palette.hatch;
+        view.lineWidth = 4.6;
+        view.stroke(lines);
+        view.restore();
+        for (const { x, y } of centers) PADLOCK.forEach((row, down) => [...row].forEach((key, across) => {
             if (key === '.') return;
-            context.fillStyle = key === 'k' ? INK : '#ffffff';
-            context.fillRect(x - 4.5 + i, y - 5 + j, 1, 1);
+            view.fillStyle = key === 'k' ? INK : '#ffffff';
+            view.fillRect(x + (across - 4.5) * size, y + (down - 5) * size, size, size);
         }));
     };
-    const drawGround = (context: CanvasRenderingContext2D) => {
-        const key = [...raised(), '|', ...sprouting].join();
-        if (grouped?.key !== key) grouped = { key, ground: groupTiles() };
-        const { ground } = grouped;
-        context.lineJoin = 'round';
-        context.fillStyle = context.strokeStyle = palette.shade;
-        context.lineWidth = 3;
-        context.fill(ground.foot);
-        context.stroke(ground.foot);
-        for (const { look, shapes } of ground.looks) paintTiles(context, shapes, palette[look]);
-        lockTiles(context, ground);
-        context.fillStyle = palette.cast;
-        context.fill(ground.cast);
-        context.imageSmoothingEnabled = context.getTransform().a < 1;
-        context.drawImage(soil, 0, -LAND_RISE);
-    };
-    const drawRaised = () => {
-        for (const { land, cell, look } of tiles) {
-            const lift = lifts.get(land);
-            if (lift === undefined) continue;
-            view.fillStyle = palette.cast;
-            view.fill(hexes([cell], { x: 2 + lift * .6, y: 2 + lift * .4 }));
-            paintWalls(view, cell, lift, palette[look]);
-            view.save();
-            view.translate(0, -lift);
-            paintTiles(view, flatTiles([cell]), palette[look]);
-            view.restore();
+    const drawWaveMarks = (id: LandId, lift: number) => {
+        const { x, y } = landMiddle(id);
+        view.strokeStyle = palette.wave;
+        view.lineWidth = 3;
+        view.beginPath();
+        for (const [right, down] of [[-20, -46], [2, -46], [-20, 48], [2, 48]]) {
+            const left = x + right, top = y + down - lift;
+            view.moveTo(left, top);
+            view.quadraticCurveTo(left + 5, top - 7, left + 10, top);
+            view.quadraticCurveTo(left + 15, top + 6, left + 20, top);
         }
+        view.stroke();
+    };
+    const drawTiles = () => {
+        const shown = LAND_IDS.filter(id => isShown(id) && !isOwned(id)), locked = shown.filter(id => scene!.locked.has(id));
+        const near = shown.filter(id => isNear(id) || lifts.has(id) && !scene!.locked.has(id)), far = shown.filter(id => !near.includes(id) && !locked.includes(id));
+        if (palette.far) drawTile(middles(far.filter(id => !isSpecial(id))), palette.far, palette.seam);
+        drawTile(middles(far.filter(isSpecial)), palette.special, palette.specialEdge);
+        if (art && [...scene!.owned].some(isSea)) {
+            const islands = far.filter(isIsland);
+            drawTile(middles(islands), palette.island, palette.islandEdge);
+            view.globalAlpha = .8;
+            for (const put of islands.flatMap(buildingOn)) art.drawGrey(view, put);
+            view.globalAlpha = 1;
+        }
+        drawLocks(locked);
+        for (const id of near) {
+            const lift = (lifts.get(id) ?? 0) * DETAIL, centers = middles([id]), gloom = gloomAt(landMiddle(id)), isOnRoute = scene!.path.has(id);
+            const [red, green, blue] = (isSpecial(id) ? palette.specialNear : palette.near).map((value, index) => Math.round(value - palette.nearGloom[index] * gloom));
+            if (lift) {
+                view.fillStyle = palette.cast;
+                view.fill(hexesOf(centers, HEX_RADIUS - TILE_INSET, { x: 5, y: 7 }));
+                view.fillStyle = palette.side;
+                view.fill(hexesOf(centers, HEX_RADIUS - TILE_INSET));
+            }
+            drawTile(centers.map(({ x, y }) => ({ x, y: y - lift })), `rgb(${red} ${green} ${blue})`, isOnRoute ? ROUTE : palette.nearEdge, isOnRoute ? 4.5 : 2);
+            if (isSea(id)) drawWaveMarks(id, lift);
+        }
+    };
+    const drawContinent = (context: CanvasRenderingContext2D, now: number) => {
+        if (!land) { drawUnpainted(context); return; }
+        const paint = ({ canvas: picture, box }: Continent) => context.drawImage(picture, box.left, box.top);
+        if (!spread) { paint(land); return; }
+        const age = Math.min(1, Math.max(0, (now - spread.began) / SPREAD_MS));
+        paint(spread.before);
+        context.save();
+        context.beginPath();
+        context.arc(spread.from.x, spread.from.y, (1 - (1 - age) ** 2) * SPREAD_REACH, 0, Math.PI * 2);
+        context.clip();
+        paint(land);
+        context.restore();
+        if (age === 1) spread = null;
+    };
+    const drawUnpainted = (context: CanvasRenderingContext2D) => {
+        context.fillStyle = palette.owned;
+        context.fill(hexesOf(middles(['root', ...scene!.owned]), HEX_RADIUS));
     };
     const drawPlan = () => {
-        for (const { x, y } of trail) {
+        for (const { x, y } of trail.map(toMap)) {
             view.fillStyle = INK;
-            view.fillRect(x - 2, y - 2, 5, 5);
+            view.fillRect(x - 7, y - 7, 14, 14);
             view.fillStyle = '#ffffff';
-            view.fillRect(x - 1, y - 1, 3, 3);
+            view.fillRect(x - 4, y - 4, 8, 8);
         }
         for (const id of new Set([...scene!.pins, scene!.selected])) if (id && scene!.path.has(id)) {
-            const { x, y } = landCenter(id), top = y - 24 - (lifts.get(id) ?? 0), mark = new Path2D();
-            mark.moveTo(x - 5, top); mark.lineTo(x - 1, top + 4); mark.lineTo(x + 6, top - 4);
-            view.strokeStyle = INK; view.lineWidth = 5; view.stroke(mark);
-            view.strokeStyle = '#ffffff'; view.lineWidth = 2; view.stroke(mark);
+            const { x, y } = landMiddle(id), top = y - 62 - (lifts.get(id) ?? 0) * DETAIL, mark = new Path2D();
+            mark.moveTo(x - 14, top); mark.lineTo(x - 3, top + 11); mark.lineTo(x + 16, top - 11);
+            view.strokeStyle = INK; view.lineWidth = 14; view.stroke(mark);
+            view.strokeStyle = '#ffffff'; view.lineWidth = 6; view.stroke(mark);
         }
     };
-    const drawHero = () => {
-        const { form } = heroStance(scene!.owned), face = faceOf(form, heroImage(form));
-        view.globalAlpha = .26;
-        view.fillStyle = '#000';
-        view.beginPath();
-        view.ellipse(hero.x, hero.y - LAND_RISE, 7 - hero.hop * .25, 2.6, 0, 0, Math.PI * 2);
-        view.fill();
-        view.globalAlpha = 1;
-        if (!face.complete) return;
-        view.save();
-        view.translate(hero.x, hero.y - LAND_RISE - hero.hop);
-        view.rotate(Math.sin(hero.walked * 26) * HERO.lean);
-        if (hero.isLeft) view.scale(-1, 1);
-        view.drawImage(face, -HERO.width / 2, 1 - HERO.height, HERO.width, HERO.height);
-        view.restore();
+    const drawHero = (now: number) => {
+        const { form } = heroStance(scene!.owned), face = faceOf(form, heroImage(form)), here = landAt({ x: hero.x, y: hero.y - 6 }), isRowing = !!art && !!here && isSea(here) && isOwned(here);
+        const row = (name: 'row' | 'rowfront') => {
+            const height = art!.sprites[name][3] * BOAT_SIZE;
+            view.save();
+            view.translate(hero.x, hero.y + 5 + Math.sin(now / 400) * 1.2);
+            if (hero.isLeft) view.scale(-1, 1);
+            art!.drawPlain(view, { name, x: 0, y: height * .24, size: BOAT_SIZE });
+            view.restore();
+        };
+        if (isRowing) row('row');
+        else {
+            view.fillStyle = 'rgb(0 0 0 / 30%)';
+            view.beginPath();
+            view.ellipse(hero.x, hero.y - 1, 12, 4, 0, 0, Math.PI * 2);
+            view.fill();
+        }
+        if (face.complete) {
+            view.save();
+            view.imageSmoothingEnabled = false;
+            view.translate(hero.x, hero.y - (hero.isWalking ? Math.abs(Math.sin(now / 90)) * HERO.hop : 0));
+            if (hero.isWalking) view.rotate(Math.sin(now / 90) * HERO.lean);
+            if (hero.isLeft) view.scale(-1, 1);
+            view.drawImage(face, -HERO.width / 2, 2 - HERO.height, HERO.width, HERO.height);
+            view.restore();
+        }
+        if (isRowing) row('rowfront');
     };
     const settleLifts = (elapsed: number) => {
         let isMoving = false;
@@ -230,58 +270,82 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         return isMoving;
     };
     function render(now: number) {
-        if (!eye || !scene) return;
-        const elapsed = Math.min(50, Math.max(0, now - last));
+        if (!eye || !scene || isGone) return;
+        const elapsed = Math.min(50, Math.max(0, now - last)), isStill = prefersStill(), beat = isStill ? 0 : now;
         last = now;
-        if (sprout && !sprout(now)) sprout = null;
+        if (walk && !walk(now)) walk = null;
         const isMoving = settleLifts(elapsed);
-        const ratio = Math.min(2, window.devicePixelRatio), width = Math.round(eye.width * ratio), height = Math.round(eye.height * ratio), scale = eye.scale * ratio;
+        const ratio = Math.min(2, window.devicePixelRatio), width = Math.round(eye.width * ratio), height = Math.round(eye.height * ratio), scale = eye.scale * ratio / DETAIL;
         if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
         view.setTransform(1, 0, 0, 1, 0, 0);
-        view.fillStyle = palette.sea;
+        view.fillStyle = palette.board;
         view.fillRect(0, 0, width, height);
-        view.setTransform(scale, 0, 0, scale, Math.round((eye.width / 2 - eye.x * eye.scale) * ratio), Math.round((eye.height / 2 - eye.y * eye.scale) * ratio));
-        drawGround(view);
-        drawRaised();
+        const middle = toMap(eye), across = width / 2 / scale, down = height / 2 / scale;
+        view.setTransform(scale, 0, 0, scale, Math.round(width / 2 - middle.x * scale), Math.round(height / 2 - middle.y * scale));
+        view.imageSmoothingEnabled = true;
+        view.imageSmoothingQuality = 'high';
+        view.lineJoin = 'round';
+        drawBoard(middle.x - across, middle.y - down, middle.x + across, middle.y + down);
+        drawTiles();
+        drawContinent(view, now);
+        const isLively = !!land && !!life && !spread;
+        if (isLively) {
+            life!.drawLand(view, land!, beat);
+            life!.drawSea(view, land!, ships, beat, isStill ? Infinity : elapsed, openedAt);
+        }
         drawPlan();
-        drawHero();
-        if (sprout || isMoving) wake();
+        drawHero(beat);
+        if (isLively) life!.drawSky(view, land!, beat);
+        if (walk || spread || isMoving || isSeen && !isStill && land) wake();
     }
     const drawMini = () => {
-        if (!small) return;
-        small.fillStyle = palette.sea;
+        if (!small || !scene) return;
+        small.setTransform(1, 0, 0, 1, 0, 0);
+        small.fillStyle = palette.board;
         small.fillRect(0, 0, LAND_WIDTH, LAND_HEIGHT);
-        drawGround(small);
+        const zero = toLand({ x: 0, y: 0 });
+        small.setTransform(1 / DETAIL, 0, 0, 1 / DETAIL, zero.x, zero.y);
+        const empty = LAND_IDS.filter(id => isShown(id) && !isOwned(id));
+        for (const [lands, color] of [[empty.filter(id => !isNear(id) && !isSpecial(id)), palette.miniFar], [empty.filter(id => !isNear(id) && isSpecial(id)), palette.special], [empty.filter(isNear), palette.miniNear]] as const) {
+            small.fillStyle = color;
+            small.fill(hexesOf(middles(lands), HEX_RADIUS - TILE_INSET));
+        }
+        small.imageSmoothingQuality = 'high';
+        if (land) small.drawImage(land.canvas, land.box.left, land.box.top); else drawUnpainted(small);
     };
-    const settleSoil = () => {
-        sprouting = new Set();
-        paintSoil(image, scene!.owned);
-        soilContext.putImageData(image, 0, 0);
-        drawMini();
+    const bake = () => {
+        if (!art || !scene) return;
+        land = bakeContinent(art, ['root', ...scene.owned]);
+        if (!ships && (land.owned.has(HARBOR) || land.floats.some(isAfloat))) loadShips().then(image => { ships = image; wake(); }, console.error);
     };
-    const startSprout = (lands: ReadonlySet<LandId>, from: LandId) => {
-        const { distance, farthest } = sproutDistance(scene!.owned, lands), box = boxAround(lands);
-        const walk = walkBetween(from, scene!.hero, { x: hero.x, y: hero.y }), began = performance.now();
-        sprouting = lands;
-        const walkMs = Math.min(WALK_MS.most, Math.max(WALK_MS.least, walk.total * WALK_MS.perStep));
-        paintSoil(image, scene!.owned, { lands, distance, reach: -Infinity, progress: 0 });
-        soilContext.putImageData(image, 0, 0);
+    const settle = () => {
+        spread = null;
+        walk = null;
+        openedAt = null;
+        Object.assign(hero, beside(standing(scene!.hero)), { land: scene!.hero, isLeft: false, isWalking: false });
+    };
+    const startWalk = () => {
+        const route = walkTo(land!, hero.land, scene!.hero, { x: hero.x, y: hero.y }), began = performance.now(), lasts = Math.min(WALK_MS.most, Math.max(WALK_MS.least, route.total * WALK_MS.perStep));
+        hero.land = scene!.hero;
         return (now: number) => {
-            const walked = Math.min(1, Math.max(0, (now - began) / walkMs)), eased = walked < .5 ? 2 * walked ** 2 : 1 - (2 - 2 * walked) ** 2 / 2;
-            const progress = Math.min(1, Math.max(0, (now - began - walkMs * SPROUT_AFTER) / SPROUT_MS)), at = walk.at(eased * walk.total);
-            const isWalking = walked < 1;
-            if (Math.abs(at.x - hero.x) > .05) hero.isLeft = at.x < hero.x;
-            Object.assign(hero, at, { hop: isWalking ? Math.abs(Math.sin(eased * walk.total / HERO.stride)) * HERO.hop : 0, walked: isWalking ? walked : 0 });
-            if (!isWalking && progress === 1) {
-                hero.isLeft = false;
-                settleSoil();
-                return false;
-            }
-            paintSoil(image, scene!.owned, { lands, distance, reach: (1 - (1 - progress) ** 2) * (farthest + 2), progress }, box);
-            soilContext.putImageData(image, 0, 0, box.left, box.top, box.right - box.left, box.bottom - box.top);
-            return true;
+            const share = Math.min(1, Math.max(0, (now - began) / lasts)), at = route.at(share * route.total);
+            if (Math.abs(at.x - hero.x) > .15) hero.isLeft = at.x < hero.x;
+            Object.assign(hero, at, { isWalking: share < 1 });
+            return share < 1;
         };
     };
+
+    loadMapArt().then(loaded => {
+        if (isGone) return;
+        art = loaded;
+        life = createLife(loaded);
+        bake();
+        drawMini();
+        wake();
+    }, console.error);
+    const watcher = new IntersectionObserver(([entry]) => { isSeen = entry.isIntersecting; if (isSeen) wake(); });
+    watcher.observe(canvas);
+
     return {
         look(next: Eye) {
             if (eye && eye.x === next.x && eye.y === next.y && eye.scale === next.scale && eye.width === next.width && eye.height === next.height) return;
@@ -290,29 +354,30 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         },
         dress(theme: 'light' | 'dark') {
             palette = PALETTES[theme];
-            if (scene) drawMini();
+            drawMini();
             wake();
         },
         show(next: WorldScene, fresh: readonly LandId[]) {
-            const from = scene?.hero ?? 'root', isSameLand = !!scene && !fresh.length && scene.owned.size === next.owned.size && [...next.owned].every(id => scene!.owned.has(id));
+            const isSameLand = !!scene && !fresh.length && scene.owned.size === next.owned.size && [...next.owned].every(id => scene!.owned.has(id));
+            const before = land, hadLane = !!scene && seaLane(scene.owned).length > 0;
             scene = next;
-            grouped = null;
             trail = trailTo(next);
-            tiles = LAND_IDS.filter(id => !next.hidden.has(id)).flatMap(land => {
-                const isNear = land === 'root' || next.owned.has(land) || !next.locked.has(land) && (next.reachable.has(land) || next.path.has(land));
-                const look: TileLook = isSpecial(land) ? isNear ? 'specialNear' : 'special' : isNear ? 'near' : 'far';
-                return landCells(land).map(cell => ({ land, cell, look }));
-            });
-            for (const id of raised()) if (next.owned.has(id)) lifts.delete(id);
+            for (const id of lifts.keys()) if (next.owned.has(id)) lifts.delete(id);
             if (next.selected && next.selected !== 'root' && !next.owned.has(next.selected) && !lifts.has(next.selected)) lifts.set(next.selected, 0);
-            if (fresh.length && fresh.length <= SPROUTS_AT_ONCE && !prefersStill()) sprout = startSprout(new Set(fresh), from);
-            else if (!isSameLand) {
-                sprout = null;
-                Object.assign(hero, standing(next.hero), { hop: 0, walked: 0, isLeft: false });
-                settleSoil();
-            } else if (!sprout) drawMini();
+            if (!isSameLand) {
+                bake();
+                arrive(before, fresh, hadLane);
+            }
+            drawMini();
             wake();
         },
-        dispose() { cancelAnimationFrame(frame); },
+        dispose() { isGone = true; watcher.disconnect(); cancelAnimationFrame(frame); },
     };
+
+    function arrive(before: Continent | null, fresh: readonly LandId[], hadLane: boolean) {
+        if (!land || !before || !fresh.length || fresh.length > FRESH_AT_ONCE || prefersStill()) { settle(); return; }
+        spread = { before, from: landMiddle(fresh[0]), began: performance.now() };
+        if (!hadLane && land.lane.length) { openedAt = performance.now() + SPREAD_MS; walk = null; hero.isWalking = false; }
+        else walk = startWalk();
+    }
 }

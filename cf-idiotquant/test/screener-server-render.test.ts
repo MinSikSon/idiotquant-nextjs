@@ -8,12 +8,14 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import * as discovery from '../app/(screener)/screener/discovery.ts';
 import * as grid from '../app/(screener)/screener/land/grid.ts';
+import * as continent from '../app/(screener)/screener/land/continent.ts';
+import * as mapArt from '../app/(screener)/screener/land/mapArt.ts';
 import * as images from '../app/(screener)/screener/land/images.ts';
 import * as rankRace from '../app/(screener)/screener/rankRace.ts';
 import * as starBuild from '../app/(screener)/screener/starBuild.ts';
 
 const require = createRequire(import.meta.url);
-const modules: Record<string, unknown> = { '../discovery': discovery, '../land/grid': grid, '../rankRace': rankRace, '../starBuild': starBuild };
+const modules: Record<string, unknown> = { '../discovery': discovery, '../land/grid': grid, '../land/continent': continent, '../land/mapArt': mapArt, '../rankRace': rankRace, '../starBuild': starBuild };
 
 function load(name: string, pictures: object = images): any {
     const file = ['ts', 'tsx'].map(type => new URL(`../app/(screener)/screener/components/${name}.${type}`, import.meta.url)).find(url => {
@@ -36,7 +38,7 @@ test('땅 그림이 있는 목록도 canvas가 없는 서버에서 그려진다'
 test('모바일 특수 땅 카드는 펼치지 않아도 못 갖게 되는 땅과 점령 여부를 보인다', () => {
     const { PROGRESSION_RECIPE, takeKeystone, takeStar } = discovery;
     const owned = takeStar(PROGRESSION_RECIPE, 'pbr.1' as starBuild.StarNodeId, 99, 'KR');
-    const card = (recipe: discovery.DiscoveryRecipe, points: number, onReset?: () => void) => renderToString(createElement(load('KeystoneCard', { ...images, landImage: String, tileImage: String }).KeystoneCard, {
+    const card = (recipe: discovery.DiscoveryRecipe, points: number, onReset?: () => void) => renderToString(createElement(load('KeystoneCard', { ...images, landImage: String }).KeystoneCard, {
         t: (key: string) => key, id: 'quality', recipe, country: 'KR', points, disabled: false, onChange() {}, onClose() {}, onReset,
         ownedLand: (condition: string) => recipe === owned && condition === 'pbr' ? 'pbr.1' : undefined,
     }));

@@ -5,9 +5,10 @@ import type { ConditionId } from '../build';
 import type { BuildTranslate } from '../buildWords';
 import { KEYSTONES, keystoneCost, keystoneState, takeKeystone, type DiscoveryRecipe, type KeystoneId } from '../discovery';
 import { keystoneLand, type LandId } from '../land/grid';
-import { landImage, tileImage } from '../land/images';
+import { landImage } from '../land/images';
 import { starNodeId } from '../starBuild';
 import { KEYSTONE_STATUS } from './KeystoneSlot';
+import { LandTile } from './LandTile';
 import { SheetHead } from './SheetHead';
 import styles from './landCard.module.css';
 import special from './keystoneCard.module.css';
@@ -39,7 +40,7 @@ export function KeystoneCard({ t, id, recipe, country, points, disabled, ownedLa
 
     return <div className={`${styles.card} ${special.card}`}>
         <SheetHead closeLabel={t('close')} onClose={onClose} />
-        <img alt="" src={tileImage(keystoneLand(id))} className={styles.tile} />
+        <LandTile land={keystoneLand(id)} className={styles.tile} />
         <h3 id="land-title" className={special.name}>{t(`keystones.${id}.name`)}</h3>
         <div className={special.words}>
             <p className="sr-only">{t(`keystones.${id}.gain`)}. {t(`keystones.${id}.cost`)}. {status}</p>

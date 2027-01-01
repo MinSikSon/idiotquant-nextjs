@@ -18,6 +18,7 @@ import { starFrontier, starNode, starNodeId, starPath, type StarNode, type StarN
 import type { SaveState } from '../savedBuild';
 import { castleBuildings } from '../land/castle';
 import { keystoneLand, type LandId } from '../land/grid';
+import { isIsland, seaLane } from '../land/realm';
 import styles from './build.module.css';
 import { CastleSheet } from './CastleSheet';
 import { ConditionRows, type ConditionRow } from './ConditionRows';
@@ -170,6 +171,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     const isOwned = !!selected && nodes.has(selected.id);
     const ownedText = selected && t(recipe.applied?.[selected.condition] === 0 ? 'land.off' : 'land.owned');
     const alongText = alongNames.length > 0 && (pins.length ? alongNames.join(' · ') : t('land.along', { names: alongNames.join(', ') }));
+    const voyageNotes = selected && pendingPath?.length ? [isIsland(selected.id) && t('land.overSea'), !seaLane(nodes).length && seaLane(new Set([...nodes, ...pendingPath])).length > 0 && t('land.laneOpens')].flatMap(note => note || []) : [];
     const planned = pins.length > 0 && t('land.planned', { count: cost });
     const landInfo = selected && selectedSkill && <div className={styles.landInfo}>
         <h3 id="land-title">{planned || levelLabel(selected)}</h3>
@@ -181,6 +183,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
                     {t('nextDrops')} {previewDropped.top.map(row => row.name).join(', ')} {previewDropped.count > previewDropped.top.length && t('droppedMore', { count: previewDropped.count - previewDropped.top.length })}
                 </p>}
                 {alongText && <p>{alongText}</p>}
+                {voyageNotes.length > 0 && <p>{voyageNotes.join(' · ')}</p>}
                 {reward > 0 && <p className={styles.landReward}>{t('land.reward', { points: reward })}</p>}
             </> : <p>{t('land.unreachable')}</p>}
         {!pins.length && <LandYield userId={userId} land={selected.id} nodes={nodes} taking={pendingPath ?? []} />}
@@ -193,7 +196,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     </button>;
     const planLands = pendingRecipe && <button type="button" aria-pressed={planning} className={`service-button ${styles.planLands}`} onClick={() => setPlanning(!planning)}>{t('land.plan')}</button>;
     const landCard = selected && selectedSkill && <LandCard t={t} land={selected.id} name={planned || levelLabel(selected)} shortName={planned || shortName(selected)} changes={countChanges}
-        notes={[isOwned ? ownedText : !pendingRecipe && t('land.unreachable'), alongText, reward > 0 && t('land.reward', { points: reward })].flatMap(note => note || [])}
+        notes={[isOwned ? ownedText : !pendingRecipe && t('land.unreachable'), alongText, ...voyageNotes, reward > 0 && t('land.reward', { points: reward })].flatMap(note => note || [])}
         desc={planned ? undefined : words.levelDesc(selectedSkill, selected.level - 1)} onClose={closePlan}
         plan={pendingRecipe ? { isOn: planning, toggle: () => setPlanning(!planning) } : undefined}
         take={pendingRecipe ? { label: shortfall || t('land.grab', { cost }), isDisabled: cannotTake, run: take } : undefined}>
@@ -248,9 +251,8 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
                 gain: t(`keystones.${recipe.keystone}.badge`), locked: count => t('keystoneLockChip', { count }),
             }}
             labels={{
-                map: t('land.map'), castle: t('land.castle'), mini: t('land.mini'), mine: t('land.mine'), all: t('land.all'),
+                map: t('land.map'), castle: t('land.castle'), mini: t('land.mini'), mine: t('land.mine'), all: t('land.all'), laneOpened: t('land.laneOpened'), laneCourse: t('land.laneCourse'),
                 condition: id => words.icon(id),
-                short: shortName,
                 node: (node, state) => landLabel(levelLabel(node), state),
                 keystoneName,
                 keystone: (id, state) => landLabel(keystoneName(id), state),

@@ -6828,6 +6828,10 @@
       "short": "{points}P short",
       "reward": "+{points}P bonus",
       "unreachable": "No open path leads to this land.",
+      "overSea": "Island across the sea",
+      "laneOpens": "Opens the sea lane",
+      "laneOpened": "The sea lane is open",
+      "laneCourse": "From the trading harbor to the sea gate",
       "labels": {
         "pbr": "PBR {value}",
         "per": "PER {value}",

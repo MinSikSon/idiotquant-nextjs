@@ -9,7 +9,6 @@ import { drawLand, type LandScene } from './scene';
 import type { HeroSkillId } from './skills';
 import { gearGlowPicture } from './gears';
 import { swordPicture } from './swords';
-import { boxAround, paintLands } from './soil';
 import { landArt } from './terrain';
 import type { Material, Plus } from './forge';
 import { materialPicture } from './materials';
@@ -25,22 +24,10 @@ function landPicture(id: LandId): Picture {
     }) };
 }
 
-function tilePicture(id: LandId): Picture {
-    const data = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 4), box = boxAround([id]), painted: Picture['pixels'][number][] = [];
-    paintLands({ data }, new Set([id]), undefined, box);
-    for (let y = box.top; y < box.bottom; y++) for (let x = box.left; x < box.right; x++) {
-        const at = (y * LAND_WIDTH + x) * 4;
-        if (data[at + 3]) painted.push({ x, y, color: [data[at], data[at + 1], data[at + 2]] });
-    }
-    const xs = painted.map(pixel => pixel.x), ys = painted.map(pixel => pixel.y), left = Math.min(...xs), top = Math.min(...ys);
-    return { width: Math.max(...xs) - left + 1, height: Math.max(...ys) - top + 1, pixels: painted.map(({ x, y, color }) => ({ x: x - left, y: y - top, color })) };
-}
-
 export const seaImage = () => cached('sea', () => ({ width: SEA_WIDTH, height: SEA_HEIGHT, pixels: Array.from({ length: SEA_WIDTH * SEA_HEIGHT }, (_, index) => {
     const x = index % SEA_WIDTH, y = Math.floor(index / SEA_WIDTH);
     return { x, y, color: seaColor(x, y) };
 }) }));
-export const tileImage = (id: LandId) => cached(`tile:${id}`, () => tilePicture(id));
 export const landImage = (id: LandId) => cached(`land:${id}`, () => landPicture(id));
 export const relicImage = (id: CollectionStrategy) => cached(`relic:${id}`, () => relicPicture(id));
 export const gearImage = (id: HeroSkillId, plus: Plus) => cached(`gear:${id}:${plus}`, () => gearPicture(id, plus));
