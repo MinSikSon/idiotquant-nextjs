@@ -42,7 +42,7 @@ export function gearedPicture(form: HeroForm, gear: HeroGear): Picture {
     ] };
 }
 
-export const gearDetail = (id: HeroSkillId) => id === 'roe' || id === 'ncav' ? JEWEL_DETAIL : 1;
+export const gearDetail = (id: HeroSkillId) => id === 'roe' || id === 'ncav' || id === 'clean' ? JEWEL_DETAIL : 1;
 
 export function gearPicture(id: HeroSkillId, plus: Plus): Picture {
     const detail = gearDetail(id), size = GEAR_ICON * detail;
