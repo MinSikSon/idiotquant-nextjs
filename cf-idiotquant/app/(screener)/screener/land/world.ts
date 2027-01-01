@@ -292,6 +292,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         if (isLively) {
             life!.drawLand(view, land!, beat);
             life!.drawSea(view, land!, ships, beat, isStill ? Infinity : elapsed, openedAt);
+            life!.drawCarts(view, land!, beat);
         }
         drawPlan();
         drawHero(beat);

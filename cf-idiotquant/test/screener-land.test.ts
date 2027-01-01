@@ -5,6 +5,7 @@ import test from "node:test";
 import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
 import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, CELL_HEIGHT, CELL_WIDTH, cellCenter, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
+import { cartsOn, crossingsFor, trailsFor } from "../app/(screener)/screener/land/links.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
 import { MAP_SPRITES } from "../app/(screener)/screener/land/mapSprites.ts";
 import { buildingOn, castleSteps, gloomAt, isIsland, isSea, isSpecial, landMiddle, laneCourse, pathBetween, seaLane, tileTextShift } from "../app/(screener)/screener/land/realm.ts";
@@ -274,6 +275,25 @@ test("교역 부두와 해상 원정 관문을 점령한 바다로 이어야만 
     const byCaps = seaLane(ownedLands("liquid.1", "liquid.2", "mktcap.6", "mktcap.5"));
     assert.equal(byCaps[0], "liquid.1");
     assert.equal(byCaps.at(-1), "mktcap.5");
+});
+
+test("맞닿은 점령지는 모두 길로 이어지고 바다 건너 먼 땅에는 돌다리가 놓인다", () => {
+    const coast: LandId[] = ["root", "w52.1", "mktcap.1", "mktcap.2", "mktcap.3", "liquid.1", "liquid.2"];
+    const noRoads = new Map();
+    assert.ok(trailsFor(coast, noRoads).some(({ from, to }) => from === "mktcap.1" && to === "mktcap.2"));
+    assert.ok(trailsFor(coast, noRoads).every(({ from, to }) => !isSea(from) && !isSea(to)));
+    const [bridge, ...others] = crossingsFor(coast);
+    assert.deepEqual([bridge.from, bridge.to, bridge.over, others.length], ["w52.1", "mktcap.3", "liquid.2", 0]);
+    assert.deepEqual(crossingsFor(coast.filter(id => id !== "liquid.2")), []);
+    const everywhere = crossingsFor(LAND_IDS);
+    for (const { over } of everywhere) assert.ok(buildingOn(over).every(({ name }) => ["fisher", "explorer", "buoy"].includes(name)), over);
+});
+
+test("수레는 다섯 대까지만 다니고 길이 없으면 없다", () => {
+    const trails = trailsFor(LAND_IDS, new Map());
+    assert.equal(cartsOn(trails).length, 5);
+    assert.equal(cartsOn(trails.slice(0, 1)).length, 1);
+    assert.deepEqual(cartsOn([]), []);
 });
 
 test("벽에 윗부분이 가리는 칸은 이름을 아래로 내린다", () => {
