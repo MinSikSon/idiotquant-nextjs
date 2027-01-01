@@ -10,7 +10,7 @@ export type ForgeFailure = "notReady" | "pastNotReady" | "notOwned" | "short" | 
 type Rolls = () => number;
 
 const STORED_MATERIALS: Record<Material, string> = {
-    yarn: "iron", ingot: "hide", gem: "coin", feather: "feather", coins: "gold", leather: "fur", cloth: "reed", shell: "shell", log: "log",
+    yarn: "iron", ingot: "hide", gem: "coin", spring: "feather", coins: "gold", leather: "fur", cloth: "reed", shell: "shell", log: "log",
 };
 
 const TABLES = [

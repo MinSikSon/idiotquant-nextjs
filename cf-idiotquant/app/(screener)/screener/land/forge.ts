@@ -3,7 +3,7 @@ import { isArmored, isLucky, isShielded, lessCost, moreLogs, moreMain, moreRate,
 import { landSkill, type HeroSkillId } from './skills';
 
 export const LAND_MATERIALS = {
-    pbr: 'yarn', per: 'ingot', ncav: 'gem', w52: 'feather', roe: 'coins', mktcap: 'leather', liquid: 'cloth', clean: 'shell',
+    pbr: 'yarn', per: 'ingot', ncav: 'gem', w52: 'spring', roe: 'coins', mktcap: 'leather', liquid: 'cloth', clean: 'shell',
 } as const satisfies Record<HeroSkillId, string>;
 export const LOG = 'log';
 export type LandMaterial = typeof LAND_MATERIALS[HeroSkillId];
