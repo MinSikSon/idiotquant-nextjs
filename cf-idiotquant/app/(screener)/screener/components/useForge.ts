@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { craftable, enhanceable, makeGear, pastCooldown, pastReadyAt, pickGears, tripCooldown, gearReadyAt, type Enhanced } from '../land/forge';
+import { craftable, enhanceable, makeGear, pastCooldown, pastReadyAt, pickGears, gearCooldown, gearReadyAt, type Enhanced } from '../land/forge';
 import type { HeroSkillId } from '../land/skills';
 import type { ForgeView } from '@/lib/server/forge';
 
@@ -131,10 +131,10 @@ function watchClock(listener: () => void) {
 
 export function useGearWait(forge: Forge | undefined) {
     const now = useSyncExternalStore(watchClock, () => clock.landNow, () => 0) + (forge?.offset ?? 0);
-    return (gear: HeroSkillId) => forge ? Math.min(Math.max(0, gearReadyAt(forge, gear) - now), tripCooldown(forge.gear[gear])) : 0;
+    return (gear: HeroSkillId) => forge ? Math.min(Math.max(0, gearReadyAt(forge, gear) - now), gearCooldown(forge, gear)) : 0;
 }
 
-export const gearShare = (forge: Forge, gear: HeroSkillId, wait: number) => 1 - wait / tripCooldown(forge.gear[gear]);
+export const gearShare = (forge: Forge, gear: HeroSkillId, wait: number) => 1 - wait / gearCooldown(forge, gear);
 
 export function usePastWait(forge: Forge | undefined) {
     const whole = forge ? pastCooldown(forge) : 0;

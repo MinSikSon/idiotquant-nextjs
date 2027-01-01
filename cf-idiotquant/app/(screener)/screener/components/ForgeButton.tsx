@@ -4,7 +4,7 @@ import { useCallback, useEffect, type CSSProperties, type ReactNode } from 'reac
 import Link from 'next/link';
 import type { BuildTranslate } from '../buildWords';
 import { recipeNodes, starCost, type DiscoveryRecipe } from '../discovery';
-import { craftable, enhanceable, enhanceCost, gearLands, GEARS, LAND_MATERIALS, LOG, losesLevel, MAX_PLUS, pastCooldown, RECIPE, successRate, tripCooldown, type Material, type Plus } from '../land/forge';
+import { craftable, enhanceable, enhanceCost, failRefund, gearLands, GEARS, LAND_MATERIALS, LOG, losesLevel, MAX_PLUS, pastCooldown, RECIPE, successRate, tripCooldown, type Material, type Plus } from '../land/forge';
 import { drawGear } from '../land/gears';
 import type { Moment } from '../land/glow';
 import { gearDetail } from '../land/heroes';
@@ -17,6 +17,7 @@ import { useDiscoveryText } from './DiscoveryEditor';
 import { flyFinds, forgeSkillName } from './LandFinds';
 import { ItemStage } from './ItemStage';
 import { filling } from './TimeBar';
+import { soonerHours } from '../land/relicEffects';
 import { canWork, durationText, gearShare, openForge, useForge, useForging, useGearWait, waitText, type Forge, type Forging } from './useForge';
 import { WoodSheet } from './WoodSheet';
 import styles from './forge.module.css';
@@ -26,7 +27,6 @@ const HOUR = 3_600_000;
 const STEPS = Array.from({ length: MAX_PLUS }, (_, index) => index + 1);
 const STEPS_IN_TIER = Array.from({ length: GEAR_STEPS }, (_, step) => step);
 const tierStyle = (plus: number) => ({ '--tier': gearRank(plus).color }) as CSSProperties;
-const restHours = (plus: number) => tripCooldown(plus as Plus) / HOUR;
 const nextGear = (forge: Forge) => GEARS.find(gear => canWork(forge, gear)) ?? GEARS.find(gear => gear in forge.gear) ?? GEARS.find(gear => forge.lands.some(id => landSkill(id) === gear)) ?? GEARS[0];
 
 export function ForgeButton({ userId, ...sheet }: { userId: string | undefined; country: 'KR' | 'US'; recipe: DiscoveryRecipe; onSelectLand: (land: StarNodeId) => void }) {
@@ -65,7 +65,9 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
     const gear = forging.gear ?? nextGear(forge), material = LAND_MATERIALS[gear], plus = forge.gear[gear];
     const target = (plus ?? 0) + 1, made = plus !== undefined, maxed = plus === MAX_PLUS;
     const name = t(`hero.gear.${gear}.name`), landKind = forgeSkillName(t, gear), materialName = (id: Material) => t(`forge.materials.${id}`);
-    const sources = gearLands(forge.lands, gear);
+    const sources = gearLands(forge.lands, gear), { relics } = forge;
+    const restHours = (plus: number) => tripCooldown(plus as Plus, soonerHours(relics, gear)) / HOUR;
+    const onFail = (step: number) => losesLevel(step, relics) ? t('forge.drop') : failRefund(step, relics) ? t('forge.keptSome', { count: enhanceCost(step, relics) - failRefund(step, relics) }) : t('forge.kept');
     const unsaved = !sources.length && [...recipeNodes(recipe)].some(id => landSkill(id) === gear);
     const striking = outcome?.kind === 'striking', shown = outcome?.gear === gear ? outcome.kind : undefined;
     const collect = (gears: HeroSkillId[]) => { flyFinds(gears); pick(gears); };
@@ -91,7 +93,7 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
     const button = maxed ? <button type="button" className={primary} disabled>{t('forge.maxed')}</button>
         : made ? shown === 'striking' || enhanceable(forge, gear)
             ? <button type="button" className={`${primary} ${styles.go}`} data-down={shown === 'striking' || undefined} aria-disabled={striking || undefined} onClick={() => enhance(gear)}>
-                {t('forge.enhance', { plus: target })}<span><img alt={materialName(material)} src={materialImage(material)} />{enhanceCost(target)}</span></button>
+                {t('forge.enhance', { plus: target })}<span><img alt={materialName(material)} src={materialImage(material)} />{enhanceCost(target, relics)}</span></button>
             : lacking(material)
         : craftable(forge, gear) ? <button type="button" className={primary} onClick={() => craft(gear)}>{t('forge.make', { name })}</button>
         : lacking(forge.materials[material] < RECIPE.main ? material : LOG);
@@ -113,10 +115,10 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
                 <h3>{name}{made && ` +${plus}`}</h3>
                 {maxed ? <p>{t('forge.maxedInfo', { land: landKind, hours: restHours(MAX_PLUS) })}</p>
                     : made ? <>
-                        <Need material={material} have={forge.materials[material]} need={enhanceCost(target)} />
+                        <Need material={material} have={forge.materials[material]} need={enhanceCost(target, relics)} />
                         <dl>
-                            <div><dt>{t('forge.rate')}</dt><dd data-tone={successRate(target) >= 80 ? 'good' : successRate(target) >= 50 ? 'mid' : 'bad'}>{successRate(target)}%</dd></div>
-                            <div><dt>{t('forge.onFail')}</dt><dd data-tone={losesLevel(target) ? 'bad' : undefined}>{t(losesLevel(target) ? 'forge.drop' : 'forge.kept')}</dd></div>
+                            <div><dt>{t('forge.rate')}</dt><dd data-tone={successRate(target, relics) >= 80 ? 'good' : successRate(target, relics) >= 50 ? 'mid' : 'bad'}>{successRate(target, relics)}%</dd></div>
+                            <div><dt>{t('forge.onFail')}</dt><dd data-tone={losesLevel(target, relics) ? 'bad' : undefined}>{onFail(target)}</dd></div>
                             <div><dt>{t('forge.every')}</dt><dd>{t('forge.everyChange', { from: restHours(target - 1), to: restHours(target) })}</dd></div>
                             <div><dt>{t('forge.past')}</dt><dd>{durationText(t, pastAfter) || t('forge.noWait')}{pastSaved > 0 && ` (−${durationText(t, pastSaved)})`}</dd></div>
                         </dl>
@@ -135,7 +137,7 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
             <table>
                 <thead><tr>{(['step', 'rate', 'cost', 'fail'] as const).map(key => <th key={key} scope="col">{t(`forge.rateHead.${key}`)}</th>)}</tr></thead>
                 <tbody>{STEPS.map(step => <tr key={step} aria-current={step === target || undefined}>
-                    <td>+{step}</td><td>{successRate(step)}%</td><td>{t('forge.count', { count: enhanceCost(step) })}</td><td data-tone={losesLevel(step) ? 'bad' : undefined}>{t(losesLevel(step) ? 'forge.drop' : 'forge.kept')}</td>
+                    <td>+{step}</td><td>{successRate(step, relics)}%</td><td>{t('forge.count', { count: enhanceCost(step, relics) })}</td><td data-tone={losesLevel(step, relics) ? 'bad' : undefined}>{onFail(step)}</td>
                 </tr>)}</tbody>
             </table>
         </details>

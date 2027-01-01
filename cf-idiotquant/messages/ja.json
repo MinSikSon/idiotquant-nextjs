@@ -6986,7 +6986,9 @@
       "bonus": "ボーナス +{points}P",
       "keep": "遺物を受け取る",
       "strategy": "戦略",
-      "unmade": "未製作"
+      "unmade": "未製作",
+      "effect": "効果",
+      "effectSave": "保存すると適用"
     },
     "castle": {
       "conditions": "占領した条件 {count}個",
@@ -7003,79 +7005,98 @@
     "relics": {
       "ncav": {
         "name": "尽きない金貨の袋",
-        "reason": "会社を清算してもお金が残ります"
+        "reason": "会社を清算してもお金が残ります",
+        "effect": "金貨を拾うと2個多い"
       },
       "near_ncav": {
         "name": "金貨の小袋",
-        "reason": "清算価値にほぼ届く値段です"
+        "reason": "清算価値にほぼ届く値段です",
+        "effect": "金貨を拾うと1個多い"
       },
       "graham_net_net": {
         "name": "古代の鍵",
-        "reason": "グレアムの古い方法です"
+        "reason": "グレアムの古い方法です",
+        "effect": "宝石を拾うと2個多い"
       },
       "low_pbr": {
         "name": "鋼の兜",
-        "reason": "資産より安く買います"
+        "reason": "資産より安く買います",
+        "effect": "鉄の塊を拾うと1個多い"
       },
       "low_per": {
         "name": "魔法の砂時計",
-        "reason": "利益で早く元が取れます"
+        "reason": "利益で早く元が取れます",
+        "effect": "すべての素材が1時間早く出る"
       },
       "s_rim": {
         "name": "水晶玉",
-        "reason": "これからの利益を見通します"
+        "reason": "これからの利益を見通します",
+        "effect": "強化の成功率 +3%p"
       },
       "balanced_value": {
         "name": "均衡の双剣",
-        "reason": "資産と利益を一緒に見ます"
+        "reason": "資産と利益を一緒に見ます",
+        "effect": "剣が縮める時間 10秒 → 15秒"
       },
       "graham_number": {
         "name": "知恵の書",
-        "reason": "グレアムが決めた値段を守ります"
+        "reason": "グレアムが決めた値段を守ります",
+        "effect": "遠征の経験 40 → 45"
       },
       "magic_formula": {
         "name": "魔法使いの杖",
-        "reason": "良い会社を安く選ぶ公式です"
+        "reason": "良い会社を安く選ぶ公式です",
+        "effect": "+6から強化の成功率 +5%p"
       },
       "quality_value": {
         "name": "王の冠",
-        "reason": "よく稼ぐ会社だけを残します"
+        "reason": "よく稼ぐ会社だけを残します",
+        "effect": "土地が3か所以上の素材は2個多い"
       },
       "extreme_value": {
         "name": "鉱夫のつるはし",
-        "reason": "一番安い所まで掘り下げます"
+        "reason": "一番安い所まで掘り下げます",
+        "effect": "鉄の塊と宝石を拾うと1個ずつ多い"
       },
       "contrarian_value": {
         "name": "逆さの羅針盤",
-        "reason": "みんなが去った方へ進みます"
+        "reason": "みんなが去った方へ進みます",
+        "effect": "素材を拾うと丸太が2個多い"
       },
       "profitable_bottom": {
         "name": "四つ葉のクローバー",
-        "reason": "底値でも利益を出します"
+        "reason": "底値でも利益を出します",
+        "effect": "土地ごとに素材がいつも3個"
       },
       "cash_quality": {
         "name": "枯れない水筒",
-        "reason": "現金が減りません"
+        "reason": "現金が減りません",
+        "effect": "布と甲羅が2時間早く出る"
       },
       "high_return_value": {
         "name": "黄金の蹄鉄",
-        "reason": "資本を速く増やします"
+        "reason": "資本を速く増やします",
+        "effect": "過去への旅に1分早く出られる"
       },
       "asset_quality": {
         "name": "宝石の指輪",
-        "reason": "しっかりした資産があります"
+        "reason": "しっかりした資産があります",
+        "effect": "強化の素材が1個少ない（最低1個）"
       },
       "defensive_value": {
         "name": "守護の盾",
-        "reason": "小さく危ない会社を防ぎます"
+        "reason": "小さく危ない会社を防ぎます",
+        "effect": "強化に失敗すると素材が半分戻る"
       },
       "margin_of_safety": {
         "name": "安全の鎧",
-        "reason": "外れても傷が浅いです"
+        "reason": "外れても傷が浅いです",
+        "effect": "+6と+7は失敗しても下がらない"
       },
       "profitable_value": {
         "name": "勇気の勲章",
-        "reason": "着実に利益を出す会社です"
+        "reason": "着実に利益を出す会社です",
+        "effect": "出席の経験 10 → 11"
       }
     },
     "stockRank": "順位",
@@ -7182,7 +7203,8 @@
         "every": "{hours}時間ごと",
         "after": "{time}後",
         "now": "今拾える"
-      }
+      },
+      "keptSome": "素材が{count}個だけ減る"
     },
     "keystoneFinal": "一度選ぶと元に戻せません。このキーストーンと合わない土地は占領できなくなります。",
     "leftPoints": "残りポイント"

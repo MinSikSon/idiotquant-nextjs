@@ -1,4 +1,6 @@
 import { ATTENDANCE_XP } from "@/lib/attendance";
+import { moreAttendanceXp } from "@/app/(screener)/screener/land/relicEffects";
+import { savedLands } from "@/lib/server/savedLands";
 
 type D1Statement = { run: () => Promise<unknown>; first: <T>() => Promise<T | null> };
 type D1DatabaseLike = { prepare: (query: string) => D1Statement & { bind: (...values: unknown[]) => D1Statement } };
@@ -20,10 +22,11 @@ export async function checkIn(userId: string, day: string): Promise<{ xp: number
     const db = database();
     if (!db) return null;
     await ensureTable(db);
+    const gained = ATTENDANCE_XP + moreAttendanceXp((await savedLands(db, userId)).relics);
     const added = await db.prepare(`INSERT INTO user_attendance (user_id, xp, last_day) VALUES (?, ?, ?)
         ON CONFLICT(user_id) DO UPDATE SET xp = xp + excluded.xp, last_day = excluded.last_day WHERE last_day <> excluded.last_day
-        RETURNING xp`).bind(userId, ATTENDANCE_XP, day).first<{ xp: number }>();
-    if (added) return { xp: added.xp, gained: ATTENDANCE_XP };
+        RETURNING xp`).bind(userId, gained, day).first<{ xp: number }>();
+    if (added) return { xp: added.xp, gained };
     return { xp: await attendanceXp(userId), gained: 0 };
 }
 

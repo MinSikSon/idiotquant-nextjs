@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, takeStar } from '../app/(screener)/screener/discovery.ts';
-import { craftable, emptyMaterials, enhanceable, enhanceResult, gearMain, gearReadyAt, makeGear, pickGears, tripMain, GEARS, LAND_MATERIALS, MATERIALS, MAX_PLUS, pastCooldown, pastReadyAt, RECIPE, successRate, tripCooldown, type ForgeState, type Plus } from '../app/(screener)/screener/land/forge.ts';
+import { craftable, emptyMaterials, enhanceable, enhanceCost, enhanceResult, failRefund, gearCooldown, gearMain, losesLevel, swordSaving, gearReadyAt, makeGear, pickGears, tripMain, GEARS, LAND_MATERIALS, MATERIALS, MAX_PLUS, pastCooldown, pastReadyAt, RECIPE, successRate, tripCooldown, type ForgeState, type Plus } from '../app/(screener)/screener/land/forge.ts';
+import { moreAttendanceXp, moreJournalXp } from '../app/(screener)/screener/land/relicEffects.ts';
 import { landSkill } from '../app/(screener)/screener/land/skills.ts';
 import { STAR_NODES, type StarNodeId } from '../app/(screener)/screener/starBuild.ts';
 import type { ExpeditionDatabase } from '../lib/server/expedition.ts';
@@ -212,4 +213,42 @@ test('서버는 출석 레벨의 검만큼 과거 여행을 앞당기고 그만�
     assert.equal((await leavePast(db, 'me', now) as ForgeView).sword, 5);
     assert.equal(await leavePast(db, 'me', now + 10 * MINUTE - 40_001), 'pastNotReady');
     assert.equal((await leavePast(db, 'me', now + 10 * MINUTE - 40_000) as ForgeView).past, now + 10 * MINUTE - 40_000);
+});
+
+test('유물은 줍는 개수와 기다리는 시간을 바꾸고 못 찾으면 아무것도 바꾸지 않는다', () => {
+    const roe: StarNodeId[] = ['roe.1', 'roe.2'], plain = gearMain({}, roe, 'roe');
+    assert.equal(gearMain({}, roe, 'roe', []), plain);
+    assert.equal(gearMain({}, roe, 'roe', ['near_ncav', 'ncav']), plain + 3);
+    assert.equal(gearMain({}, roe, 'roe', ['quality_value']), plain);
+    assert.equal(gearMain({}, [...roe, 'roe.3'], 'roe', ['quality_value']), gearMain({}, [...roe, 'roe.3'], 'roe') + 2);
+    assert.equal(gearMain({}, [...roe, 'roe.3'], 'roe', ['profitable_bottom']), 9);
+    assert.equal(gearMain({}, [], 'roe', ['ncav', 'quality_value']), 0);
+    assert.equal(gearCooldown({ gear: { roe: 9 }, relics: ['low_per', 'cash_quality'] }, 'roe'), 5 * HOUR);
+    assert.equal(gearCooldown({ gear: { liquid: 9 }, relics: ['low_per', 'cash_quality'] }, 'liquid'), 3 * HOUR);
+    assert.equal(pastCooldown({ gear: {}, sword: 1, relics: ['high_return_value'] }), 9 * MINUTE);
+    assert.equal(swordSaving(5, ['balanced_value']), 60_000);
+    assert.deepEqual([moreJournalXp([]), moreJournalXp(['graham_number']), moreAttendanceXp([]), moreAttendanceXp(['profitable_value'])], [0, 5, 0, 1]);
+});
+
+test('강화 유물은 확률·재료·하락을 도와도 100%를 넘거나 공짜가 되지 않는다', () => {
+    assert.deepEqual([successRate(1, ['s_rim']), successRate(5, ['s_rim', 'magic_formula']), successRate(9, ['s_rim', 'magic_formula'])], [100, 83, 38]);
+    assert.deepEqual([enhanceCost(1, ['asset_quality']), enhanceCost(9, ['asset_quality'])], [1, 8]);
+    assert.deepEqual([failRefund(9), failRefund(9, ['defensive_value']), failRefund(2, ['defensive_value', 'asset_quality'])], [0, 4, 0]);
+    assert.deepEqual([5, 6, 7, 8].map(target => losesLevel(target, ['margin_of_safety'])), [false, false, false, true]);
+    assert.deepEqual(enhanceResult(6, .99, ['margin_of_safety']), { kind: 'kept', plus: 6 });
+});
+
+test('서버는 저장한 빌드에서 유물을 읽고 화면에서 바로 더한 개수와 똑같이 준다', async t => {
+    const lands: StarNodeId[] = ['pbr.1', 'per.1', 'profit.1', 'clean.1', 'per.2', 'per.3', 'per.4', 'outlier.1', 'pbr.2', 'pbr.3', 'pbr.4', 'pbr.5', 'pbr.6'];
+    const db = forgeDb(t, lands), now = Date.UTC(2027, 0, 1), before = await forgeState(db, 'me', now);
+    for (const id of ['low_pbr', 'defensive_value', 'balanced_value'] as const) assert.ok(before.relics.includes(id), id);
+    assert.ok(!before.relics.includes('ncav'));
+    const picked = await pickMaterials(db, 'me', ['per', 'pbr'], now) as ForgeView;
+    assert.deepEqual(picked, pickGears(before, ['per', 'pbr'], now));
+    assert.equal(picked.materials.ingot, gearMain({}, before.lands, 'per') + 1);
+    await craftGear(db, 'me', 'pbr', now);
+    await db.prepare("UPDATE screener_forge_gear SET plus = 3 WHERE gear = 'pbr'").run();
+    const { state, result } = await enhanceGear(db, 'me', 'pbr', always(.99), now) as { state: ForgeView; result: unknown };
+    assert.deepEqual(result, { kind: 'kept', plus: 3 });
+    assert.equal(state.materials.yarn, picked.materials.yarn - RECIPE.main - 2);
 });
