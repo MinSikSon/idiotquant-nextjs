@@ -1,19 +1,18 @@
 import { SEA_HEIGHT, SEA_WIDTH, seaColor } from './sea';
 import type { CollectionStrategy } from '../discovery';
 import { LAND_HEIGHT, LAND_WIDTH, landCenter, type LandId } from './grid';
-import { gearPicture, type HeroGear } from './heroes';
+import { gearPicture } from './heroes';
 import { cached, paintedUrl } from './heroImages';
 import type { Picture } from './drawing';
 import { relicPicture } from './relics';
 import { drawLand, type LandScene } from './scene';
-import type { HeroForm, HeroSkillId } from './skills';
+import type { HeroSkillId } from './skills';
 import { gearGlowPicture } from './gears';
 import { swordPicture } from './swords';
 import { landArt } from './terrain';
 import type { Material, Plus } from './forge';
 import { materialPicture, whetstonePicture } from './materials';
 import { foePicture } from './foes';
-import { battlePicture } from './battleHero';
 import type { ExpeditionLocation } from '@/lib/staminaExpedition';
 
 export { gearedImage, heroImage } from './heroImages';
@@ -38,6 +37,5 @@ export const gearGlowImage = (id: HeroSkillId, plus: Plus) => cached(`gearGlow:$
 export const swordImage = (level: number) => cached(`sword:${level}`, () => swordPicture(level));
 export const materialImage = (material: Material) => cached(`material:${material}`, () => materialPicture(material));
 export const whetstoneImage = () => cached('whetstone', whetstonePicture);
-export const battleImage = (form: HeroForm, gear: HeroGear, sword: number) => cached(`battle:${form}:${sword}:${JSON.stringify(gear)}`, () => battlePicture(form, gear, sword));
 export const foeImage = (location: ExpeditionLocation) => cached(`foe:${location}`, () => foePicture(location));
 export const landMapImage = (scene: LandScene) => paintedUrl(LAND_WIDTH, LAND_HEIGHT, image => drawLand(image, landArt(), scene));

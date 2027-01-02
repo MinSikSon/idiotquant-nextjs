@@ -1,6 +1,7 @@
 import { bakeContinent, hexesOf, type Continent } from './continent';
 import { ISLE_CELL, COLUMNS, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, ROWS, TILE_LIFT, landCenter, type LandId, type Point } from './grid';
-import { heroImage } from './heroImages';
+import { gearedImage } from './heroImages';
+import { facingAlong, turnsOnMap, type Facing, type HeroGear } from './heroes';
 import { loadMapArt, loadShips, type MapArt } from './mapArt';
 import { bakeIsle, type Isle } from './isle';
 import { createLife, type Exhibit } from './mapLife';
@@ -18,6 +19,7 @@ export type WorldScene = {
     selected: LandId | null;
     pins: readonly LandId[];
     hero: LandId;
+    gear?: HeroGear;
     relics?: readonly Exhibit[];
     isle?: Isle;
     portals?: readonly Portal[];
@@ -36,7 +38,7 @@ const FRESH_AT_ONCE = 3;
 const FRAME_MS = 30;
 const NO_VEINS: ReadonlyMap<VeinKind, number> = new Map();
 const VEIL = { from: 120, to: 980 };
-const HERO = { width: 48, height: 60, x: -22, y: 4, hop: 5, lean: .07 };
+const HERO = { width: 68, height: 80, middle: 24, foot: 76, x: -22, y: 4, hop: 5, lean: .07, ahead: 10 };
 const BOAT_SIZE = .78;
 const TRAIL_CLEAR = 16;
 const TRAIL_STEP = 6;
@@ -101,20 +103,20 @@ const landAt = (point: Point) => {
 export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement) {
     const view = canvas.getContext('2d')!, small = mini?.getContext('2d');
     const lifts = new Map<LandId, number>(), faces = new Map<string, HTMLImageElement>();
-    const hero = { ...beside(standing('root')), land: 'root' as LandId, isLeft: false, isWalking: false };
+    const hero = { ...beside(standing('root')), land: 'root' as LandId, facing: 'S' as Facing, isWalking: false };
     let palette = PALETTES.dark, scene: WorldScene | null = null, eye: Eye | null = null, trail: Point[] = [];
     let art: MapArt | null = null, life: ReturnType<typeof createLife> | null = null, ships: HTMLImageElement | null = null;
     let land: Continent | null = null, spread: { before: Continent; from: Point; began: number } | null = null, walk: ((now: number) => boolean) | null = null;
     let board: { key: string; lines: Path2D } | null = null, openedAt: number | null = null, veinsOpenedAt: ReadonlyMap<VeinKind, number> = new Map(), frame = 0, last = 0, isSeen = true, isGone = false;
 
     const wake = () => { frame ||= requestAnimationFrame(now => { frame = 0; if (now - last < FRAME_MS && !walk && !spread) wake(); else render(now); }); };
-    const faceOf = (form: string, url: string) => {
-        const known = faces.get(form);
+    const faceOf = (url: string) => {
+        const known = faces.get(url);
         if (known) return known;
         const face = new Image();
         face.onload = wake;
         face.src = url;
-        faces.set(form, face);
+        faces.set(url, face);
         return face;
     };
     const isShown = (id: LandId) => !scene!.hidden.has(id);
@@ -238,12 +240,12 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         }
     };
     const drawHero = (now: number) => {
-        const { form } = heroStance(scene!.owned), face = faceOf(form, heroImage(form)), here = landAt({ x: hero.x, y: hero.y - 6 }), isRowing = !!art && !!here && isSea(here) && isOwned(here);
+        const { form } = heroStance(scene!.owned), face = faceOf(gearedImage(form, turnsOnMap(scene!.gear ?? {}), hero.facing)), here = landAt({ x: hero.x, y: hero.y - 6 }), isRowing = !!art && !!here && isSea(here) && isOwned(here);
         const row = (name: 'row' | 'rowfront') => {
             const height = art!.sprites[name][3] * BOAT_SIZE;
             view.save();
             view.translate(hero.x, hero.y + 5 + Math.sin(now / 400) * 1.2);
-            if (hero.isLeft) view.scale(-1, 1);
+            if (hero.facing.includes('W')) view.scale(-1, 1);
             art!.drawPlain(view, { name, x: 0, y: height * .24, size: BOAT_SIZE });
             view.restore();
         };
@@ -259,8 +261,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
             view.imageSmoothingEnabled = false;
             view.translate(hero.x, hero.y - (hero.isWalking ? Math.abs(Math.sin(now / 90)) * HERO.hop : 0));
             if (hero.isWalking) view.rotate(Math.sin(now / 90) * HERO.lean);
-            if (hero.isLeft) view.scale(-1, 1);
-            view.drawImage(face, -HERO.width / 2, 2 - HERO.height, HERO.width, HERO.height);
+            view.drawImage(face, -HERO.middle, -HERO.foot, HERO.width, HERO.height);
             view.restore();
         }
         if (isRowing) row('rowfront');
@@ -336,15 +337,15 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         spread = null;
         walk = null;
         openedAt = null;
-        Object.assign(hero, beside(standing(scene!.hero)), { land: scene!.hero, isLeft: false, isWalking: false });
+        Object.assign(hero, beside(standing(scene!.hero)), { land: scene!.hero, facing: 'S', isWalking: false });
     };
     const startWalk = () => {
         const route = walkTo(land!, hero.land, scene!.hero, { x: hero.x, y: hero.y }), began = performance.now(), lasts = Math.min(WALK_MS.most, Math.max(WALK_MS.least, route.total * WALK_MS.perStep));
         hero.land = scene!.hero;
         return (now: number) => {
             const share = Math.min(1, Math.max(0, (now - began) / lasts)), at = route.at(share * route.total);
-            if (Math.abs(at.x - hero.x) > .15) hero.isLeft = at.x < hero.x;
-            Object.assign(hero, at, { isWalking: share < 1 });
+            const ahead = route.at(share * route.total + HERO.ahead);
+            Object.assign(hero, at, { isWalking: share < 1, facing: share < 1 ? facingAlong(ahead.x - at.x, ahead.y - at.y) : 'S' });
             return share < 1;
         };
     };
