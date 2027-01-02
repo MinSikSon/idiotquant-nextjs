@@ -7450,16 +7450,15 @@
       "recovery": "+1 stamina in {time}",
       "full": "Stamina is full.",
       "dailyXp": "XP today {xp} / {limit}",
-      "destinationOption": "{place} · {cost} stamina",
-      "lowHp": "You need {cost} stamina to depart.",
+      "destinationOption": "{place} · −{hp} stamina per hit",
+      "lowHp": "You need {hp} stamina to enter.",
       "safe": "Scout",
-      "fight": "Fight",
       "odds": "Win chance",
       "safeResult": "Scouted safely",
       "won": "You won!",
       "lost": "You retreated",
       "gainedLogs": "+{count, plural, one {# log} other {# logs}}",
-      "loot": "Explore safely or win to get {count, plural, one {# log} other {# logs}}",
+      "loot": "Get out undefeated for {count, plural, one {# log} other {# logs}} too.",
       "gainedXp": "+{xp} XP",
       "levelUp": "Reached Lv. {level}! Stamina is full.",
       "swordStage": "Tier {stage}",
@@ -7471,7 +7470,8 @@
         "gold": "You are short on whetstones.",
         "sword_changed": "Your sword tier changed. Check the new upgrade cost.",
         "request_conflict": "The expedition request was already processed.",
-        "busy": "Your expedition changed. Try again."
+        "busy": "Your expedition changed. Try again.",
+        "exploring": "Leave the dungeon before upgrading."
       },
       "places": {
         "forest": "Beginner’s forest",
@@ -7481,15 +7481,45 @@
         "dragon": "Dragon’s lair"
       },
       "short": "Stamina",
-      "onWin": "Win",
-      "onLoss": "Loss",
-      "xp": "XP",
+      "cards": {
+        "leave": "Choose a place",
+        "skip": "Show the result now",
+        "back": "Card not turned yet",
+        "sword": "Sword, hit",
+        "skull": "Skull, struck back",
+        "hit": "−{hp} stamina per skull"
+      },
       "foes": {
-        "forest": "Forest slime",
-        "camp": "Goblin",
-        "mine": "Rock golem",
-        "castle": "Bandit chief",
-        "dragon": "Red dragon"
+        "forest": {
+          "0": "Water slime",
+          "1": "Honey slime",
+          "2": "Forest slime",
+          "3": "Slime king"
+        },
+        "camp": {
+          "0": "Sand goblin",
+          "1": "Red goblin",
+          "2": "Goblin",
+          "3": "Goblin captain"
+        },
+        "mine": {
+          "0": "Mud golem",
+          "1": "Moss golem",
+          "2": "Rock golem",
+          "3": "Golem king"
+        },
+        "castle": {
+          "0": "Petty thief",
+          "1": "Forest bandit",
+          "2": "Bandit chief",
+          "3": "Bandit king"
+        },
+        "dragon": {
+          "0": "Blue dragon",
+          "1": "Black dragon",
+          "2": "Red dragon",
+          "3": "Dragon king"
+        }
       },
       "spots": {
         "forest": "Forest",
@@ -7497,7 +7527,30 @@
         "mine": "Mine",
         "castle": "Castle",
         "dragon": "Lair"
-      }
+      },
+      "placeFloor": "{place} · {floor}",
+      "floors": {
+        "0": "Floor 1",
+        "1": "Floor 2",
+        "2": "Floor 3",
+        "3": "Boss"
+      },
+      "enter": "Enter",
+      "goDeeper": "{floor}",
+      "fightBoss": "Fight boss",
+      "leave": "Leave",
+      "left": "You got out safely",
+      "bossWon": "Boss defeated!",
+      "unhurt": "Won without a scratch!",
+      "sameHp": "No stamina lost",
+      "hurt": "−{hp} stamina",
+      "cleared": "Done",
+      "bag": "Collected",
+      "keepAfterLoss": "{count, plural, =0 {Lose and keep nothing} other {Lose and keep only #}}",
+      "notSaved": "The result is not saved yet.",
+      "saveAgain": "Save again",
+      "rule": "Two swords win. Each skull costs {hp} stamina.",
+      "recoverLater": "Recovers after you leave."
     },
     "isle": {
       "title": "KOSPI Island",

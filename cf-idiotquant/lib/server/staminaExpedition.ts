@@ -1,8 +1,8 @@
 import { attendanceLevel, kstDay, MAX_LEVEL } from "@/lib/attendance";
 import { heroSword } from "@/app/(screener)/screener/land/skills";
 import {
-    EXPEDITION_DAILY_XP, LOCATIONS, STAMINA_RECOVERY_MS, expeditionWinChance, maxStamina, nextSwordUpgrade,
-    type StaminaExpeditionCommand, type StaminaExpeditionState, type StaminaMutation, type StaminaResult, type StaminaUpgradeCommand,
+    CLOCK_TOLERANCE_MS, EXPEDITION_DAILY_XP, LOCATIONS, STAMINA_RECOVERY_MS, exploreDungeon, maxStamina, nextSwordUpgrade,
+    type DungeonRun, type StaminaExpeditionCommand, type StaminaExpeditionState, type StaminaMutation, type StaminaResult, type StaminaUpgradeCommand,
 } from "@/lib/staminaExpedition";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
 
@@ -98,7 +98,7 @@ function snapshot(profile: Profile, requestedAt: number): Snapshot {
             level, xp, need, totalXp: profile.total_xp, hp, maxHp, now, gold: profile.gold, sword: profile.sword,
             nextRecoveryAt: hp === maxHp ? null : recoveredAt + STAMINA_RECOVERY_MS,
             nextSwordCost: upgrade?.cost ?? null, nextSwordRate: upgrade?.rate ?? null,
-            dailyXp, dailyXpLimit: EXPEDITION_DAILY_XP,
+            dailyXp, dailyXpLimit: EXPEDITION_DAILY_XP, seed: profile.write_token,
         },
     };
 }
@@ -107,14 +107,16 @@ export async function staminaExpeditionState(db: ExpeditionDatabase, userId: str
     return snapshot(await loadProfile(db, userId, now), now).state;
 }
 
-type Action = { roll: number } & (
+type Action =
     | ({ kind: "expedition" } & StaminaExpeditionCommand)
-    | ({ kind: "upgrade" } & StaminaUpgradeCommand)
-);
+    | ({ kind: "upgrade"; roll: number } & StaminaUpgradeCommand);
 type MutationError = Extract<StaminaMutation, { error: string }>["error"];
 type Update = { result: StaminaResult; hp: number; gold: number; sword: number; xp: number; level: number };
 
-function calculate(action: Action, state: StaminaExpeditionState): Update | MutationError {
+const isCurrentRun = ({ seed, starts }: DungeonRun, state: StaminaExpeditionState, seededAt: number) =>
+    seed === state.seed && starts[0] >= seededAt - CLOCK_TOLERANCE_MS && starts[starts.length - 1] <= state.now + CLOCK_TOLERANCE_MS;
+
+function calculate(action: Action, state: StaminaExpeditionState, seededAt: number): Update | MutationError {
     if (action.kind === "upgrade") {
         const { nextSwordCost: cost, nextSwordRate: rate } = state;
         if (state.sword !== action.expectedSword || cost === null || rate === null) return "sword_changed";
@@ -127,15 +129,17 @@ function calculate(action: Action, state: StaminaExpeditionState): Update | Muta
         };
     }
     const location = LOCATIONS[action.location];
-    if (state.hp < location.cost) return "stamina";
-    const won = action.choice === "fight" ? action.roll < expeditionWinChance(action.location, state.sword) : null;
-    const gold = won === null ? location.safeGold : won ? location.winGold : location.loseGold;
+    const run = action.choice === "fight" ? exploreDungeon(action, state.sword) : null;
+    if (action.choice === "fight" && !(run?.connected && isCurrentRun(action, state, seededAt))) return "busy";
+    if (state.hp < (run?.hpNeeded ?? location.cost)) return "stamina";
+    const won = run && !run.lost, cleared = run?.cleared ?? 0;
+    const gold = run?.gold ?? location.safeGold;
     const logs = won === false ? 0 : location.logs;
     const xp = state.level === MAX_LEVEL ? 0 : Math.min(location.xp, EXPEDITION_DAILY_XP - state.dailyXp);
     const { level } = attendanceLevel(state.totalXp + xp);
-    const hp = level > state.level ? maxStamina(level) : state.hp - location.cost;
+    const hp = level > state.level ? maxStamina(level) : Math.max(0, state.hp - (run?.damage ?? location.cost));
     return {
-        result: { kind: "expedition", location: action.location, choice: action.choice, won, gold, logs, xp, levelsGained: level - state.level },
+        result: { kind: "expedition", location: action.location, choice: action.choice, won, cleared, gold, logs, xp, levelsGained: level - state.level },
         hp, gold: state.gold + gold, sword: state.sword, xp, level,
     };
 }
@@ -165,7 +169,7 @@ async function mutate(db: ExpeditionDatabase, userId: string, action: Action, no
             const latest = await staminaExpeditionState(db, userId, now);
             return matchesResult(action, receipt) ? { state: latest, result: receipt } : { state: latest, error: "request_conflict" };
         }
-        const update = calculate(action, state);
+        const update = calculate(action, state, profile.updated_at);
         if (typeof update === "string") return { state, error: update };
 
         const token = crypto.randomUUID();
@@ -203,7 +207,7 @@ async function mutate(db: ExpeditionDatabase, userId: string, action: Action, no
 }
 
 export const playStaminaExpedition = (db: ExpeditionDatabase, userId: string, command: StaminaExpeditionCommand, now = Date.now()) =>
-    mutate(db, userId, { kind: "expedition", roll: Math.random() * 100, ...command }, now);
+    mutate(db, userId, { ...command, kind: "expedition" }, now);
 
 export const upgradeExpeditionSword = (db: ExpeditionDatabase, userId: string, command: StaminaUpgradeCommand, now = Date.now(), roll = Math.random() * 100) =>
     mutate(db, userId, { ...command, kind: "upgrade", roll }, now);

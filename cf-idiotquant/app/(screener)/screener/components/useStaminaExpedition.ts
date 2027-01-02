@@ -3,16 +3,19 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { kstDay } from '@/lib/attendance';
 import { updateAttendance } from '@/components/attendance';
-import type { ExpeditionChoice, ExpeditionLocation, StaminaExpeditionState, StaminaResult } from '@/lib/staminaExpedition';
+import { exploreDungeon, isExpeditionLocation, type BattleCard, type DungeonRun, type ExpeditionLocation, type ExpeditionPlay, type Floor, type StaminaExpeditionState, type StaminaResult } from '@/lib/staminaExpedition';
 import { refreshForge } from './useForge';
 
-type Command = { action: 'play'; location: ExpeditionLocation; choice: ExpeditionChoice }
+type Command = { action: 'play' } & ExpeditionPlay
     | { action: 'upgrade'; expectedSword: number };
 type Answer = { state?: StaminaExpeditionState; result?: StaminaResult; error?: string };
-type View = Answer & { loading: boolean; pending: boolean };
+type Battle = { floor: Floor; cards: readonly BattleCard[] };
+type View = Answer & { run?: DungeonRun; battle?: Battle; loading: boolean; pending: boolean };
 type Store = {
+    userId: string;
     view: View;
     listeners: Set<() => void>;
+    receivedAt: number;
     retry?: { command: Command; id: string };
 };
 
@@ -24,15 +27,39 @@ const emptyView = () => empty;
 function storeFor(userId: string) {
     let store = stores.get(userId);
     if (!store) {
-        store = { view: empty, listeners: new Set() };
+        store = { userId, view: empty, listeners: new Set(), receivedAt: 0 };
         stores.set(userId, store);
     }
     return store;
 }
 
 function publish(store: Store, change: Partial<View>) {
+    if (change.state) store.receivedAt = performance.now();
     store.view = { ...store.view, ...change };
     for (const listener of store.listeners) listener();
+}
+
+const runKey = (userId: string) => `dungeon-run:${userId}`;
+
+function keepRun({ userId }: Store, run: DungeonRun | undefined) {
+    try {
+        if (run) localStorage.setItem(runKey(userId), JSON.stringify(run));
+        else localStorage.removeItem(runKey(userId));
+    } catch {}
+}
+
+function savedRun({ userId }: Store): DungeonRun | undefined {
+    try {
+        const run = JSON.parse(localStorage.getItem(runKey(userId)) ?? 'null') as Partial<DungeonRun> | null;
+        if (run && isExpeditionLocation(run.location) && typeof run.seed === 'string' && Array.isArray(run.starts) && run.starts.length) return run as DungeonRun;
+    } catch {}
+}
+
+function currentRun(store: Store, seed: string): Partial<View> {
+    const run = store.view.run ?? savedRun(store);
+    if (run?.seed === seed) return { run };
+    keepRun(store, undefined);
+    return run ? { run: undefined, battle: undefined } : {};
 }
 
 async function load(store: Store) {
@@ -41,16 +68,30 @@ async function load(store: Store) {
     const response = await fetch(path, { cache: 'no-store' }).catch(() => null);
     const answer: Answer | null = await response?.json().catch(() => null) ?? null;
     publish(store, response?.ok && answer?.state
-        ? { loading: false, state: answer.state }
+        ? { loading: false, state: answer.state, ...currentRun(store, answer.state.seed) }
         : { loading: false, error: 'unavailable' });
 }
 
-async function submit(store: Store, userId: string, command: Command) {
+const fightCommand = (run: DungeonRun): Command => ({ action: 'play', choice: 'fight', ...run });
+
+function fight(store: Store, location: ExpeditionLocation) {
+    const { state, run, pending, loading } = store.view;
+    if (!state || pending || loading) return;
+    const starts = run?.starts ?? [], now = Math.round(state.now + performance.now() - store.receivedAt);
+    const next: DungeonRun = { location: run?.location ?? location, seed: state.seed, starts: [...starts, Math.max(now, (starts.at(-1) ?? 0) + 1)] };
+    const { cards, over } = exploreDungeon(next, state.sword);
+    const battle = { floor: starts.length as Floor, cards };
+    keepRun(store, next);
+    publish(store, { run: next, battle, result: undefined, error: undefined });
+    if (over) void submit(store, store.userId, fightCommand(next), battle);
+}
+
+async function submit(store: Store, userId: string, command: Command, battle?: Battle) {
     if (store.view.pending || store.view.loading) return;
     const sameCommand = JSON.stringify(store.retry?.command) === JSON.stringify(command);
     const id = sameCommand && store.retry ? store.retry.id : crypto.randomUUID();
     store.retry = { command, id };
-    publish(store, { pending: true, error: undefined, result: undefined });
+    publish(store, { pending: true, error: undefined, result: undefined, battle });
 
     const response = await fetch(path, {
         method: 'POST',
@@ -65,9 +106,10 @@ async function submit(store: Store, userId: string, command: Command) {
             updateAttendance(userId, answer.state.totalXp);
             if (command.action === 'upgrade' || (answer.result?.kind === 'expedition' && answer.result.logs > 0)) refreshForge(userId);
         }
-        publish(store, { ...answer, pending: false });
+        keepRun(store, undefined);
+        publish(store, { ...answer, pending: false, run: undefined, ...!answer.result && { battle: undefined } });
     } else {
-        publish(store, { pending: false, error: 'unavailable' });
+        publish(store, { pending: false, battle: undefined, error: 'unavailable' });
     }
 }
 
@@ -100,11 +142,18 @@ export function useStaminaExpedition(userId: string | undefined, enabled = true)
             ? () => { void submit(store, userId, retry); }
             : undefined,
         reload: () => { if (store) void load(store); },
-        play: (location: ExpeditionLocation, choice: ExpeditionChoice) => {
-            if (store && userId) void submit(store, userId, { action: 'play', location, choice });
+        unsaved: !view.pending && retry?.action === 'play' && retry.choice === 'fight',
+        scout: (location: ExpeditionLocation) => {
+            if (store && userId) void submit(store, userId, { action: 'play', location, choice: 'safe' });
+        },
+        fight: (location: ExpeditionLocation) => { if (store) fight(store, location); },
+        leave: () => {
+            if (store && userId && store.view.run) void submit(store, userId, fightCommand(store.view.run));
         },
         upgrade: (expectedSword: number) => {
-            if (store && userId) void submit(store, userId, { action: 'upgrade', expectedSword });
+            if (!store || !userId) return;
+            if (store.view.run) publish(store, { error: 'exploring' });
+            else void submit(store, userId, { action: 'upgrade', expectedSword });
         },
     };
 }

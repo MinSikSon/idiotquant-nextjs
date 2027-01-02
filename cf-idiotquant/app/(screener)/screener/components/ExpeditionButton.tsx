@@ -28,6 +28,7 @@ import { moreJournalXp } from '../land/relicEffects';
 import { durationText, useForge, usePastWait } from './useForge';
 import { useHydrated } from './useHydrated';
 import { useStaminaExpedition } from './useStaminaExpedition';
+import { useCardReveal } from './BattleTable';
 import { BattleActions, StaminaExpedition, StaminaLeft } from './StaminaExpedition';
 import screenerStyles from '../screener.module.css';
 import land from './land.module.css';
@@ -73,8 +74,10 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const words = useDiscoveryText(), pastAgain = past.wait > 0 ? t('past.again', { time: durationText(words, past.wait) }) : null;
     const [updated, setUpdated] = useState<{ userId: string; state: ExpeditionState }>();
     const [view, setView] = useState<View>({ kind: initialView });
-    const [location, setLocation] = useState<ExpeditionLocation>('forest');
-    const stamina = useStaminaExpedition(userId, !mobile || open && view.kind === 'now');
+    const [chosen, setLocation] = useState<ExpeditionLocation>('forest');
+    const stamina = useStaminaExpedition(userId, !mobile || open && view.kind === 'now'), reveal = useCardReveal(stamina.battle?.cards, !stamina.pending);
+    const location = stamina.run?.location ?? chosen;
+    if (location !== chosen) setLocation(location);
     const [confirmToken, setConfirmToken] = useState(mailing.confirmToken);
     const [pending, setPending] = useState(false);
     const [grown, setGrown] = useState<{ xp: number; gained: number }>();
@@ -123,13 +126,13 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
                         <small>{trip.home ? t('readXp', { xp: journalXp }) : t('stockTrip.back', { days: trip.days - trip.day, xp: journalXp })}</small></span>
                     <em>{t(trip.home ? pending ? 'receiving' : 'receive' : 'stockTrip.letters')}</em>
                 </button>}
-                <StaminaExpedition {...stamina} traveler={traveler(geared(recipe, gear, 'SE'))} winner={traveler(geared(recipe, gear))} location={location} onLocation={setLocation}>
+                <StaminaExpedition {...stamina} reveal={reveal} traveler={traveler(geared(recipe, gear, 'SE'))} winner={traveler(geared(recipe, gear))} location={location} onLocation={setLocation}>
                     <button type="button" className={battle.past} disabled={!!awake || !!pastAgain} onClick={goPast}>
                         <span>{t('past.past')}<small>{awake ?? pastAgain ?? t('past.practice')}</small></span><ChevronRight size={20} aria-hidden="true" />
                     </button>
                 </StaminaExpedition>
             </>,
-            footer: <BattleActions {...stamina} location={location} />,
+            footer: <BattleActions {...stamina} reveal={reveal} location={location} />,
         };
     };
     const album = (): { title: string; body: ReactNode; footer?: ReactNode } => {
@@ -181,7 +184,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
         </button>
         {header?.infoTarget && !mobile && createPortal(<button type="button" data-land-trip className={screenerStyles.tripCell} aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
             <small>{trip?.home ? t('homeTitle') : t(stamina.state ? 'stamina.short' : 'short')}</small>
-            <span>{trip?.home ? t('receive') : stamina.state ? <StaminaLeft state={stamina.state} /> : t('prepare')}</span>
+            <span>{trip?.home ? t('receive') : stamina.state ? <StaminaLeft {...stamina} reveal={reveal} /> : t('prepare')}</span>
         </button>, header.infoTarget)}
         {travelling && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe, gear)} sword={sword()} onLeave={leavePast} onClose={close} onFinish={() => show({ kind: 'now' })} />}
         {shown && <WoodSheet tall={!!userId} tabsBeside={shown.tab && 'always'} label={shown.title} closeLabel={t('close')} onClose={close} footer={shown.footer}
