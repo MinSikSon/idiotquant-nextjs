@@ -96,6 +96,7 @@ export function useStaminaExpedition(userId: string | undefined, enabled = true)
     const retry = store?.retry?.command;
     return {
         ...view,
+        fighting: view.pending && retry?.action === 'play' && retry.choice === 'fight',
         retryUpgrade: store && userId && retry?.action === 'upgrade' && !view.pending
             ? () => { void submit(store, userId, retry); }
             : undefined,

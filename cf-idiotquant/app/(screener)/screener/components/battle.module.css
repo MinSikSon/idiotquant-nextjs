@@ -36,16 +36,32 @@
 .field[data-result="won"] .foe { filter: grayscale(.8) brightness(.8); rotate: 12deg; translate: 8px 6px; animation: felled 1s linear; }
 .field[data-result="won"] .fighter { visibility: hidden; animation: charge 1s linear; }
 .field[data-result="won"] .winner { visibility: visible; animation: cheer 1s linear; }
-.field[data-result="lost"] .fighter { scale: -1 1; filter: sepia(.5) saturate(2.2) hue-rotate(-35deg); animation: beaten 1s linear; }
-.field[data-result="lost"] .foe { animation: counter 1s linear; }
-.field:is([data-result="won"], [data-result="lost"]) .fighter > div > img + img { animation: swing 1s linear; }
-.field:is([data-result="won"], [data-result="lost"]) .slash { animation: slash 1s linear; }
+.field:is([data-turn="skull"], [data-result="lost"]) .fighter { scale: -1 1; filter: sepia(.5) saturate(2.2) hue-rotate(-35deg); animation: beaten 1s linear; }
+.field:is([data-turn="skull"], [data-result="lost"]) .foe { animation: counter 1s linear; }
+.field:is([data-turn], [data-result="won"], [data-result="lost"]) .fighter > div > img + img { animation: swing 1s linear; }
+.field:is([data-turn], [data-result="won"], [data-result="lost"]) .slash { animation: slash 1s linear; }
 .field:is([data-result="won"], [data-result="lost"]) .banner { animation: reveal .18s .95s ease-out backwards; }
+.field[data-turn="sword"] .fighter { animation: charge 1s linear; }
+.field[data-turn="sword"] .foe { animation: flinch 1s linear; }
 .field[data-fighting] .foe { animation: struck .24s steps(3) infinite; }
 .field[data-fighting] .fighter { animation: lunge .24s steps(3) infinite; }
 .banner { position: absolute; z-index: 2; top: 50px; left: 50%; width: max-content; max-width: 94%; padding: 6px 16px; border: 3px solid #0c0f19; background: #f2b93b; box-shadow: inset 0 3px 0 #ffe08a, inset 0 -4px 0 #c98512; color: #2a120c; text-align: center; translate: -50%; animation: land .18s ease-out; }
 .banner strong { font-size: 1.25rem; }
 .banner p { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; margin: 0; font-weight: 700; }
+.table { --cell: 3px; --notch: var(--cell); position: relative; padding: 6px; border: var(--cell) solid #24121c; background: #7a4420; box-shadow: inset 0 3px 0 #c8844c, inset 0 -3px 0 #4a2412; clip-path: polygon(var(--notch) 0, calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch), 100% calc(100% - var(--notch)), calc(100% - var(--notch)) calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, var(--notch) 100%, var(--notch) calc(100% - var(--notch)), 0 calc(100% - var(--notch)), 0 var(--notch), var(--notch) var(--notch)); }
+.felt { --dot: conic-gradient(at 3px 3px, transparent 75%, #238652 0); display: grid; gap: 7px; padding: 9px 12px 12px; border: var(--cell) solid #24121c; outline: var(--cell) solid #e0b84c; outline-offset: -9px; background: var(--dot) 0 0 / 12px 12px, var(--dot) 6px 6px / 12px 12px, #1f7a48; }
+.felt p { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; min-height: 30px; padding: 3px 3px 0; color: #fff4dc; font-size: .75rem; text-shadow: 1px 1px #24121c; }
+.felt strong { color: #ffe060; font-size: 1.25rem; line-height: 1.2; text-shadow: 2px 2px #24121c; }
+.felt button { position: relative; min-height: 28px; padding: 0 9px; border: 2px solid #24121c; border-radius: 0; background: #ffe0a8; box-shadow: inset 0 -3px 0 #d8a058; color: #3a1a10; font: inherit; line-height: 1.3; }
+.felt button::after { content: ""; position: absolute; inset: -8px; }
+.felt ol { display: flex; justify-content: space-evenly; margin: 0; padding: 0; list-style: none; }
+.felt li { display: grid; filter: drop-shadow(6px 6px 0 #145430); }
+.felt li img { grid-area: 1 / 1; width: calc(27 * var(--cell)); max-width: none; image-rendering: pixelated; }
+.felt [data-card] img { animation: face .14s .14s steps(3) backwards; }
+.felt [data-card] img:first-child { scale: 0 1; animation: back .14s steps(3); }
+.table[data-won] [data-card="sword"] { outline: var(--cell) solid #ffe060; translate: 0 -3px; }
+@media (max-width: 359px) { .felt li img { width: 54px; } .felt strong { font-size: 1rem; } .felt p { gap: 0 4px; } .felt button { padding: 0 5px; } }
+.skip { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .places { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin: 0; padding: 0; list-style: none; }
 .places button { display: grid; justify-items: center; width: 100%; padding: 3px 0 4px; border: 2px solid #8a3c0c; border-radius: 0; background: #fff0cc; box-shadow: none; color: inherit; font: inherit; font-size: .75rem; line-height: 1.35; }
 .places img { width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; }
@@ -77,6 +93,9 @@
 @keyframes swing { 0%, 20% { rotate: 0deg; } 28% { rotate: -30deg; } 32%, 48% { rotate: 50deg; translate: 0 -12px; } 50%, 100% { rotate: 0deg; } }
 @keyframes slash { 0%, 30% { opacity: 0; } 30.1%, 44% { opacity: 1; } 44.1%, 100% { opacity: 0; } }
 @keyframes felled { 0%, 31% { filter: none; rotate: 0deg; translate: 0; } 31.1%, 40% { filter: brightness(2); rotate: 0deg; translate: 6px 0; } 40.1%, 46% { filter: none; rotate: 0deg; translate: 0; } 70% { rotate: 12deg; translate: 8px 6px; } }
+@keyframes flinch { 0%, 31% { filter: none; translate: 0; } 31.1%, 40% { filter: brightness(2); translate: 6px 0; } 40.1%, 70% { filter: none; translate: 9px 0; } 80% { translate: 0; } }
+@keyframes back { from { scale: 1; } }
+@keyframes face { from { scale: 0 1; } }
 @keyframes counter { 0%, 31% { filter: none; translate: 0; } 31.1%, 40% { filter: brightness(2); translate: 6px 0; } 40.1% { filter: none; translate: 0; } 48% { translate: -18px 0; } 60% { translate: 0; } }
 @keyframes reveal { from { translate: -50% -14px; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .field *, .hp i { animation: none !important; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .field *, .felt *, .hp i { animation: none !important; transition: none; } }

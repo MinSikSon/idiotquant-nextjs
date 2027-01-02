@@ -13,6 +13,10 @@ export const LOCATIONS = {
 
 export type ExpeditionLocation = keyof typeof LOCATIONS;
 export type ExpeditionChoice = "safe" | "fight";
+export type BattleCard = "sword" | "skull";
+
+export const CARDS_DEALT = 3;
+const CARDS_TO_SETTLE = 2;
 
 const SWORD_UPGRADES = [
     { cost: 20, rate: 95 },
@@ -48,6 +52,18 @@ export function expeditionWinChance(location: ExpeditionLocation, sword: number)
     return Math.min(95, Math.max(5, Math.round(50 + 50 * (power - enemy) / enemy)));
 }
 
+export const swordCardChance = (winChance: number) => 100 * (.5 - Math.sin(Math.asin(1 - winChance / 50) / 3));
+
+export function dealCards(winChance: number, rolls: readonly number[]) {
+    const chance = swordCardChance(winChance), cards: BattleCard[] = [];
+    const count = (face: BattleCard) => cards.filter(card => card === face).length;
+    for (const roll of rolls) {
+        cards.push(roll < chance ? "sword" : "skull");
+        if (count("sword") === CARDS_TO_SETTLE || count("skull") === CARDS_TO_SETTLE) break;
+    }
+    return { cards, won: count("sword") === CARDS_TO_SETTLE };
+}
+
 export type StaminaExpeditionState = {
     level: number;
     xp: number;
@@ -69,7 +85,7 @@ export type StaminaExpeditionCommand = { id: string; location: ExpeditionLocatio
 export type StaminaUpgradeCommand = { id: string; expectedSword: number };
 
 export type StaminaResult =
-    | { kind: "expedition"; location: ExpeditionLocation; choice: ExpeditionChoice; won: boolean | null; gold: number; logs: number; xp: number; levelsGained: number }
+    | { kind: "expedition"; location: ExpeditionLocation; choice: ExpeditionChoice; won: boolean | null; cards?: BattleCard[]; gold: number; logs: number; xp: number; levelsGained: number }
     | { kind: "upgrade"; sword: number; cost: number }
     | { kind: "upgrade_failed"; sword: number; cost: number };
 

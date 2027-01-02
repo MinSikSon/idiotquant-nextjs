@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { LOCATIONS, STAMINA_RECOVERY_MS, expeditionWinChance, type ExpeditionLocation, type StaminaExpeditionState } from '@/lib/staminaExpedition';
 import { foeImage, slashImage, whetstoneImage } from '../land/images';
 import { foeWidth } from '../land/foes';
+import { BattleTable, type CardReveal } from './BattleTable';
 import { Hero, type Traveler } from './ExpeditionRoad';
 import { durationText } from './useForge';
 import { useDiscoveryText } from './DiscoveryEditor';
@@ -52,7 +53,8 @@ export function StaminaLeft({ state }: { state: StaminaExpeditionState }) {
     return <>{hp} / {state.maxHp}</>;
 }
 
-export function StaminaExpedition({ state, result, error, loading, pending, reload, traveler, winner, location, onLocation, children }: Expedition & {
+export function StaminaExpedition({ state, result, error, loading, pending, fighting, reload, reveal, traveler, winner, location, onLocation, children }: Expedition & {
+    reveal: CardReveal;
     traveler: Traveler;
     winner: Traveler;
     location: ExpeditionLocation;
@@ -61,7 +63,7 @@ export function StaminaExpedition({ state, result, error, loading, pending, relo
 }) {
     const t = useTranslations('expedition.stamina');
     const words = useDiscoveryText();
-    const [earlier] = useState(result);
+    const [earlier, setEarlier] = useState(result);
     const { hp, wait } = useRecovery(state);
     const failure = useExpeditionFailure(error);
     if (!state) return <>
@@ -71,23 +73,25 @@ export function StaminaExpedition({ state, result, error, loading, pending, relo
     </>;
 
     const place = LOCATIONS[location], chance = expeditionWinChance(location, state.sword);
-    const outcome = !pending && result !== earlier && result?.kind === 'expedition' && result.location === location ? result : undefined;
+    const played = !pending && result !== earlier && result?.kind === 'expedition' && result.location === location ? result : undefined;
+    const outcome = reveal.revealing ? undefined : played, turn = played && reveal.revealing ? reveal.cards.length : 0;
+    const gold = state.gold - (reveal.revealing && result?.kind === 'expedition' ? result.gold : 0);
     const note = hp < place.cost ? t('lowHp', { cost: place.cost }) : place.logs > 0 ? t('loot', { count: place.logs }) : null;
 
     return <>
         <div className={styles.vitals}>
             <strong>Lv.{state.level}</strong>
             <div className={styles.hp}><i style={{ width: `${hp / state.maxHp * 100}%` }} /><b>{t('hp', { hp, max: state.maxHp })}</b></div>
-            <Whetstones count={state.gold} />
+            <Whetstones count={gold} />
             <small>{wait > 0 ? t('recovery', { time: durationText(words, wait) }) : t('full')}</small>
             <small>{t('dailyXp', { xp: state.dailyXp, limit: state.dailyXpLimit })}</small>
         </div>
-        <div className={styles.field} data-place={location} data-fighting={pending || undefined} data-result={outcome && (outcome.won === null ? 'safe' : outcome.won ? 'won' : 'lost')} style={{ '--foe': foeWidth(location) } as CSSProperties}>
+        <div className={styles.field} data-place={location} data-fighting={pending || undefined} data-turn={turn ? reveal.cards[turn - 1] : undefined} data-result={outcome && (outcome.won === null ? 'safe' : outcome.won ? 'won' : 'lost')} style={{ '--foe': foeWidth(location) } as CSSProperties}>
             <b>{t(`places.${location}`)}</b>
-            <div className={styles.fighter}><Hero {...traveler} /></div>
+            <div key={`hero${turn}`} className={styles.fighter}><Hero {...traveler} /></div>
             {outcome?.won && <div className={`${styles.fighter} ${styles.winner}`}><Hero {...winner} /></div>}
-            <img alt="" className={styles.foe} src={foeImage(location)} />
-            {outcome?.choice === 'fight' && <img alt="" className={styles.slash} src={slashImage()} />}
+            <img key={`foe${turn}`} alt="" className={styles.foe} src={foeImage(location)} />
+            {(turn > 0 || outcome?.choice === 'fight') && <img key={`slash${turn}`} alt="" className={styles.slash} src={slashImage()} />}
             <b>{t(`foes.${location}`)}</b>
             <div role="status">{outcome && <div className={styles.banner}>
                 <strong>{t(outcome.choice === 'safe' ? 'safeResult' : outcome.won ? 'won' : 'lost')}</strong>
@@ -97,6 +101,7 @@ export function StaminaExpedition({ state, result, error, loading, pending, relo
                 {outcome.levelsGained > 0 && <p>{t('levelUp', { level: state.level })}</p>}
             </div>}</div>
         </div>
+        {fighting || played?.cards ? <BattleTable chance={chance} reveal={reveal} won={outcome?.won ?? undefined} onLeave={() => setEarlier(result)} /> : <>
         <ul className={styles.places}>{locations.map(id => <li key={id}>
             <button type="button" aria-pressed={id === location} aria-label={t('destinationOption', { place: t(`places.${id}`), cost: LOCATIONS[id].cost })} data-far={hp < LOCATIONS[id].cost || undefined} disabled={pending} onClick={() => onLocation(id)}>
                 <img alt="" src={foeImage(id)} /><span>{t(`spots.${id}`)}</span><b>♥ {LOCATIONS[id].cost}</b>
@@ -109,16 +114,17 @@ export function StaminaExpedition({ state, result, error, loading, pending, relo
             <div><dt>{t('xp')}</dt><dd>+{Math.min(place.xp, state.dailyXpLimit - state.dailyXp)}</dd></div>
         </dl>
         {note && <p className={styles.note}>{note}</p>}
+        </>}
         {children}
     </>;
 }
 
-export function BattleActions({ state, error, loading, pending, play, location }: Expedition & { location: ExpeditionLocation }) {
+export function BattleActions({ state, error, loading, pending, play, reveal, location }: Expedition & { reveal: CardReveal; location: ExpeditionLocation }) {
     const t = useTranslations('expedition.stamina');
     const { hp } = useRecovery(state);
     const failure = useExpeditionFailure(error);
     if (!state) return null;
-    const { cost, safeGold } = LOCATIONS[location], stuck = hp < cost || pending || loading;
+    const { cost, safeGold } = LOCATIONS[location], stuck = hp < cost || pending || loading || reveal.revealing;
     return <>
         {failure && <p role="alert" className={styles.failure}>{failure}</p>}
         <div className={styles.actions}>

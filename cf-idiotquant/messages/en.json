@@ -7481,6 +7481,14 @@
         "dragon": "Dragon’s lair"
       },
       "short": "Stamina",
+      "cards": {
+        "rule": "Two swords win",
+        "leave": "Choose a place",
+        "skip": "Show the result now",
+        "back": "Card not turned yet",
+        "sword": "Sword, hit",
+        "skull": "Skull, struck back"
+      },
       "onWin": "Win",
       "onLoss": "Loss",
       "xp": "XP",

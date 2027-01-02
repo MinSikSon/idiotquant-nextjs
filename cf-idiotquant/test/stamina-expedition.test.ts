@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
-import { LOCATIONS, STAMINA_RECOVERY_MS, type ExpeditionLocation } from "@/lib/staminaExpedition";
+import { LOCATIONS, STAMINA_RECOVERY_MS, dealCards, swordCardChance, type ExpeditionLocation } from "@/lib/staminaExpedition";
 import { foePicture } from "@/app/(screener)/screener/land/foes";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
 import { playStaminaExpedition, staminaExpeditionState, upgradeExpeditionSword } from "@/lib/server/staminaExpedition";
@@ -248,4 +248,43 @@ test("원정지마다 서로 다른 상대 그림이 칸 안에 그려진다", (
         assert.ok(pixels.every(({ x, y }) => x >= 0 && x < width && y >= 0 && y < height));
     }
     assert.equal(new Set(pictures.map(({ pixels }) => JSON.stringify(pixels))).size, pictures.length);
+});
+
+test("카드 세 장으로 겨뤄도 이길 확률은 화면에 적힌 승률과 같다", () => {
+    for (let winChance = 5; winChance <= 95; winChance++) {
+        const sword = swordCardChance(winChance) / 100;
+        const swordRoll = 0, skullRoll = 99.99;
+        const hands = Array.from({ length: 8 }, (_, hand) => [0, 1, 2].map(card => hand >> card & 1 ? swordRoll : skullRoll));
+        const total = hands.reduce((sum, rolls) => dealCards(winChance, rolls).won
+            ? sum + rolls.reduce((chance, roll) => chance * (roll === swordRoll ? sword : 1 - sword), 1) : sum, 0);
+        assert.ok(Math.abs(total * 100 - winChance) < 1e-9);
+    }
+});
+
+test("칼이나 해골이 먼저 두 장 나오면 남은 카드는 뒤집지 않는다", () => {
+    assert.deepEqual(dealCards(50, [0, 0, 99]), { cards: ["sword", "sword"], won: true });
+    assert.deepEqual(dealCards(50, [99, 99, 0]), { cards: ["skull", "skull"], won: false });
+    assert.deepEqual(dealCards(50, [0, 99, 0]), { cards: ["sword", "skull", "sword"], won: true });
+    assert.deepEqual(dealCards(50, [0, 99, 99]), { cards: ["sword", "skull", "skull"], won: false });
+});
+
+test("전투 카드와 보상은 같은 요청을 다시 보내도 처음 결과 그대로다", async () => {
+    const { db } = expeditionDatabase();
+    const command = { id: "fight", location: "forest", choice: "fight" } as const;
+    const first = await playStaminaExpedition(db, user, command, start, [0, 99, 0]);
+    const replay = await playStaminaExpedition(db, user, command, start, [99, 99, 99]);
+    assert("result" in first && first.result.kind === "expedition" && "result" in replay);
+    assert.deepEqual(first.result.cards, ["sword", "skull", "sword"]);
+    assert.equal(first.result.won, true);
+    assert.deepEqual(replay.result, first.result);
+    assert.equal(replay.state.gold, 10);
+
+    const lost = await playStaminaExpedition(db, user, { ...command, id: "lost" }, start, [99, 99, 0]);
+    assert("result" in lost && lost.result.kind === "expedition");
+    assert.equal(lost.result.won, false);
+    assert.equal(lost.state.gold, 12);
+
+    const safe = await playStaminaExpedition(db, user, { ...command, id: "safe", choice: "safe" }, start);
+    assert("result" in safe && safe.result.kind === "expedition");
+    assert.equal(safe.result.cards, undefined);
 });

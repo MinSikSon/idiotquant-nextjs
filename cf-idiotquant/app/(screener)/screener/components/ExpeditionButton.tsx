@@ -28,6 +28,7 @@ import { moreJournalXp } from '../land/relicEffects';
 import { durationText, useForge, usePastWait } from './useForge';
 import { useHydrated } from './useHydrated';
 import { useStaminaExpedition } from './useStaminaExpedition';
+import { useCardReveal } from './BattleTable';
 import { BattleActions, StaminaExpedition, StaminaLeft } from './StaminaExpedition';
 import screenerStyles from '../screener.module.css';
 import land from './land.module.css';
@@ -74,7 +75,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const [updated, setUpdated] = useState<{ userId: string; state: ExpeditionState }>();
     const [view, setView] = useState<View>({ kind: initialView });
     const [location, setLocation] = useState<ExpeditionLocation>('forest');
-    const stamina = useStaminaExpedition(userId, !mobile || open && view.kind === 'now');
+    const stamina = useStaminaExpedition(userId, !mobile || open && view.kind === 'now'), reveal = useCardReveal(stamina.result);
     const [confirmToken, setConfirmToken] = useState(mailing.confirmToken);
     const [pending, setPending] = useState(false);
     const [grown, setGrown] = useState<{ xp: number; gained: number }>();
@@ -123,13 +124,13 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
                         <small>{trip.home ? t('readXp', { xp: journalXp }) : t('stockTrip.back', { days: trip.days - trip.day, xp: journalXp })}</small></span>
                     <em>{t(trip.home ? pending ? 'receiving' : 'receive' : 'stockTrip.letters')}</em>
                 </button>}
-                <StaminaExpedition {...stamina} traveler={traveler(geared(recipe, gear, 'SE'))} winner={traveler(geared(recipe, gear))} location={location} onLocation={setLocation}>
+                <StaminaExpedition {...stamina} reveal={reveal} traveler={traveler(geared(recipe, gear, 'SE'))} winner={traveler(geared(recipe, gear))} location={location} onLocation={setLocation}>
                     <button type="button" className={battle.past} disabled={!!awake || !!pastAgain} onClick={goPast}>
                         <span>{t('past.past')}<small>{awake ?? pastAgain ?? t('past.practice')}</small></span><ChevronRight size={20} aria-hidden="true" />
                     </button>
                 </StaminaExpedition>
             </>,
-            footer: <BattleActions {...stamina} location={location} />,
+            footer: <BattleActions {...stamina} reveal={reveal} location={location} />,
         };
     };
     const album = (): { title: string; body: ReactNode; footer?: ReactNode } => {
