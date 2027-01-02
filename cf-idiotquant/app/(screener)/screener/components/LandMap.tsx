@@ -8,7 +8,7 @@ import { STAR_NODES, starFrontier, starNode, type StarBuild, type StarNode, type
 import { CELL_HEIGHT, CELL_WIDTH, ISLE_CELL, LAND_HEIGHT, LAND_WIDTH, TILE_LIFT, cellCenter, keystoneLand, landCenter, tileCorners, type LandId, type Point } from '../land/grid';
 import { PIXEL, clamp, fit, held, inFrame, reveal, type Size, type View } from '../land/view';
 import { landSkill } from '../land/skills';
-import { GROWS_AT, conditionOf, grownBetween, growthStage, landCells, seaLane, tileTextShift } from '../land/realm';
+import { GROWS_AT, conditionOf, grownBetween, growthStage, landCells, newVeins, veinLands, seaLane, tileTextShift, type VeinKind } from '../land/realm';
 import { portalsOf, reachesMapEnd } from '../land/worldRules';
 import type { RelicSpot } from '../land/relicSpots';
 import type { Isle } from '../land/isle';
@@ -49,6 +49,7 @@ export type LandMapLabels = {
     all: string;
     laneOpened: string;
     laneCourse: string;
+    vein: (kind: VeinKind) => { title: string; words: string };
     worldOpened: string;
     worldWay: string;
     grown: (land: LandId) => string;
@@ -162,13 +163,18 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
         if (seen.ownedKey !== ownedKey) {
             const before = new Set(seen.owned), isLaneNew = !seaLane(before).length && seaLane(ownedSet).length > 0;
             setNews([
+                ...newVeins(before, ownedSet).map(labels.vein),
                 ...worldGate && !worldGate.isOpened && !reachesMapEnd(before) && reachesMapEnd(ownedSet) ? [{ title: labels.worldOpened, words: labels.worldWay }] : [],
                 ...isLaneNew ? [{ title: labels.laneOpened, words: labels.laneCourse }] : [],
                 ...grownBetween(before, ownedSet).map(land => ({ title: labels.grown(land), words: labels.grownBy(conditionOf(land)!, GROWS_AT[growthStage(ownedSet, land) - 1]) })),
             ]);
         }
         const portal = seen.ownedKey !== ownedKey && portals.find(({ land }) => !seen.owned.includes(land));
-        if (portal && size && view) {
+        const vein = seen.ownedKey !== ownedKey && newVeins(new Set(seen.owned), ownedSet)[0];
+        if (vein && size && view) {
+            setMoved(view);
+            setGlide({ from: view, aim: () => fit(veinLands(vein, ownedSet).flatMap(landCells).map(cellCenter), size, sheetCover(canvas.current!.parentElement!)) });
+        } else if (portal && size && view) {
             setMoved(view);
             setGlide({ from: view, aim: () => inFrame(held({ ...view, ...portal.at }), size) });
         } else if (focusKey !== seen.focusKey && size && view && (focusKey || !selected || selected === seen.selected)) {

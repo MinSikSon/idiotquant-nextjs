@@ -3,7 +3,7 @@ import { scanMarketCap, scanTradingAmount } from '@/lib/utils/scanFinancials';
 import { MAX_ATTENDANCE_POINTS } from '@/lib/attendance';
 import { BUILD_MAX_POINTS, BUILD_POINTS, EMPTY_BUILD, SKILLS, keptAppliedLevels, maxLevel, withAppliedLevel, scoreByBuild, type AppliedLevels, type Build, type ConditionId, type ReasonWords, type Skill, type SkillId, type TreeId } from './build';
 import { KEYSTONE_ANCHORS } from './land/grid';
-import { seaLane } from './land/realm';
+import { openVeins, seaLane, veinLands } from './land/realm';
 import {
     EMPTY_STAR, STAR_NODES, buildFromStar, decodeStar, encodeStar, nearestStarPath, readOldMapBuild, sameStarLevels, starFromBuild, starNode, starPath, type StarBuild, type StarNodeId,
 } from './starBuild';
@@ -64,7 +64,7 @@ const levelsBetween = (start: number, end: number, step: number) =>
 
 const RISK_SKILLS: readonly Skill<ConditionId>[] = [
     { id: 'equity', tree: 'safety', tier: 3, slot: 'center', icon: '자본', name: '자본 부족 제외',
-        desc: '자본이 바닥난 회사를 뺍니다.', levels: country => [{ label: '자본 부족 제외', patch: { minEquity: country === 'US' ? 2.5 : 0 } }] },
+        desc: '자본이 바닥난 회사를 뺍니다.', levels: country => [{ label: '자본 부족 제외', patch: country === 'US' ? { minEquity: 2.5 } : { maxImpairment: 50, minEquity: 0 } }] },
     { id: 'price', tree: 'safety', tier: 3, slot: 'center', icon: '$', name: '동전주 제외',
         desc: '주가가 너무 낮은 미국 종목을 뺍니다.', levels: () => [1, 5].map(value => ({ label: String(value), patch: { minPrice: value } })) },
     { id: 'ratio', tree: 'safety', tier: 3, slot: 'center', icon: '유동', name: '유동비율',
@@ -96,7 +96,11 @@ export const PROGRESSION_SKILLS: readonly Skill<ConditionId>[] = [...DISCOVERY_S
 }), ...RISK_SKILLS];
 
 const ONE_COUNTRY_CONDITIONS: Record<Country, readonly ConditionId[]> = { US: ['adr', 'china', 'price'], KR: ['ratio', 'operating', 'revenue', 'impaired'] };
+const MERGED_CONDITIONS: Record<Country, readonly ConditionId[]> = { US: [], KR: ['impaired'] };
 const hiddenConditions = (country: Country) => ONE_COUNTRY_CONDITIONS[country === 'KR' ? 'US' : 'KR'];
+
+export const hiddenOnMap = (recipe: DiscoveryRecipe, country: Country): ReadonlySet<ConditionId> =>
+    new Set([...hiddenConditions(country), ...MERGED_CONDITIONS[country].filter(id => !conditionLevel(recipe.build, id))]);
 
 const STRATEGY_LEVEL_LIMITS: Partial<Record<DiscoveryStrategy, Partial<Build>>> = {
     near_ncav: { ncav: 1 },
@@ -201,7 +205,7 @@ export const conditionActive = (recipe: DiscoveryRecipe, skill: Skill<ConditionI
     && (recipe.progression || conditionUnlocked(recipe.build, skill));
 
 const countryBlocked = (locks: readonly ConditionId[], country: Country): ReadonlySet<ConditionId> =>
-    new Set([...locks, ...hiddenConditions(country)]);
+    new Set([...locks, ...hiddenConditions(country), ...MERGED_CONDITIONS[country]]);
 
 export const starBlocked = (recipe: DiscoveryRecipe, country: Country) =>
     countryBlocked(recipe.keystone ? KEYSTONES[recipe.keystone].locks : [], country);
@@ -551,6 +555,7 @@ export type CollectionStrategy = keyof typeof PROGRESSION_REQUIREMENTS;
 export const strategyDiscoveryReward = (id: CollectionStrategy) => Object.hasOwn(LEGACY_PROGRESSION_REQUIREMENTS, id) ? 2 : 1;
 
 export const LANE_REWARD = 3;
+export const VEIN_REWARD = 3;
 
 const hasRequirements = (build: Build, required: Partial<Build>) =>
     Object.entries(required).every(([id, level]) => conditionLevel(build, id as ConditionId) >= level!);
@@ -600,8 +605,9 @@ export function progressionRewards(recipe: DiscoveryRecipe) {
     const discovered = revealed.length;
     const discoveryPoints = revealed.reduce((sum, id) => sum + strategyDiscoveryReward(id), 0);
     const skilled = DISCOVERY_SKILLS.filter(skill => conditionLevel(recipe.build, skill.id) > 0).length;
-    const isLaneOpen = seaLane(recipeNodes(recipe)).length > 0;
-    return { discovered, skilled, isLaneOpen, earned: discoveryPoints + (isLaneOpen ? LANE_REWARD : 0) + (skilled >= 3 ? 1 : 0) + (discovered >= 3 ? 2 : 0) + (discovered >= 6 ? 4 : 0) };
+    const nodes = recipeNodes(recipe), isLaneOpen = seaLane(nodes).length > 0, veins = openVeins(nodes);
+    const routePoints = (isLaneOpen ? LANE_REWARD : 0) + veins.length * VEIN_REWARD;
+    return { discovered, skilled, isLaneOpen, veins, routePoints, earned: discoveryPoints + routePoints + (skilled >= 3 ? 1 : 0) + (discovered >= 3 ? 2 : 0) + (discovered >= 6 ? 4 : 0) };
 }
 
 export function canReachRecipe(recipe: DiscoveryRecipe, base: number) {
@@ -609,7 +615,7 @@ export function canReachRecipe(recipe: DiscoveryRecipe, base: number) {
     if (cost > base + progressionRewards(recipe).earned) return false;
     const goals = Object.values(PROGRESSION_REQUIREMENTS).filter(required => hasRequirements(recipe.build, required));
     const trained = Object.entries(recipe.build).filter(([, level]) => level > 0).map(([id]) => ({ [id]: 1 }) as Partial<Build>);
-    const lane = seaLane(target) as StarNodeId[];
+    const routes = [seaLane(target), ...openVeins(target).map(kind => veinLands(kind, target))].filter(route => route.length) as StarNodeId[][];
     const reachable = (current: StarBuild, required: Partial<Build>) => Object.entries(required).reduce<StarBuild>((star, [id, level]) =>
         new Set([...star, ...nearestStarPath(star, landsReaching(id as ConditionId, level), undefined, target)!]), current);
     const seen = new Set<string>();
@@ -619,8 +625,8 @@ export function canReachRecipe(recipe: DiscoveryRecipe, base: number) {
         const key = encodeStar(nodes);
         if (seen.has(key)) return false;
         seen.add(key);
-        const sailed = lane.reduce<StarBuild>((star, land) => new Set([...star, ...nearestStarPath(star, new Set([land]), undefined, target)!]), nodes);
-        return [sailed, ...[...goals, ...skilled < 3 ? trained : []].filter(required => !hasRequirements(build, required)).map(required => reachable(nodes, required))]
+        const followed = routes.map(route => route.reduce<StarBuild>((star, land) => new Set([...star, ...nearestStarPath(star, new Set([land]), undefined, target)!]), nodes));
+        return [...followed, ...[...goals, ...skilled < 3 ? trained : []].filter(required => !hasRequirements(build, required)).map(required => reachable(nodes, required))]
             .some(next => next.size > nodes.size && next.size <= base + earned && search(next));
     };
     return search(EMPTY_STAR);

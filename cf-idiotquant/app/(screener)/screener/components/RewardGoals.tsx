@@ -3,7 +3,8 @@
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { BONUS_POINTS, daysToNextLevel, type AttendanceLevel } from '@/lib/attendance';
-import { LANE_REWARD, type progressionRewards } from '../discovery';
+import { LANE_REWARD, VEIN_REWARD, type progressionRewards } from '../discovery';
+import { VEINS } from '../land/realm';
 import { useDiscoveryText } from './DiscoveryEditor';
 import styles from '../screener.module.css';
 
@@ -26,6 +27,7 @@ export function RewardGoals({ rewards, signup, attendance }: { rewards: ReturnTy
             <RewardGoal label={t('rewardCollection')} points={2} have={rewards.discovered} need={3} />
             <RewardGoal label={t('rewardCollectionSix')} points={4} have={rewards.discovered} need={6} />
             <RewardGoal label={t('rewardLane')} points={LANE_REWARD} have={rewards.isLaneOpen ? 1 : 0} need={1} />
+            <li><span>{t('rewardVeins')}<small>{t('rewardVeinsFound', { count: rewards.veins.length, total: Object.keys(VEINS).length })}</small><small>{t('rewardVeinsHow')}</small></span><b>+{VEIN_REWARD} P</b></li>
         </ul>
     </>;
 }

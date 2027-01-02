@@ -2,9 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { screenerRisks } from '@/app/(screener)/screener/risk';
 import { applyFilters } from '@/app/(screener)/screener/filters';
-import { PROGRESSION_RECIPE, PROGRESSION_SKILLS, applyDiscovery, applyDiscoveryLevel, discoveryCode, discoverySkillsFor, readDiscoveryCode, withStar } from '@/app/(screener)/screener/discovery';
+import { PROGRESSION_RECIPE, PROGRESSION_SKILLS, applyDiscovery, applyDiscoveryLevel, discoveryCode, discoverySkillsFor, hiddenOnMap, readDiscoveryCode, starCost, withStar } from '@/app/(screener)/screener/discovery';
 import { EMPTY_STAR, allocateStar, type StarNodeId } from '@/app/(screener)/screener/starBuild';
 import { emptyFilters } from './screener-empty-filters.ts';
+import { createTranslator } from 'next-intl';
+import { buildWords } from '@/app/(screener)/screener/buildWords';
+import koMessages from '@/messages/ko.json' with { type: 'json' };
 
 const annual = (values: unknown[], years = [2025, 2024, 2023]) => values.map((value, i) => ({ fiscal_year: years[i], value }));
 const us = (over = {}) => ({ country: 'US', scan_date: '20261117', market_cap: 100_000_000, ...over });
@@ -62,9 +65,9 @@ const only = (land: string) => {
 };
 const tickers = (rows: Record<string, unknown>[], country: 'KR' | 'US', land: string) => applyDiscovery(rows, country, only(land)).map(row => row.ticker);
 
-test('자본 부족 제외: 국내는 완전자본잠식, 미국은 주주자본 250만 달러 미만을 빼고 미확인은 남긴다', () => {
-    const kr = (ticker: string, bps: number | null) => ({ ticker, country: 'KR', last_price: 1000, market_cap: 500, bps });
-    assert.deepEqual(tickers([kr('GONE', -10), kr('THIN', 1), kr('UNKNOWN', null), kr('ZERO', 0)], 'KR', 'equity.1'), ['THIN', 'UNKNOWN', 'ZERO']);
+test('자본 위험 땅: 국내는 자본잠식률 50% 이상, 미국은 주주자본 250만 달러 미만을 빼고 미확인은 남긴다', () => {
+    const kr = (ticker: string, bps: number | null, total_equity?: number) => ({ ticker, country: 'KR', last_price: 1000, market_cap: 500, bps, risk_financials: total_equity === undefined ? null : { capital_stock: 10, total_equity } });
+    assert.deepEqual(tickers([kr('GONE', -10), kr('HALF', 1, 5), kr('LESS', 1, 5.1), kr('UNKNOWN', null), kr('ZERO', 0)], 'KR', 'equity.1'), ['LESS', 'UNKNOWN', 'ZERO']);
     const usd = (ticker: string, bps: number | null) => ({ ticker, country: 'US', last_price: 2, market_cap: 10_000_000, bps });
     assert.deepEqual(tickers([usd('NEG', -1), usd('LOW', .49), usd('USOK', .5), usd('UNKNOWN', 0)], 'US', 'equity.1'), ['USOK', 'UNKNOWN']);
 });
@@ -109,6 +112,17 @@ test('유동비율·영업적자·매출·자본잠식 제외: 분석 화면과 
     assert.deepEqual(left('revenue.2', [kr('R99', { revenue: 99 }), kr('R100', { revenue: 100 })]), ['R100']);
     assert.deepEqual(left('impaired.1', [kr('HALF', { capital_stock: 10, total_equity: 5 }), kr('LESS', { capital_stock: 10, total_equity: 5.1 }), kr('GONE', { capital_stock: 10, total_equity: -1 })]), ['LESS']);
     for (const land of ['ratio.1', 'operating.1', 'revenue.2', 'impaired.1']) assert.deepEqual(tickers(unknown, 'KR', land), ['NONE', 'NULLS'], land);
+});
+
+test('국내 지도는 자본잠식 땅을 하나만 보이고, 이미 점령한 땅은 그대로 둔다', () => {
+    assert.ok(hiddenOnMap(PROGRESSION_RECIPE, 'KR').has('impaired'));
+    assert.ok(!hiddenOnMap(PROGRESSION_RECIPE, 'KR').has('equity'));
+    assert.equal(starCost(PROGRESSION_RECIPE, 'impaired.1', 'KR'), null);
+    assert.ok(!hiddenOnMap(only('impaired.1'), 'KR').has('impaired'));
+    const ko = (country: 'KR' | 'US') => buildWords(createTranslator({ locale: 'ko', messages: koMessages, namespace: 'discovery' }) as never, country);
+    const equity = PROGRESSION_SKILLS.find(skill => skill.id === 'equity')!;
+    assert.deepEqual([ko('KR').skillName('equity'), ko('KR').levelLabel(equity, 0)], ['자본잠식 제외', '자본잠식률 50% 이상 제외']);
+    assert.deepEqual([ko('US').skillName('equity'), ko('US').levelLabel(equity, 0)], ['자본 부족 제외', '주주자본 250만 달러 이상']);
 });
 
 test('국내 전용 위험 땅은 미국 지도에 없고 미국 종목을 빼지 않는다', () => {

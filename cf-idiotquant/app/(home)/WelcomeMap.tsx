@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
-import { recipeNodes, starBlocked } from '@/app/(screener)/screener/discovery';
+import { hiddenOnMap, recipeNodes } from '@/app/(screener)/screener/discovery';
 import { CELL_WIDTH, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, keystoneLand, landCenter, type LandId } from '@/app/(screener)/screener/land/grid';
 import { tileTextShift } from '@/app/(screener)/screener/land/realm';
 import { createWorld, type Eye } from '@/app/(screener)/screener/land/world';
@@ -21,8 +21,8 @@ const WHOLE_MAP = { width: 570, height: 530 };
 const TILE_HEIGHT = 40;
 
 export const hiddenLands = ({ country, recipe }: OwnMap): LandId[] => {
-    const blocked = starBlocked({ ...recipe, keystone: undefined }, country);
-    return STAR_NODES.filter(node => blocked.has(node.condition)).map(node => node.id);
+    const hidden = hiddenOnMap(recipe, country);
+    return STAR_NODES.filter(node => hidden.has(node.condition)).map(node => node.id);
 };
 export const ownedLands = ({ recipe }: OwnMap): LandId[] => [...recipeNodes(recipe), ...recipe.keystone ? [keystoneLand(recipe.keystone)] : []];
 

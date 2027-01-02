@@ -4,7 +4,7 @@ import { heroImage } from './heroImages';
 import { loadMapArt, loadShips, type MapArt } from './mapArt';
 import { bakeIsle, type Isle } from './isle';
 import { createLife, type Exhibit } from './mapLife';
-import { CASTLE, DETAIL, HARBOR, HEX_HEIGHT, HEX_RADIUS, HEX_WIDTH, buildingOn, gloomAt, isAfloat, isIsland, isSea, isSpecial, landCells, landMiddle, landOn, mapCell, pathBetween, seaLane, standing, toLand, toMap } from './realm';
+import { CASTLE, DETAIL, HARBOR, HEX_HEIGHT, HEX_RADIUS, HEX_WIDTH, buildingOn, gloomAt, isAfloat, isIsland, isSea, isSpecial, landCells, landMiddle, landOn, mapCell, pathBetween, newVeins, seaLane, standing, toLand, toMap, type VeinKind } from './realm';
 import { drawPortals } from './portal';
 import type { Portal } from './worldRules';
 import { heroStance } from './skills';
@@ -34,6 +34,7 @@ const SPREAD_REACH = 620;
 const WALK_MS = { least: 700, most: 2600, perStep: 4.5 };
 const FRESH_AT_ONCE = 3;
 const FRAME_MS = 30;
+const NO_VEINS: ReadonlyMap<VeinKind, number> = new Map();
 const VEIL = { from: 120, to: 980 };
 const HERO = { width: 48, height: 60, x: -22, y: 4, hop: 5, lean: .07 };
 const BOAT_SIZE = .78;
@@ -104,7 +105,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
     let palette = PALETTES.dark, scene: WorldScene | null = null, eye: Eye | null = null, trail: Point[] = [];
     let art: MapArt | null = null, life: ReturnType<typeof createLife> | null = null, ships: HTMLImageElement | null = null;
     let land: Continent | null = null, spread: { before: Continent; from: Point; began: number } | null = null, walk: ((now: number) => boolean) | null = null;
-    let board: { key: string; lines: Path2D } | null = null, openedAt: number | null = null, frame = 0, last = 0, isSeen = true, isGone = false;
+    let board: { key: string; lines: Path2D } | null = null, openedAt: number | null = null, veinsOpenedAt: ReadonlyMap<VeinKind, number> = new Map(), frame = 0, last = 0, isSeen = true, isGone = false;
 
     const wake = () => { frame ||= requestAnimationFrame(now => { frame = 0; if (now - last < FRAME_MS && !walk && !spread) wake(); else render(now); }); };
     const faceOf = (form: string, url: string) => {
@@ -295,7 +296,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         drawTiles();
         drawContinent(view, now);
         const isLively = !!land && !!life && !spread;
-        if (isLively) life!.drawLand(view, land!, beat);
+        if (isLively) life!.drawLand(view, land!, beat, isStill ? NO_VEINS : veinsOpenedAt);
         if (land && life && scene?.relics) life.drawRelics(view, scene.relics, beat);
         if (isLively) {
             life!.drawSea(view, land!, ships, beat, isStill ? Infinity : elapsed, openedAt);
@@ -372,7 +373,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         },
         show(next: WorldScene, fresh: readonly LandId[]) {
             const isSameLand = !!scene && !fresh.length && scene.owned.size === next.owned.size && [...next.owned].every(id => scene!.owned.has(id));
-            const before = land, hadLane = !!scene && seaLane(scene.owned).length > 0;
+            const found = scene ? newVeins(scene.owned, next.owned) : [], before = land, hadLane = !!scene && seaLane(scene.owned).length > 0;
             scene = next;
             trail = trailTo(next);
             for (const id of lifts.keys()) if (next.owned.has(id)) lifts.delete(id);
@@ -380,6 +381,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
             if (!isSameLand) {
                 bake();
                 arrive(before, fresh, hadLane);
+                if (spread) veinsOpenedAt = new Map(found.map(kind => [kind, performance.now() + SPREAD_MS]));
             }
             drawMini();
             wake();

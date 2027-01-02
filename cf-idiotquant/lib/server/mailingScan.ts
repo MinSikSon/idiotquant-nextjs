@@ -2,7 +2,7 @@ import { applyFilters, DEFAULT_SORT, sortList, withUsEngNames } from "@/app/(scr
 import { createTranslator } from "next-intl";
 import { MAILING_PICKS_PER_MARKET, SKILLS, activeBuild, buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type AppliedLevels, type Build } from "@/app/(screener)/screener/build";
 import { buildWords, type BuildTranslate } from "@/app/(screener)/screener/buildWords";
-import { DISCOVERY_TREES, conditionActive, conditionLevel, conditionUnlocked, discoveryCode, discoveryPoints, discoveryRecipeFor, discoverySkillsFor, discoverySteps, applyDiscovery, recipeConditions, recipePoints, recipeTitle, topDiscovery, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
+import { DISCOVERY_TREES, conditionActive, conditionLevel, conditionUnlocked, discoveryCode, discoveryPoints, discoveryRecipeFor, discoverySkillsFor, hiddenOnMap, discoverySteps, applyDiscovery, recipeConditions, recipePoints, recipeTitle, topDiscovery, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
 import ko from "../../messages/ko.json" with { type: "json" };
@@ -113,7 +113,7 @@ export function screenerMailingPicks(rows: ScanRow[], country: Market, saved: Di
     const t = discoveryTranslator(locale);
     const words = buildWords(t, country);
     const { total, ranked } = topDiscovery(rows, country, recipe, words.reasons);
-    const skills = discoverySkillsFor(country, recipe.strategy, recipe.progression);
+    const hidden = hiddenOnMap(recipe, country), skills = discoverySkillsFor(country, recipe.strategy, recipe.progression).filter(skill => !hidden.has(skill.id));
     const strategies: Record<string, { label: string }> = { ko, en, ja }[locale].strategies;
     return {
         count: total,

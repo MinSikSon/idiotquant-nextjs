@@ -17,6 +17,7 @@ const ISLAND_CAPS: ReadonlySet<number> = new Set([10, 11, 12, 17, 18, 19]);
 const DUNGEON_STEPS = 3;
 const GLOOM = { from: 185, over: 300 };
 const LANE_STEP = 4;
+const VEIN_BELOW = 40;
 const LANE_BENDS: Partial<Record<LandId, Point>> = {
     'liquid.2': { x: -74, y: -14 }, 'liquid.4': { x: 8, y: 78 }, 'liquid.8': { x: 0, y: -34 }, 'mktcap.6': { x: -14, y: 96 }, 'mktcap.5': { x: 0, y: -10 },
 };
@@ -79,6 +80,21 @@ export function seaLane(owned: ReadonlySet<LandId>): LandId[] {
     return lanes.reduce((short, lane) => !short.length || lane.length < short.length ? lane : short, []);
 }
 
+export const VEINS = {
+    lava: { from: 'pbr.1', to: 'pbr.9' }, ghosts: { from: 'per.1', to: 'per.11' }, crystal: { from: 'ncav.1', to: 'ncav.9' },
+    railway: { from: 'roe.1', to: 'roe.16' }, seasons: { from: 'w52.1', to: 'w52.9' },
+} as const satisfies Record<string, { from: LandId; to: LandId }>;
+export type VeinKind = keyof typeof VEINS;
+export const veinLands = (kind: VeinKind, owned: ReadonlySet<LandId>) => {
+    const { from, to } = VEINS[kind];
+    return owned.has(from) && owned.has(to) ? pathBetween(from, to, id => owned.has(id) && conditionOf(id) === conditionOf(from)) : [];
+};
+export const openVeins = (owned: ReadonlySet<LandId>) => (Object.keys(VEINS) as VeinKind[]).filter(kind => veinLands(kind, owned).length);
+export const newVeins = (before: ReadonlySet<LandId>, owned: ReadonlySet<LandId>) => {
+    const known = openVeins(before);
+    return openVeins(owned).filter(kind => !known.includes(kind));
+};
+
 export const isAfloat = ({ name }: Put) => name === 'explorer' || name === 'buoy';
 
 export function curve(from: Point, pull: Point, to: Point, steps: number): Point[] {
@@ -108,6 +124,22 @@ export function laneCourse(lane: readonly LandId[]): Point[] {
         run = (run + far) % LANE_STEP;
     }
     return course;
+}
+
+function evenly(line: readonly Point[], gap: number) {
+    const even = [line[0]];
+    for (const point of line) {
+        const last = even.at(-1)!, far = Math.hypot(point.x - last.x, point.y - last.y);
+        for (let gone = gap; gone <= far; gone += gap) even.push({ x: last.x + (point.x - last.x) * gone / far, y: last.y + (point.y - last.y) * gone / far });
+    }
+    return even;
+}
+
+export function veinCourse(lands: readonly LandId[]): Point[] {
+    const stops = lands.map(landMiddle).map(({ x, y }) => ({ x, y: y + VEIN_BELOW }));
+    const half = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    const turns = stops.slice(1, -1).flatMap((stop, index) => curve(half(stops[index], stop), stop, half(stop, stops[index + 2]), 24));
+    return evenly([stops[0], ...turns, stops.at(-1)!], LANE_STEP);
 }
 
 type Spot = readonly [name: Put['name'], x: number, y: number, size: number];

@@ -6507,6 +6507,9 @@
     "resumeProgression": "Return to my investment build",
     "rewardCollectionSix": "Collect 6 strategies",
     "rewardLane": "Sea route opened",
+    "rewardVeins": "Metric trails found",
+    "rewardVeinsFound": "{count} / {total} · reward for each",
+    "rewardVeinsHow": "Link one metric’s lands to the end",
     "rewardCollection": "Collect 3 strategies",
     "rewardSkills": "Unlock 3 skills",
     "rewardDiscovered": "{count} discovered · reward each time",
@@ -6778,8 +6781,7 @@
       "equity": {
         "icon": "Equity",
         "name": "No thin equity",
-        "desc": "Removes companies whose equity is gone or below the listing minimum. Korea removes full capital impairment; the US removes equity under $2.5M. Equity is book value per share times share count, and stocks without the data stay.",
-        "levelKR": "Exclude full capital impairment",
+        "desc": "Removes companies whose equity is below Nasdaq’s listing minimum of $2.5M. Equity is book value per share times share count, and stocks without the data stay.",
         "levelUS": "Equity ≥ $2.5M"
       },
       "price": {
@@ -6875,6 +6877,15 @@
       "laneOpens": "Opens the sea lane",
       "laneOpened": "The sea lane is open",
       "laneCourse": "From the trading harbor to the sea gate",
+      "veinOpens": "Discovers a new trail",
+      "veinCourse": "{condition} lands linked to the end",
+      "veins": {
+        "lava": "The volcano has awakened",
+        "ghosts": "You found the ghost procession",
+        "crystal": "You found the crystal light path",
+        "railway": "You found the gold mine railway",
+        "seasons": "You found the four seasons trail"
+      },
       "grown": {
         "harbor": "The trading harbor has grown",
         "tide": "The tide mill has grown",

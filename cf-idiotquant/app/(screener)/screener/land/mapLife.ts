@@ -3,7 +3,8 @@ import type { Point } from './grid';
 import type { Picture } from './drawing';
 import { HEADINGS, canvasOf, drawShip, type MapArt, type ShipKind } from './mapArt';
 import { hash } from './pixels';
-import { CASTLE, HARBOR, landMiddle } from './realm';
+import { CASTLE, HARBOR, landMiddle, type VeinKind } from './realm';
+import { drawVeins } from './veins';
 
 export type Exhibit = Point & { id: string; picture: Picture };
 type Paint = CanvasRenderingContext2D;
@@ -268,10 +269,11 @@ export function createLife(art: MapArt) {
         paint.restore();
     };
     return {
-        drawLand(paint: Paint, land: Continent, now: number) {
+        drawLand(paint: Paint, land: Continent, now: number, veinsOpenedAt: ReadonlyMap<VeinKind, number>) {
             drawSmoke(paint, land, now);
             drawMill(paint, art, land, now);
             withinLand(paint, land, () => drawGlows(paint, land, now));
+            drawVeins(paint, art, land, now, veinsOpenedAt);
             drawBats(paint, art, land, now);
         },
         drawRelics(paint: Paint, relics: readonly Exhibit[], now: number) {

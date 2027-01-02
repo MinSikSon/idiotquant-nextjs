@@ -6507,6 +6507,9 @@
     "resumeProgression": "내 투자 빌드로 돌아가기",
     "rewardCollectionSix": "전략 6종 수집",
     "rewardLane": "뱃길 개통",
+    "rewardVeins": "지표의 길 발견",
+    "rewardVeinsFound": "{count} / {total} · 길마다 지급",
+    "rewardVeinsHow": "같은 지표 땅을 끝까지 잇기",
     "rewardCollection": "전략 3종 수집",
     "rewardSkills": "조건 3종 점령",
     "rewardDiscovered": "{count}종 발견 · 전략마다 지급",
@@ -6780,8 +6783,7 @@
       "equity": {
         "icon": "자본",
         "name": "자본 부족 제외",
-        "desc": "자본이 바닥났거나 상장 기준에 못 미치는 회사를 뺍니다. 국내는 완전자본잠식, 미국은 주주자본 250만 달러 미만이 대상입니다. 주당순자산에 주식 수를 곱해 계산하며, 값이 없는 종목은 남깁니다.",
-        "levelKR": "완전자본잠식 제외",
+        "desc": "주주자본이 나스닥 상장 기준에 못 미치는 회사를 뺍니다. 주주자본 250만 달러 미만이 대상입니다. 주당순자산에 주식 수를 곱해 계산하며, 값이 없는 종목은 남깁니다.",
         "levelUS": "주주자본 250만 달러 이상"
       },
       "price": {
@@ -6875,6 +6877,15 @@
       "laneOpens": "뱃길 열림",
       "laneOpened": "뱃길이 열렸어요",
       "laneCourse": "교역 부두에서 해상 원정 관문까지",
+      "veinOpens": "새로운 길 발견",
+      "veinCourse": "{condition} 땅을 끝까지 이음",
+      "veins": {
+        "lava": "화산이 깨어났어요",
+        "ghosts": "유령 행렬을 발견했어요",
+        "crystal": "빛의 수정길을 발견했어요",
+        "railway": "금광 철도를 발견했어요",
+        "seasons": "사계절 길을 발견했어요"
+      },
       "grown": {
         "harbor": "교역 부두가 커졌어요",
         "tide": "조력 발전소가 커졌어요",
