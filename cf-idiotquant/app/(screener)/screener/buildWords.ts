@@ -7,14 +7,16 @@ const COUNTRY_LEVELS = new Set<ConditionId>(['mktcap', 'liquid', 'equity']);
 const PERCENT_DESCRIPTIONS = new Set<ConditionId>(['ncav']);
 
 export function buildWords(t: BuildTranslate, country: Country) {
-    const skillName = (id: ConditionId) => t(`skills.${id}.name`);
-    const icon = (id: ConditionId) => t(`skills.${id}.icon`);
-    const skillDesc = (id: ConditionId) => t(`skills.${id}.desc`);
+    const wordsOf = (id: ConditionId) => id === 'equity' && country === 'KR' ? 'impaired' : id;
+    const skillName = (id: ConditionId) => t(`skills.${wordsOf(id)}.name`);
+    const icon = (id: ConditionId) => t(`skills.${wordsOf(id)}.icon`);
+    const skillDesc = (id: ConditionId) => t(`skills.${wordsOf(id)}.desc`);
     const levelValue = (skill: Skill<ConditionId>, index: number) => Object.values(skill.levels(country)[index].patch).find(item => typeof item === 'number');
     const levelLabel = (skill: Skill<ConditionId>, index: number) => {
         const value = levelValue(skill, index);
-        const key = COUNTRY_LEVELS.has(skill.id) ? `skills.${skill.id}.level${country}`
-            : value === undefined && skill.levels(country).length > 1 ? `skills.${skill.id}.level${index + 1}` : `skills.${skill.id}.level`;
+        const id = wordsOf(skill.id);
+        const key = COUNTRY_LEVELS.has(id) ? `skills.${id}.level${country}`
+            : value === undefined && skill.levels(country).length > 1 ? `skills.${id}.level${index + 1}` : `skills.${id}.level`;
         return t(key, value === undefined ? undefined : { value, billions: value / 10 });
     };
     const requirement = ({ requires }: Skill<ConditionId>) => requires
@@ -26,6 +28,7 @@ export function buildWords(t: BuildTranslate, country: Country) {
     };
     return {
         tree: (id: TreeId) => ({ label: t(`trees.${id}.label`), desc: t(`trees.${id}.desc`) }),
+        wordsOf,
         icon,
         skillName,
         skillDesc,

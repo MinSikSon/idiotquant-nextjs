@@ -1,4 +1,4 @@
-import { PROGRESSION_SKILLS, discoverySkillsFor, recipeNodes, type DiscoveryRecipe } from '../discovery';
+import { hiddenOnMap, recipeNodes, type DiscoveryRecipe } from '../discovery';
 import { STAR_NODES } from '../starBuild';
 import { keystoneLand, landCenter, type LandId } from './grid';
 import type { LandScene } from './scene';
@@ -6,8 +6,7 @@ import type { LandScene } from './scene';
 const MARGIN = 26;
 
 export function previewScene(country: 'KR' | 'US', recipe: DiscoveryRecipe): LandScene {
-    const shown = new Set(discoverySkillsFor(country, recipe.strategy, true).map(skill => skill.id));
-    const hidden = new Set(PROGRESSION_SKILLS.filter(skill => !shown.has(skill.id)).map(skill => skill.id));
+    const hidden = hiddenOnMap(recipe, country);
     return {
         owned: new Set<LandId>([...recipeNodes(recipe), ...(recipe.keystone ? [keystoneLand(recipe.keystone)] : [])]),
         hidden: new Set<LandId>(STAR_NODES.filter(node => hidden.has(node.condition)).map(node => node.id)),

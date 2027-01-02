@@ -11,7 +11,7 @@ import type { ConditionId } from '../build';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
-    discoveryCode, discoveryPoints, discoverySteps, keystoneLocks, foundRelics, LANE_REWARD, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
+    discoveryCode, discoveryPoints, discoverySteps, keystoneLocks, foundRelics, hiddenOnMap, LANE_REWARD, VEIN_REWARD, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
     KEYSTONES, KEYSTONE_IDS, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystonePath, keystoneState, recipeNodes, recipePoints, recipeTitle, starBlocked, starCost, takeStar, withStar, type KeystoneId, type RankStep,
 } from '../discovery';
 import { STAR_NODES, starFrontier, starNode, starNodeId, starPath, type StarNode, type StarNodeId } from '../starBuild';
@@ -23,7 +23,7 @@ import type { Lead } from '../land/isle';
 import { relicSpots } from '../land/relicSpots';
 import { isMapEnd, reachesMapEnd } from '../land/worldRules';
 import { landSkill } from '../land/skills';
-import { GROWING, growthStage, isIsland, seaLane } from '../land/realm';
+import { GROWING, VEINS, conditionOf, growthStage, isIsland, openVeins, seaLane } from '../land/realm';
 import styles from './build.module.css';
 import { CastleSheet } from './CastleSheet';
 import { ConditionRows, type ConditionRow } from './ConditionRows';
@@ -52,7 +52,7 @@ export function RecipeLands({ country, recipe }: { country: 'KR' | 'US'; recipe:
     const t = useDiscoveryText();
     const words = buildWords(t, country);
     const lands = castleBuildings(country, recipe).filter(building => building.applied > 0)
-        .map(({ land, skill, applied }) => ({ land, name: landName(t, words.levelLabel(skill, applied - 1), skill.id) }));
+        .map(({ land, skill, applied }) => ({ land, name: landName(t, words.levelLabel(skill, applied - 1), words.wordsOf(skill.id)) }));
     return lands.length > 0 && <LandCards lands={lands} small />;
 }
 
@@ -106,7 +106,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     const skills = discoverySkillsFor(country, recipe.strategy, recipe.progression);
     const nodes = recipeNodes(recipe);
     const blockedStars = starBlocked(recipe, country);
-    const hiddenStars = new Set(PROGRESSION_SKILLS.filter(skill => !skills.some(shown => shown.id === skill.id)).map(skill => skill.id));
+    const hiddenStars = hiddenOnMap(recipe, country);
     const skillById = new Map(skills.map(skill => [skill.id, skill]));
     const nextStar = (skill: (typeof skills)[number]) => starNodeId(skill.id, conditionLevel(recipe.build, skill.id) + 1);
     const star = recipe.progression ? {
@@ -155,11 +155,11 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     }
     const landLabel = (name: string, state: LandState) => state === 'on' ? t('land.taken', { name }) : state === 'blocked' ? t('land.blocked', { name }) : t('land.cost', { name, cost: state.cost });
     const levelLabel = (node: StarNode) => words.levelLabel(PROGRESSION_SKILLS.find(skill => skill.id === node.condition)!, node.level - 1);
-    const shortName = (node: StarNode) => landName(t, levelLabel(node), node.condition);
+    const shortName = (node: StarNode) => landName(t, levelLabel(node), words.wordsOf(node.condition));
     const along = (pendingPath ?? []).slice(0, pins.length ? undefined : -1).map(starNode).sort((a, b) => a.level - b.level);
     const alongNames = [...new Set(along.map(node => node.condition))].map(condition => {
         const values = along.filter(node => node.condition === condition).map(node => levelValue(levelLabel(node)));
-        return t(`land.labels.${condition}`, { value: [...new Set([values[0], values.at(-1)!])].join('~') });
+        return t(`land.labels.${words.wordsOf(condition)}`, { value: [...new Set([values[0], values.at(-1)!])].join('~') });
     });
     const pickLand = (land: LandId) => { setCastleOpen(false); setKeystoneOpen(null); closePlan(); onSelectLand(land as StarNodeId); };
     const nextLeft = pendingRecipe && affordable ? available - cost + reward : undefined;
@@ -183,7 +183,8 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     };
     const ownedText = selected && t(recipe.applied?.[selected.condition] === 0 ? 'land.off' : 'land.owned');
     const alongText = alongNames.length > 0 && (pins.length ? alongNames.join(' · ') : t('land.along', { names: alongNames.join(', ') }));
-    const voyageNotes = selected && pendingPath?.length ? [isIsland(selected.id) && t('land.overSea'), !seaLane(nodes).length && seaLane(new Set([...nodes, ...pendingPath])).length > 0 && t('land.laneOpens')].flatMap(note => note || []) : [];
+    const voyageNotes = selected && pendingPath?.length ? [isIsland(selected.id) && t('land.overSea'), !seaLane(nodes).length && seaLane(new Set([...nodes, ...pendingPath])).length > 0 && t('land.laneOpens'),
+        openVeins(new Set([...nodes, ...pendingPath])).length > openVeins(nodes).length && `${t('land.veinOpens')} · ${t('land.reward', { points: VEIN_REWARD })}`].flatMap(note => note || []) : [];
     const isWorldReached = reachesMapEnd(nodes), willOpenWorld = !!world && !world.isOpen && !isWorldReached && !!pendingPath && reachesMapEnd(pendingPath);
     if (willOpenWorld) voyageNotes.push(t('land.worldOpens'));
     const relics = relicSpots(foundRelics(recipe), [...nodes]);
@@ -271,6 +272,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
             }}
             labels={{
                 map: t('land.map'), castle: t('land.castle'), mini: t('land.mini'), mine: t('land.mine'), worldOpened: t('land.worldOpened'), worldWay: t('land.worldWay'), all: t('land.all'), laneOpened: t('land.laneOpened'), laneCourse: `${t('land.laneCourse')} · ${t('land.reward', { points: LANE_REWARD })}`,
+                vein: kind => ({ title: t(`land.veins.${kind}`), words: `${t('land.veinCourse', { condition: words.icon(conditionOf(VEINS[kind].from)!) })} · ${t('land.reward', { points: VEIN_REWARD })}` }),
                 grown: land => t(`land.grown.${GROWING[land]!.name}`), grownBy: (condition, count) => t('land.grownBy', { condition: words.icon(condition), count }),
                 condition: id => words.icon(id),
                 node: (node, state) => landLabel(levelLabel(node), state),

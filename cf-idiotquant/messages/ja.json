@@ -6507,6 +6507,9 @@
     "resumeProgression": "自分の投資ビルドに戻る",
     "rewardCollectionSix": "戦略6種類を収集",
     "rewardLane": "航路の開通",
+    "rewardVeins": "指標の道を発見",
+    "rewardVeinsFound": "{count} / {total} · 道ごとに付与",
+    "rewardVeinsHow": "同じ指標の土地を最後までつなぐ",
     "rewardCollection": "戦略3種類を収集",
     "rewardSkills": "スキル3種類を解放",
     "rewardDiscovered": "{count}種類を発見・発見ごとに付与",
@@ -6778,8 +6781,7 @@
       "equity": {
         "icon": "資本",
         "name": "資本不足を除外",
-        "desc": "資本が尽きた企業や上場基準に届かない企業を除きます。韓国は完全資本毀損、米国は株主資本250万ドル未満が対象です。1株当たり純資産に株式数を掛けて計算し、値がない銘柄は残します。",
-        "levelKR": "完全資本毀損を除外",
+        "desc": "株主資本がナスダックの上場基準に届かない企業を除きます。250万ドル未満が対象です。1株当たり純資産に株式数を掛けて計算し、値がない銘柄は残します。",
         "levelUS": "株主資本250万ドル以上"
       },
       "price": {
@@ -6875,6 +6877,15 @@
       "laneOpens": "航路が開通",
       "laneOpened": "航路が開きました",
       "laneCourse": "交易埠頭から海上遠征の関門まで",
+      "veinOpens": "新しい道を発見",
+      "veinCourse": "{condition}の土地を最後まで連結",
+      "veins": {
+        "lava": "火山が目覚めました",
+        "ghosts": "幽霊の行列を発見しました",
+        "crystal": "光の水晶の道を発見しました",
+        "railway": "金鉱鉄道を発見しました",
+        "seasons": "四季の道を発見しました"
+      },
       "grown": {
         "harbor": "交易埠頭が大きくなりました",
         "tide": "潮力発電所が大きくなりました",

@@ -4,8 +4,9 @@ import { canvasOf, darken, type MapArt } from './mapArt';
 import type { MapSprite } from './mapSprites';
 import { hash, noise } from './pixels';
 import {
-    CASTLE, HEX_RADIUS, HEX_WIDTH, buildingOn, castleSteps, conditionOf, curve, gloomAt, isAfloat, isSea, landCells, landMiddle, landOn, laneCourse, mapCell, seaLane, standing, growthStage, type GrowthStage, type Put,
+    CASTLE, HEX_RADIUS, HEX_WIDTH, buildingOn, castleSteps, conditionOf, curve, gloomAt, isAfloat, isSea, landCells, landMiddle, landOn, laneCourse, mapCell, seaLane, standing, openVeins, veinCourse, veinLands, growthStage, type GrowthStage, type Put,
 } from './realm';
+import { paintVeinGround } from './veins';
 
 const Ground = { Grass: 0, Rock: 1, Sand: 2, Path: 3, Sea: 4 } as const;
 type Ground = (typeof Ground)[keyof typeof Ground];
@@ -127,6 +128,8 @@ export function bakeContinent(art: MapArt, lands: readonly LandId[], stageOf?: (
     const roads = roadsFrom(lands), trails = owned.has('root') ? trailsFor(lands, roads) : [], crossings = owned.has('root') ? crossingsFor(lands) : [], bridged = new Set(crossings.map(({ over }) => over));
     const lane = seaLane(owned), isLaneOpen = lane.length > 0, puts = lands.filter(id => !bridged.has(id)).flatMap(id => buildingOn(id, stageOf ? stageOf(id) : growthStage(owned, id)).filter(put => put.name !== 'explorer' || !lane.includes(id)));
 
+    const veins = openVeins(owned).map(kind => { const route = veinLands(kind, owned); return { kind, route, course: veinCourse(route), middles: route.map(landMiddle) }; });
+    const veined = new Set(veins.flatMap(vein => vein.route));
     const [, road] = canvasOf(width, height, true);
     road.translate(-left, -top);
     road.lineCap = road.lineJoin = 'round';
@@ -207,6 +210,7 @@ export function bakeContinent(art: MapArt, lands: readonly LandId[], stageOf?: (
     paint.save();
     paint.clip(shape);
     paint.drawImage(floor, left, top);
+    for (const vein of veins) paintVeinGround(paint, vein);
     paint.restore();
     const rim = new Path2D();
     for (const { from, to } of edges) { rim.moveTo(from.x, from.y); rim.lineTo(to.x, to.y); }
@@ -279,7 +283,7 @@ export function bakeContinent(art: MapArt, lands: readonly LandId[], stageOf?: (
     });
     const mill = puts.find(put => put.name === 'mill'), gate = puts.find(put => isLaneOpen && put.name === 'seaGate' && Math.abs(put.x - landMiddle(lane.at(-1)!).x) < 2);
     return {
-        canvas, box, owned, roads, bridges, carts: cartsOn([...walks, ...crossings]), shape: hexesOf(centers, HEX_RADIUS), glows, lane: laneCourse(lane),
+        canvas, box, owned, roads, bridges, carts: cartsOn([...walks.filter(({ from, to }) => !veined.has(from) && !veined.has(to)), ...crossings]), shape: hexesOf(centers, HEX_RADIUS), glows, lane: laneCourse(lane), veins,
         gate: gate && { put: gate, sheet: shadeFor(gate) },
         floats: puts.filter(isAfloat),
         beams: puts.filter(put => isLaneOpen && put.name === 'seaLight').map((put): Point => { const area = art.boxOf(put); return { x: put.x, y: area.top + (area.bottom - area.top) * .18 }; }),
