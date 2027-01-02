@@ -128,7 +128,8 @@ function ScreenerContent({ trial }: ScreenerScreenProps) {
     const attendanceSettled = useAttendanceSettled();
     const attendancePoints = isLoggedIn ? attendance?.points ?? 0 : 0;
     const basePoints = (trial ? trialPoints(isLoggedIn) : discoveryBudget(validPoints(mailing?.points))) + attendancePoints;
-    const [expeditionOpen] = useState<'now' | 'mail' | null>(() => rawSearchParams.get('mailing') === '1' ? 'mail' : rawSearchParams.get('expedition') === '1' ? 'now' : null);
+    const [expeditionLink] = useState<'now' | 'mail' | null>(() => rawSearchParams.get('mailing') === '1' ? 'mail' : rawSearchParams.get('expedition') === '1' ? 'now' : null);
+    const [expeditionOpen, setExpeditionOpen] = useState(!!expeditionLink);
     const [mailingConfirm] = useState(() => rawSearchParams.get('confirm'));
     const signupBonus = trial ? trialPoints(true) - trialPoints(false) : 0;
     const progressionIneligible = !!draftRecipe.progression && !canReachRecipe(draftRecipe, basePoints);
@@ -745,12 +746,13 @@ function ScreenerContent({ trial }: ScreenerScreenProps) {
                             ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} userId={accountId}
                                 attendance={isLoggedIn ? attendance : null} signup={trial && sessionStatus !== 'loading' ? { bonus: signupBonus, done: isLoggedIn } : undefined} />
                             : <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />}
-                        {draftRecipe.progression && sessionStatus !== 'loading' && <ForgeButton userId={accountId} country={country} recipe={draftRecipe} onSelectLand={setSelectedLand} />}
+                        {draftRecipe.progression && sessionStatus !== 'loading' && <ForgeButton userId={accountId} country={country} recipe={draftRecipe} onSelectLand={setSelectedLand} onExpedition={() => setExpeditionOpen(true)} />}
                         {draftRecipe.progression && sessionStatus !== 'loading' && <ExpeditionButton userId={accountId} attendance={attendance} country={country} recipe={draftRecipe} build={draftToSave}
                             blocked={discoveryOverBudget} mailing={{ settings: mailing, buildSaved: !!accountBuild, confirmToken: mailingConfirm && /^[a-f0-9-]{36}$/.test(mailingConfirm) ? mailingConfirm : null,
                                 onSettings: setMailingUpdate, onReload: () => { setMailingUpdate(undefined); retryMailing(); } }}
                             wearing={{ blocked: build => !isAdmin && dropsLands(build), wear: wearBuild }}
-                            initialOpen={expeditionOpen} onSettled={() => { if (expeditionOpen) router.replace(SCREENER_PATH, { scroll: false }); }} />}
+                            open={expeditionOpen} initialView={expeditionLink ?? 'now'} onOpen={() => setExpeditionOpen(true)}
+                            onClose={() => setExpeditionOpen(false)} onSettled={() => { if (expeditionLink) router.replace(SCREENER_PATH, { scroll: false }); }} />}
                         <BuildPreview t={discoveryText} disabled={discoveryOverBudget} markets={shownMarkets} onOpen={openPreviewStock}
                             onShowAll={applyRecipe} />
                     </div>

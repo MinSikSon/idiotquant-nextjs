@@ -7145,17 +7145,9 @@
       "sword": {
         "retry": "Check upgrade result again",
         "open": "Upgrade at the forge",
-        "slot": "Sword, stage {stage}",
-        "transition": "Stage {from} → {to}",
-        "rate": "Success chance",
-        "balance": "Gold held",
-        "amount": "{gold, number}",
-        "kept": "Spend gold, keep stage",
+        "slot": "Stage {stage}",
         "enhance": "Upgrade to stage {stage}",
-        "cost": "{gold, number} gold",
-        "need": "Earn {gold, number} more gold on an expedition.",
-        "success": "Upgrade succeeded. Sword stage {stage}.",
-        "failure": "Upgrade failed. Spent {cost, number} gold and kept stage {stage}."
+        "earn": "Earn whetstones in battle"
       },
       "title": "Forge",
       "openWork": "Forge, {count} things to do",
@@ -7226,7 +7218,8 @@
         "after": "in {time}",
         "now": "Ready now"
       },
-      "keptSome": "{count} material only"
+      "keptSome": "{count} material only",
+      "whetstone": "Stones"
     },
     "keystoneFinal": "This choice is permanent. Lands that conflict with this keystone can no longer be taken.",
     "leftPoints": "Points left"
@@ -7397,30 +7390,20 @@
   },
   "expedition": {
     "stamina": {
-      "title": "Expedition",
-      "guest": "Spend stamina on expeditions and use the gold you earn to upgrade your sword.",
-      "level": "Hero Lv. {level}",
+      "title": "Battle expedition",
+      "guest": "Spend stamina on battle expeditions and use the whetstones you earn to upgrade your sword.",
       "hp": "Stamina {hp} / {max}",
-      "gold": "Gold {gold}",
       "recovery": "+1 stamina in {time}",
       "full": "Stamina is full.",
-      "levelXp": "Level XP",
-      "maxLevel": "Max level",
-      "dailyXp": "Expedition XP today {xp} / {limit}",
-      "destination": "Destination",
+      "dailyXp": "XP today {xp} / {limit}",
       "destinationOption": "{place} · {cost} stamina",
-      "runs": "{count, plural, one {# run} other {# runs}} available here.",
       "lowHp": "You need {cost} stamina to depart.",
-      "safe": "Explore safely",
+      "safe": "Scout",
       "fight": "Fight",
-      "safeReward": "{gold} guaranteed gold",
-      "odds": "{chance}% win chance",
-      "fightReward": "Win {win} gold · Loss {loss} gold",
-      "result": "{place} · {outcome}",
-      "safeResult": "Exploration complete",
-      "won": "Battle won",
-      "lost": "Retreated from battle",
-      "gainedGold": "+{gold} gold",
+      "odds": "Win chance",
+      "safeResult": "Scouted safely",
+      "won": "You won!",
+      "lost": "You retreated",
       "gainedLogs": "+{count, plural, one {# log} other {# logs}}",
       "loot": "Explore safely or win to get {count, plural, one {# log} other {# logs}}",
       "gainedXp": "+{xp} XP",
@@ -7431,7 +7414,7 @@
       "errors": {
         "unavailable": "Could not load the expedition.",
         "stamina": "You are low on stamina.",
-        "gold": "You are short on gold.",
+        "gold": "You are short on whetstones.",
         "sword_changed": "Your sword tier changed. Check the new upgrade cost.",
         "request_conflict": "The expedition request was already processed.",
         "busy": "Your expedition changed. Try again."
@@ -7442,6 +7425,24 @@
         "mine": "Abandoned mine",
         "castle": "Bandit castle",
         "dragon": "Dragon’s lair"
+      },
+      "short": "Stamina",
+      "onWin": "Win",
+      "onLoss": "Loss",
+      "xp": "XP",
+      "foes": {
+        "forest": "Forest slime",
+        "camp": "Goblin",
+        "mine": "Rock golem",
+        "castle": "Bandit chief",
+        "dragon": "Red dragon"
+      },
+      "spots": {
+        "forest": "Forest",
+        "camp": "Camp",
+        "mine": "Mine",
+        "castle": "Castle",
+        "dragon": "Lair"
       }
     },
     "isle": {
@@ -7469,8 +7470,6 @@
     "empty": "Take a land first to send an expedition.",
     "sending": "Sending…",
     "signIn": "Sign in to send an expedition",
-    "dayTitle": "Expedition day {day}",
-    "justLeft": "Just set off",
     "noLetters": "The first letter arrives after the first trading day.",
     "letterDay": "Day {day}",
     "watching": "Stocks on this trip",
@@ -7530,7 +7529,7 @@
       "past": "Travel to the past",
       "pastText": "Visit the past year month by month and see right away how the picks of the time did.",
       "onlyKr": "Only Korean-market builds can make this trip.",
-      "practice": "Practice",
+      "practice": "Revisit the past year to practice your build",
       "again": "Leave again in {time}",
       "future": "Travel to the future",
       "futureText": "Take today's picks along and come back in {days} trading days.",
@@ -7641,7 +7640,6 @@
       "price": "₩{was}",
       "convertedWhy": "“Adjusted” prices use the latest share count, because shares were merged or split."
     },
-    "remaining": "{days} trading days left",
     "letterOf": "Letter from day {day}",
     "awayAverage": "Average so far",
     "albumBetter": "Beat the index {better} of {total} times",
@@ -7649,7 +7647,14 @@
     "mailTitle": "Morning email",
     "readXp": "+{xp} XP for reading",
     "gotXp": "You earned +{xp} XP",
-    "wearDrops": "You own lands this build does not have, so it cannot be worn."
+    "wearDrops": "You own lands this build does not have, so it cannot be worn.",
+    "stockTrip": {
+      "day": "Stock expedition, day {day}",
+      "left": "Your stock expedition just set off",
+      "back": "Back in {days, plural, one {# trading day} other {# trading days}} · +{xp} XP",
+      "home": "Back from the stock expedition",
+      "letters": "Read letters"
+    }
   },
   "world": {
     "title": "World map",

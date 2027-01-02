@@ -11,7 +11,9 @@ import { gearGlowPicture } from './gears';
 import { swordPicture } from './swords';
 import { landArt } from './terrain';
 import type { Material, Plus } from './forge';
-import { materialPicture } from './materials';
+import { materialPicture, whetstonePicture } from './materials';
+import { foePicture } from './foes';
+import type { ExpeditionLocation } from '@/lib/staminaExpedition';
 
 export { gearedImage, heroImage } from './heroImages';
 
@@ -34,4 +36,6 @@ export const gearImage = (id: HeroSkillId, plus: Plus) => cached(`gear:${id}:${p
 export const gearGlowImage = (id: HeroSkillId, plus: Plus) => cached(`gearGlow:${id}:${plus}`, () => gearGlowPicture(id, plus));
 export const swordImage = (level: number) => cached(`sword:${level}`, () => swordPicture(level));
 export const materialImage = (material: Material) => cached(`material:${material}`, () => materialPicture(material));
+export const whetstoneImage = () => cached('whetstone', whetstonePicture);
+export const foeImage = (location: ExpeditionLocation) => cached(`foe:${location}`, () => foePicture(location));
 export const landMapImage = (scene: LandScene) => paintedUrl(LAND_WIDTH, LAND_HEIGHT, image => drawLand(image, landArt(), scene));

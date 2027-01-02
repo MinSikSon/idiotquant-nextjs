@@ -1,6 +1,6 @@
 import { SWORD_POWERS } from "@/app/(screener)/screener/land/skills";
 
-export const STAMINA_RECOVERY_MS = 12 * 60 * 1000;
+export const STAMINA_RECOVERY_MS = 4 * 60 * 1000;
 export const EXPEDITION_DAILY_XP = 10;
 
 export const LOCATIONS = {

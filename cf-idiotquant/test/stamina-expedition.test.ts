@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
-import { STAMINA_RECOVERY_MS } from "@/lib/staminaExpedition";
+import { LOCATIONS, STAMINA_RECOVERY_MS, type ExpeditionLocation } from "@/lib/staminaExpedition";
+import { foePicture } from "@/app/(screener)/screener/land/foes";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
 import { playStaminaExpedition, staminaExpeditionState, upgradeExpeditionSword } from "@/lib/server/staminaExpedition";
 
@@ -238,4 +239,13 @@ test("폐광 보상은 대장간 통나무에 한 번만 합산된다", async ()
     assert.equal(two.state.gold, 20);
     assert.equal(two.state.hp, 15);
     assert.equal(sqlite.prepare("SELECT count FROM screener_forge_materials WHERE material = 'log'").get()?.count, 1);
+});
+
+test("원정지마다 서로 다른 상대 그림이 칸 안에 그려진다", () => {
+    const pictures = (Object.keys(LOCATIONS) as ExpeditionLocation[]).map(foePicture);
+    for (const { width, height, pixels } of pictures) {
+        assert.ok(pixels.length > 300);
+        assert.ok(pixels.every(({ x, y }) => x >= 0 && x < width && y >= 0 && y < height));
+    }
+    assert.equal(new Set(pictures.map(({ pixels }) => JSON.stringify(pixels))).size, pictures.length);
 });
