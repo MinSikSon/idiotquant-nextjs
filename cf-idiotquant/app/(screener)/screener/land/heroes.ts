@@ -26,6 +26,8 @@ const TAIL: Record<HeroForm, number> = { rookie: -1, warrior: 6, mage: -1, guard
 const TAIL_TOP = 11;
 const LONG_HAIR: Partial<Record<HeroForm, ReadonlySet<string>>> = { mage: new Set(['#fffbff', '#e6e1fb', '#b5afd3', '#86779d'].map(color => String(hex(color)))) };
 const HAIR_BOTTOM = 31;
+const CHEEK = 10;
+const OUTLINE = hex('#1b0e18');
 const RIM_SHADOW: Readonly<Record<number, readonly number[]>> = { 17: [.72, .62, .66], 18: [.92, .84, .84] };
 const FURRED_FROM = 5;
 
@@ -42,7 +44,8 @@ export function heroPicture(form: HeroForm): Picture {
 function headUnder(head: readonly SpritePixel[], form: HeroForm, facing: DrawnFacing, { helmeted, turned }: { helmeted: boolean; turned: boolean }) {
     const [from, to] = turned ? FACE[facing] : FRONT_HELMET_FACE;
     const isTail = ({ x, y }: SpritePixel) => facing !== 'N' && x <= TAIL[form] && y >= TAIL_TOP;
-    return helmeted ? head.filter(pixel => pixel.y >= HAT_RIM && pixel.x >= from && pixel.x <= to || isTail(pixel))
+    const isStrand = ({ x, y, color }: SpritePixel) => helmeted && !turned && facing === 'SE' && y >= HAT_RIM && x < CHEEK && !!LONG_HAIR[form]?.has(String(color));
+    return helmeted ? head.filter(pixel => pixel.y >= HAT_RIM && pixel.x >= from && pixel.x <= to || isTail(pixel)).map(pixel => isStrand(pixel) ? { ...pixel, color: OUTLINE } : pixel)
         : head.filter(pixel => pixel.y >= HAT_RIM || isTail(pixel)).map(shadowed);
 }
 
@@ -71,8 +74,9 @@ export function gearedPicture(form: HeroForm, gear: HeroGear, facing: Facing = '
     const hat = stacked([headgear], helmeted ? HELMET_DROP : 0), isSwept = drawn === 'SE' && SWEPT_HATS.has(gear.pbr ?? 0);
     const pixels = [
         ...stacked([worn('liquid')]), ...figure.filter(({ y }) => y >= NECK),
-        ...stacked([worn('per'), worn('mktcap'), (gear.liquid ?? 0) >= FURRED_FROM && !worn('mktcap') && CAPE_FUR, worn('roe'), worn('w52'), worn('ncav')]),
+        ...stacked([worn('per'), (gear.liquid ?? 0) >= FURRED_FROM && !worn('mktcap') && CAPE_FUR]),
         ...hairOverClothes(figure, form),
+        ...stacked([worn('mktcap'), worn('roe'), worn('w52'), worn('ncav')]),
         ...headgear ? headUnder(head, form, drawn, { helmeted, turned: !!turned }) : head,
         ...(isSwept ? sweptBack(hat) : hat).map(pixel => ({ ...pixel, x: pixel.x + forward })),
         ...stacked([worn('clean')]),

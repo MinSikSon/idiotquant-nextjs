@@ -34,7 +34,7 @@ test("술사의 긴 머리는 갑옷을 입어도 맨몸과 같은 자리에 보
         const shown = (gear: HeroGear) => new Map(gearedPicture("mage", gear, facing).pixels.map(({ x, y, color }) => [`${x},${y}`, String(color)]));
         const hair = [...shown({})].filter(([spot, color]) => colors.includes(color) && Number(spot.split(",")[1]) >= 22);
         assert.ok(hair.length > 20, facing);
-        for (const [spot, color] of hair) assert.equal(shown({ per: 9, mktcap: 9, liquid: 9 }).get(spot), color, `${facing} ${spot}`);
+        for (const [spot, color] of hair) assert.equal(shown({ per: 9, liquid: 9 }).get(spot), color, `${facing} ${spot}`);
     }
 });
 
@@ -48,5 +48,16 @@ test("비스듬히 서면 모자 끝과 깃털이 바라보는 반대쪽으로 �
         assert.ok(tip("S") > 0, `+${plus} S`);
         assert.ok(tip("SE") < 0, `+${plus} SE`);
         assert.ok(tip("SW") > 0, `+${plus} SW`);
+    }
+});
+
+test("술사의 긴 머리가 견갑과 팔찌, 시계를 가리지 않는다", () => {
+    for (const facing of ["S", "SE"] as const) for (const id of ["mktcap", "roe", "w52"] as const) {
+        const changed = (form: HeroForm) => {
+            const spots = (gear: HeroGear) => new Map(gearedPicture(form, gear, facing).pixels.map(({ x, y, color }) => [`${x},${y}`, String(color)]));
+            const bare = spots({ per: 9 });
+            return [...spots({ per: 9, [id]: 6 })].filter(([spot, color]) => bare.get(spot) !== color).length;
+        };
+        assert.ok(changed("mage") >= changed("rookie") * .8, `${facing} ${id} ${changed("mage")}/${changed("rookie")}`);
     }
 });

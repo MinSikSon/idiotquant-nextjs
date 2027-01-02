@@ -147,8 +147,8 @@
 .figure[data-terrain="dirt"]::after { background-image: url("../land/scenes/dirt.png"); }
 .figure[data-terrain="beach"]::after { background-image: url("../land/scenes/beach.png"); }
 .figure > :first-child { position: relative; width: 100%; }
-.figure::before { content: ""; position: absolute; bottom: 0; left: calc(2 * var(--cell)); width: calc(20 * var(--cell)); height: calc(3 * var(--cell)); border-radius: 50%; background: rgb(0 0 0 / 40%); }
-.figure .sword { position: absolute; top: calc(7 * var(--cell)); left: calc(15 * var(--cell)); width: calc(30 * var(--cell)); }
+.figure::before { content: ""; position: absolute; bottom: 0; left: calc(2 * var(--cell)); width: calc(20 * var(--cell)); height: calc(3 * var(--cell)); clip-path: polygon(10% 0, 90% 0, 90% 33.3%, 100% 33.3%, 100% 66.6%, 90% 66.6%, 90% 100%, 10% 100%, 10% 66.6%, 0 66.6%, 0 33.3%, 10% 33.3%); background: rgb(0 0 0 / 40%); }
+.figure .sword { position: absolute; top: calc(6 * var(--cell)); left: calc(13 * var(--cell)); width: calc(30 * var(--cell)); }
 .figure[data-tier] { margin-left: calc(-8 * var(--cell)); }
 .figure[data-tier]::after { left: calc(-5 * var(--cell)); }
 .swordStage { position: absolute; top: calc(-2 * var(--cell)); left: calc(6 * var(--cell)); width: calc(48 * var(--cell)); image-rendering: pixelated; pointer-events: none; }
