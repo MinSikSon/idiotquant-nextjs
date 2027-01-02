@@ -385,7 +385,7 @@ test("쓰러지면 모은 숫돌을 모두 잃고, 정한 확률로 장비 하�
     assert.deepEqual(first.result.gearLoss, { gear: "roe", plus: 5 });
     assert.deepEqual(replay.result, first.result);
     assert.deepEqual(plus(), { pbr: 0, per: 3, roe: 5 });
-    assert.equal(first.state.hp, 0);
+    assert.equal(first.state.hp, 1);
     assert.equal(first.state.gold, 50);
     assert.equal(first.state.sword, SWORD);
 });
@@ -433,5 +433,14 @@ test("던전에 오래 머물러 체력이 회복돼도, 들어갈 때의 체력
     const answer = await playStaminaExpedition(db, user, command, start + 10 * STAMINA_RECOVERY_MS, [1, 0]);
     assert("result" in answer && answer.result.kind === "expedition");
     assert.equal(answer.result.fallen, true);
-    assert.equal(answer.state.hp, 0);
+    assert.equal(answer.state.hp, 1);
+});
+
+test("쓰러진 직후에도 체력 1로 바로 다시 싸울 수 있다", async () => {
+    const { db, command } = await dying({});
+    const { state } = await playStaminaExpedition(db, user, command, start + 1000, [1, 0]);
+    const again = await playStaminaExpedition(db, user, { id: "again", choice: "fight", ...clearFloors(enter(state, start + 2000), 1, SWORD) }, start + 3000);
+    assert("result" in again && again.result.kind === "expedition");
+    assert.equal(again.result.won, true);
+    assert.equal(again.state.hp, 1);
 });

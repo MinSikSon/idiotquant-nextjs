@@ -7564,7 +7564,8 @@
       "flee": "도망가기",
       "fled": "도망쳐 나왔어요",
       "keepNothing": "챙길 숫돌 없음",
-      "pickCard": "카드 한 장을 골라요"
+      "pickCard": "카드 한 장을 골라요",
+      "revived": "체력 {hp}로 다시 일어났어요"
     },
     "isle": {
       "title": "코스피 섬",
