@@ -5,7 +5,7 @@ import styles from './expedition.module.css';
 export type Traveler = { portrait: string; sword: string };
 const LANDS = ['grass', 'dirt', 'desert', 'beach', 'snow'] as const;
 
-function Hero({ portrait, sword }: Traveler) {
+export function Hero({ portrait, sword }: Traveler) {
     return <div className={land.figure}><img alt="" src={portrait} /><img alt="" className={land.sword} src={sword} /></div>;
 }
 

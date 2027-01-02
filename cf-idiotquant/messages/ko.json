@@ -7145,17 +7145,9 @@
       "sword": {
         "retry": "강화 결과 다시 확인",
         "open": "대장간에서 강화",
-        "slot": "검 {stage}단계",
-        "transition": "{from}단계 → {to}단계",
-        "rate": "성공 확률",
-        "balance": "보유 금화",
-        "amount": "{gold, number}",
-        "kept": "금화 소모 · 단계 유지",
-        "enhance": "{stage}단계 강화",
-        "cost": "금화 {gold, number}",
-        "need": "원정에서 금화를 {gold, number} 더 모아 보세요.",
-        "success": "강화 성공 · 검 {stage}단계",
-        "failure": "강화 실패 · 금화 {cost, number} 소모 · {stage}단계 유지"
+        "slot": "{stage}단계",
+        "enhance": "{stage}단계로 강화",
+        "earn": "전투 원정에서 숫돌 얻기"
       },
       "title": "대장간",
       "openWork": "대장간, 할 수 있는 일 {count}개",
@@ -7226,7 +7218,8 @@
         "after": "{time} 뒤",
         "now": "지금 줍기"
       },
-      "keptSome": "재료 {count}개만 써요"
+      "keptSome": "재료 {count}개만 써요",
+      "whetstone": "숫돌"
     },
     "keystoneFinal": "한 번 고르면 되돌릴 수 없어요. 이 키스톤과 맞지 않는 땅은 점령할 수 없게 돼요.",
     "leftPoints": "남은 포인트"
@@ -7397,30 +7390,20 @@
   },
   "expedition": {
     "stamina": {
-      "title": "투자원정",
-      "guest": "체력을 써서 원정을 떠나고, 모은 금화로 검을 강화해요.",
-      "level": "영웅 Lv.{level}",
+      "title": "전투 원정",
+      "guest": "체력을 써서 전투 원정을 떠나고, 모은 숫돌로 검을 강화해요.",
       "hp": "체력 {hp} / {max}",
-      "gold": "금화 {gold}",
       "recovery": "{time} 뒤 체력 1 회복",
       "full": "체력이 가득 찼어요.",
-      "levelXp": "레벨 경험치",
-      "maxLevel": "최대 레벨",
-      "dailyXp": "오늘 원정 경험치 {xp} / {limit}",
-      "destination": "원정지",
+      "dailyXp": "오늘 경험 {xp} / {limit}",
       "destinationOption": "{place} · 체력 {cost}",
-      "runs": "이 원정지에 {count}회 더 갈 수 있어요.",
       "lowHp": "출발하려면 체력이 {cost} 필요해요.",
-      "safe": "안전하게 탐색",
+      "safe": "안전 탐색",
       "fight": "전투하기",
-      "safeReward": "금화 {gold} 확정",
-      "odds": "승률 {chance}%",
-      "fightReward": "승리 금화 {win} · 패배 금화 {loss}",
-      "result": "{place} · {outcome}",
-      "safeResult": "탐색을 마쳤어요",
-      "won": "전투에서 이겼어요",
-      "lost": "전투에서 물러났어요",
-      "gainedGold": "금화 +{gold}",
+      "odds": "승률",
+      "safeResult": "무사히 둘러봤어요",
+      "won": "이겼어요!",
+      "lost": "물러났어요",
       "gainedLogs": "통나무 +{count}",
       "loot": "안전 탐색 또는 전투 승리 시 통나무 {count}개",
       "gainedXp": "경험치 +{xp}",
@@ -7431,7 +7414,7 @@
       "errors": {
         "unavailable": "원정 정보를 불러오지 못했어요.",
         "stamina": "체력이 모자라요.",
-        "gold": "금화가 모자라요.",
+        "gold": "숫돌이 모자라요.",
         "sword_changed": "검 단계가 바뀌었어요. 새 강화 비용을 확인하세요.",
         "request_conflict": "원정 요청이 이미 처리됐어요.",
         "busy": "정보가 갱신됐어요. 다시 시도해 주세요."
@@ -7442,6 +7425,24 @@
         "mine": "버려진 광산",
         "castle": "도적의 성",
         "dragon": "용의 둥지"
+      },
+      "short": "체력",
+      "onWin": "이기면",
+      "onLoss": "지면",
+      "xp": "경험",
+      "foes": {
+        "forest": "숲 슬라임",
+        "camp": "고블린",
+        "mine": "바위 골렘",
+        "castle": "도적 두목",
+        "dragon": "붉은 용"
+      },
+      "spots": {
+        "forest": "숲",
+        "camp": "야영지",
+        "mine": "광산",
+        "castle": "성",
+        "dragon": "둥지"
       }
     },
     "isle": {
@@ -7469,8 +7470,6 @@
     "empty": "땅을 먼저 점령하면 원정을 보낼 수 있어요.",
     "sending": "보내는 중…",
     "signIn": "로그인하고 원정 보내기",
-    "dayTitle": "원정 {day}일째",
-    "justLeft": "이제 막 떠났어요",
     "noLetters": "첫 거래일이 끝나면 첫 편지가 와요.",
     "letterDay": "{day}일째",
     "watching": "함께 떠난 종목",
@@ -7530,7 +7529,7 @@
       "past": "과거로 여행",
       "pastText": "지난 한 해를 들러 그때 고른 종목이 어떻게 됐는지 바로 봐요.",
       "onlyKr": "국내 빌드로만 다녀올 수 있어요.",
-      "practice": "연습",
+      "practice": "지난 한 해를 들러 내 빌드를 연습해요",
       "again": "{time} 뒤 다시 출발",
       "future": "미래로 여행",
       "futureText": "오늘 고른 종목을 들고 나가 {days}거래일 뒤에 돌아와요.",
@@ -7641,7 +7640,6 @@
       "price": "{was}원",
       "convertedWhy": "‘환산’은 주식이 합쳐지거나 나뉘어 최근 상장주식수로 고친 주가예요."
     },
-    "remaining": "{days}거래일 남음",
     "letterOf": "{day}일째 편지",
     "awayAverage": "떠난 뒤 평균",
     "albumBetter": "{total}번 중 {better}번 지수보다 나았어요",
@@ -7649,7 +7647,14 @@
     "mailTitle": "아침 메일",
     "readXp": "읽으면 경험 +{xp}",
     "gotXp": "경험 +{xp} 받았어요",
-    "wearDrops": "지금 점령한 땅 중 이 빌드에 없는 곳이 있어 입을 수 없어요."
+    "wearDrops": "지금 점령한 땅 중 이 빌드에 없는 곳이 있어 입을 수 없어요.",
+    "stockTrip": {
+      "day": "종목 원정 {day}일째",
+      "left": "종목 원정을 막 떠났어요",
+      "back": "{days}거래일 뒤 돌아와요 · 경험 +{xp}",
+      "home": "종목 원정에서 돌아왔어요",
+      "letters": "편지 보기"
+    }
   },
   "world": {
     "title": "월드맵",

@@ -8,7 +8,8 @@ import { craftable, enhanceable, enhanceCost, failRefund, gearLands, GEARS, LAND
 import { drawGear } from '../land/gears';
 import type { Moment } from '../land/glow';
 import { gearDetail } from '../land/heroes';
-import { gearGlowImage, gearImage, materialImage, swordImage } from '../land/images';
+import { drawSword } from '../land/swords';
+import { gearGlowImage, gearImage, materialImage, swordImage, whetstoneImage } from '../land/images';
 import type { Pixels } from '../land/seasons';
 import { gearRank, GEAR_STEPS, landSkill, SWORD_POWERS, swordRank, TIERS, type HeroSkillId } from '../land/skills';
 import { STAR_NODES, type StarNodeId } from '../starBuild';
@@ -22,16 +23,18 @@ import { canWork, durationText, gearShare, openForge, useForge, useForging, useG
 import { WoodSheet } from './WoodSheet';
 import { useExpeditionFailure } from './StaminaExpedition';
 import { useStaminaExpedition } from './useStaminaExpedition';
+import { nextSwordUpgrade } from '@/lib/staminaExpedition';
 import styles from './forge.module.css';
 import land from './land.module.css';
 
 const HOUR = 3_600_000;
 const STEPS = Array.from({ length: MAX_PLUS }, (_, index) => index + 1);
+const SWORD_LEVELS = SWORD_POWERS.map((_, index) => index + 1);
 const STEPS_IN_TIER = Array.from({ length: GEAR_STEPS }, (_, step) => step);
 const tierStyle = (plus: number) => ({ '--tier': gearRank(plus).color }) as CSSProperties;
 const nextGear = (forge: Forge) => GEARS.find(gear => canWork(forge, gear)) ?? GEARS.find(gear => gear in forge.gear) ?? GEARS.find(gear => forge.lands.some(id => landSkill(id) === gear)) ?? GEARS[0];
 
-export function ForgeButton({ userId, ...sheet }: { userId: string | undefined; country: 'KR' | 'US'; recipe: DiscoveryRecipe; onSelectLand: (land: StarNodeId) => void }) {
+export function ForgeButton({ userId, ...sheet }: { userId: string | undefined; country: 'KR' | 'US'; recipe: DiscoveryRecipe; onSelectLand: (land: StarNodeId) => void; onExpedition: () => void }) {
     const t = useDiscoveryText();
     const { forge } = useForge(userId);
     const forging = useForging();
@@ -52,7 +55,7 @@ const Anvil = () => <svg width="30" height="24" viewBox="0 0 15 12" shapeRenderi
     <path fill="#3a3a46" d="M0 1h15v4h-3v1h-2v2h2v3H3V8h2V6H3V5H1V3H0z" /><path fill="#8b8b9c" d="M1 2h13v1H1zM4 9h7v1H4z" />
 </svg>;
 
-function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId: string | undefined; forging: Forging; country: 'KR' | 'US'; recipe: DiscoveryRecipe; onSelectLand: (land: StarNodeId) => void }) {
+function ForgeSheet({ userId, forging, country, recipe, onSelectLand, onExpedition }: { userId: string | undefined; forging: Forging; country: 'KR' | 'US'; recipe: DiscoveryRecipe; onSelectLand: (land: StarNodeId) => void; onExpedition: () => void }) {
     const t = useDiscoveryText();
     const { forge, failed, error, outcome, retry, forget, pick, craft, enhance } = useForge(userId);
     const expedition = useStaminaExpedition(userId, forging.gear === 'sword');
@@ -82,7 +85,7 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
                 onClick={() => choose(id)}><img alt="" src={own ? gearGlowImage(id, level) : gearImage(id, 0)} />{progress}</button></li>;
         })}</ul>;
     if (selected === 'sword') {
-        const { bench, footer } = swordForgeContent(t, expedition, swordError);
+        const { bench, footer } = swordForgeContent(t, { ...forge, sword }, expedition, swordError, () => { close(); onExpedition(); });
         return shell(<>{slots}{bench}</>, footer);
     }
     const gear = selected, material = LAND_MATERIALS[gear], plus = forge.gear[gear];
@@ -134,7 +137,7 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
                 <h3>{name}{made && ` +${plus}`}</h3>
                 {maxed ? <p>{t('forge.maxedInfo', { land: landKind, hours: restHours(MAX_PLUS) })}</p>
                     : made ? <>
-                        <Need material={material} have={forge.materials[material]} need={enhanceCost(target, relics)} />
+                        <Need image={materialImage(material)} name={materialName(material)} have={forge.materials[material]} need={enhanceCost(target, relics)} />
                         <dl>
                             <div><dt>{t('forge.rate')}</dt><dd data-tone={successRate(target, relics) >= 80 ? 'good' : successRate(target, relics) >= 50 ? 'mid' : 'bad'}>{successRate(target, relics)}%</dd></div>
                             <div><dt>{t('forge.onFail')}</dt><dd data-tone={losesLevel(target, relics) ? 'bad' : undefined}>{onFail(target)}</dd></div>
@@ -142,7 +145,7 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
                             <div><dt>{t('forge.past')}</dt><dd>{durationText(t, pastAfter) || t('forge.noWait')}{pastSaved > 0 && ` (−${durationText(t, pastSaved)})`}</dd></div>
                         </dl>
                     </>
-                    : sources.length || craftable(forge, gear) ? <><Need material={material} have={forge.materials[material]} need={RECIPE.main} /><Need material={LOG} have={forge.materials[LOG]} need={RECIPE.log} /></>
+                    : sources.length || craftable(forge, gear) ? <><Need image={materialImage(material)} name={materialName(material)} have={forge.materials[material]} need={RECIPE.main} /><Need image={materialImage(LOG)} name={materialName(LOG)} have={forge.materials[LOG]} need={RECIPE.log} /></>
                     : <p>{t(unsaved ? 'forge.needSave' : 'forge.needLand', { land: landKind, material: materialName(material) })}</p>}
             </div>
         </section>
@@ -164,7 +167,7 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
     </>, <>{error && <p role="status" className={styles.notice}>{error === true ? t('forge.failed') : error}</p>}{button}</>);
 }
 
-function swordForgeContent(t: BuildTranslate, expedition: ReturnType<typeof useStaminaExpedition>, failure: string | undefined): { bench: ReactNode; footer?: ReactNode } {
+function swordForgeContent(t: BuildTranslate, forge: Forge, expedition: ReturnType<typeof useStaminaExpedition>, failure: string | undefined, onExpedition: () => void): { bench: ReactNode; footer?: ReactNode } {
     const { state, result, loading, pending, error, reload, upgrade, retryUpgrade } = expedition;
     const primary = `${land.pixelButton} ${land.primary}`;
     if (!state) return { bench: <div className={styles.empty}>
@@ -172,51 +175,68 @@ function swordForgeContent(t: BuildTranslate, expedition: ReturnType<typeof useS
         {error && <button type="button" className={land.pixelButton} onClick={reload}>{t('forge.retry')}</button>}
     </div> };
     const { sword, gold, nextSwordCost: cost, nextSwordRate: rate } = state;
-    const rank = swordRank(sword);
-    const maxed = cost === null;
-    const outcome = result?.kind === 'upgrade' || result?.kind === 'upgrade_failed' ? result : undefined;
-    const shown = pending ? 'striking' : outcome?.kind === 'upgrade' ? 'success' : outcome?.kind === 'upgrade_failed' ? 'kept' : undefined;
+    const rank = swordRank(sword), tierName = t(`hero.tiers.${rank.id}`), whetstone = t('forge.whetstone');
+    const shown = pending ? 'striking' : result?.kind === 'upgrade' ? 'success' : result?.kind === 'upgrade_failed' ? 'kept' : undefined;
+    const pastAfter = pastCooldown({ ...forge, sword: sword + 1 }), pastSaved = pastCooldown(forge) - pastAfter;
     return {
-        bench: <section className={styles.bench}>
-            <div className={`${styles.show} ${styles.swordShow}`} data-rank={rank.rank} data-outcome={shown} style={{ '--tier': rank.color } as CSSProperties}>
-                <span className={land.tier} style={{ background: rank.color }}>{t('hero.swordStep', { tier: t(`hero.tiers.${rank.id}`), step: rank.step })}</span>
-                <img alt="" src={swordImage(sword)} />
+        bench: <>
+            <section className={styles.bench} aria-live="polite">
+                <div className={styles.show} data-rank={rank.rank} data-outcome={shown} style={{ '--tier': rank.color } as CSSProperties}>
+                    <span className={land.tier} style={{ background: rank.color }}>{t('hero.swordStep', { tier: tierName, step: rank.step })}</span>
+                    <SwordShow level={sword} flashes={shown === 'success'} />
+                    {shown && shown !== 'striking' && <p>{shown === 'success' && rank.step === 1 ? t('hero.promoted', { tier: tierName }) : t(`forge.outcome.${shown}`)}</p>}
+                </div>
+                <div className={styles.info}>
+                    <h3>{t(`hero.swords.${sword}`)} {t('forge.sword.slot', { stage: sword })}</h3>
+                    {cost === null || rate === null ? <p>{t('hero.swordDone')}</p> : <>
+                        <Need image={whetstoneImage()} name={whetstone} have={gold} need={cost} />
+                        <dl>
+                            <div><dt>{t('forge.rate')}</dt><dd data-tone={rate >= 80 ? 'good' : rate >= 50 ? 'mid' : 'bad'}>{rate}%</dd></div>
+                            <div><dt>{t('forge.onFail')}</dt><dd>{t('forge.kept')}</dd></div>
+                            <div><dt>{t('hero.swordPower')}</dt><dd>{SWORD_POWERS[sword - 1]} → {SWORD_POWERS[sword]}</dd></div>
+                            <div><dt>{t('forge.past')}</dt><dd>{durationText(t, pastAfter) || t('forge.noWait')}{pastSaved > 0 && ` (−${durationText(t, pastSaved)})`}</dd></div>
+                        </dl>
+                    </>}
+                </div>
+            </section>
+            <div className={styles.folds}>
+                <details><summary>{t('forge.looks')}</summary><div className={styles.looks}>{TIERS.map(({ id, color }, tier) => <ul key={id} aria-label={t(`hero.tiers.${id}`)} data-off={tier > rank.rank || undefined} style={{ '--tier': color } as CSSProperties}>
+                    <li aria-hidden="true">{t(`hero.tiers.${id}`)}</li>
+                    {SWORD_LEVELS.filter(level => swordRank(level).rank === tier).map(level => <li key={level} aria-current={level === sword || undefined} data-off={level > sword || undefined}><img alt="" src={swordImage(level)} />{t('forge.sword.slot', { stage: level })}</li>)}
+                </ul>)}</div></details>
+                <details className={styles.rates}>
+                    <summary>{t('forge.rates')}</summary>
+                    <table>
+                        <thead><tr>{(['step', 'rate', 'cost', 'fail'] as const).map(key => <th key={key} scope="col">{t(`forge.rateHead.${key}`)}</th>)}</tr></thead>
+                        <tbody>{SWORD_LEVELS.slice(0, -1).map(level => <tr key={level} aria-current={level === sword || undefined}>
+                            <td>{t('forge.sword.slot', { stage: level + 1 })}</td><td>{nextSwordUpgrade(level)!.rate}%</td><td>{t('forge.count', { count: nextSwordUpgrade(level)!.cost })}</td><td>{t('forge.kept')}</td>
+                        </tr>)}</tbody>
+                    </table>
+                </details>
             </div>
-            <div className={styles.info}>
-                <h3>{t(`hero.swords.${sword}`)}</h3>
-                {maxed ? <p>{t('hero.swordDone')}</p> : <>
-                    <p>{t('forge.sword.transition', { from: sword, to: sword + 1 })}</p>
-                    <dl>
-                        <div><dt>{t('hero.swordPower')}</dt><dd>{SWORD_POWERS[sword - 1]} → {SWORD_POWERS[sword]}</dd></div>
-                        <div><dt>{t('forge.sword.rate')}</dt><dd data-tone={rate !== null && rate >= 80 ? 'good' : 'bad'}>{rate}%</dd></div>
-                        <div><dt>{t('forge.sword.balance')}</dt><dd>{t('forge.sword.amount', { gold })}</dd></div>
-                        <div><dt>{t('forge.onFail')}</dt><dd>{t('forge.sword.kept')}</dd></div>
-                    </dl>
-                </>}
-            </div>
-        </section>,
+        </>,
         footer: <>
             {error && <p className={styles.notice} role="alert">{error === 'unavailable' ? t('forge.failed') : failure}</p>}
-            <div className={styles.swordResult} role="status">
-                {outcome?.kind === 'upgrade' && t('forge.sword.success', { stage: outcome.sword })}
-                {outcome?.kind === 'upgrade_failed' && t('forge.sword.failure', { cost: outcome.cost, stage: outcome.sword })}
-                {!outcome && !maxed && gold < cost && t('forge.sword.need', { gold: cost - gold })}
-            </div>
             {retryUpgrade ? <button type="button" className={primary} disabled={loading} onClick={retryUpgrade}>{t('forge.sword.retry')}</button>
-                : maxed ? <button type="button" className={primary} disabled>{t('forge.maxed')}</button>
-                : <button type="button" className={`${primary} ${styles.go}`} data-down={pending || undefined} disabled={pending || loading || gold < cost || rate == null} onClick={() => upgrade(sword)}>
-                    {t('forge.sword.enhance', { stage: sword + 1 })}<span>{t('forge.sword.cost', { gold: cost })}</span>
+                : cost === null ? <button type="button" className={primary} disabled>{t('forge.maxed')}</button>
+                : gold < cost && !pending ? <button type="button" className={`${primary} ${styles.go}`} onClick={onExpedition}><img alt="" src={whetstoneImage()} />{t('forge.sword.earn')}</button>
+                : <button type="button" className={`${primary} ${styles.go}`} data-down={pending || undefined} disabled={pending || loading} onClick={() => upgrade(sword)}>
+                    {t('forge.sword.enhance', { stage: sword + 1 })}<span><img alt={whetstone} src={whetstoneImage()} />{cost}</span>
                 </button>}
         </>,
     };
 }
 
-function Need({ material, have, need }: { material: Material; have: number; need: number }) {
-    const t: BuildTranslate = useDiscoveryText();
+function Need({ image, name, have, need }: { image: string; name: string; have: number; need: number }) {
     return <div className={styles.need} data-ok={have >= need || undefined}>
-        <img alt="" src={materialImage(material)} /><span>{t(`forge.materials.${material}`)}</span><span>{have} / {need}</span>
+        <img alt="" src={image} /><span>{name}</span><span>{have} / {need}</span>
         <i aria-hidden="true"><i style={{ width: `${Math.min(1, have / need) * 100}%` }} /></i>
     </div>;
+}
+
+function SwordShow({ level, flashes }: { level: number; flashes: boolean }) {
+    const paint = useCallback((pixels: Pixels, moment: Moment) => drawSword(pixels, level, moment), [level]);
+    return <ItemStage paint={paint} flashes={flashes} className={styles.stage} />;
 }
 
 function GearStage({ gear, plus, flashes }: { gear: HeroSkillId; plus: Plus; flashes: boolean }) {

@@ -1,17 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { LOCATIONS, STAMINA_RECOVERY_MS, expeditionWinChance, type StaminaExpeditionState } from '@/lib/staminaExpedition';
-import { Ground, type Traveler } from './ExpeditionRoad';
+import { LOCATIONS, STAMINA_RECOVERY_MS, expeditionWinChance, type ExpeditionLocation, type StaminaExpeditionState } from '@/lib/staminaExpedition';
+import { foeImage, whetstoneImage } from '../land/images';
+import { Hero, type Traveler } from './ExpeditionRoad';
 import { durationText } from './useForge';
 import { useDiscoveryText } from './DiscoveryEditor';
 import type { useStaminaExpedition } from './useStaminaExpedition';
 import land from './land.module.css';
-import styles from './expedition.module.css';
+import styles from './battle.module.css';
 
-const TERRAINS = { forest: 'grass', camp: 'dirt', mine: 'desert', castle: 'town', dragon: 'snow' } as const;
-const locations = Object.keys(TERRAINS) as (keyof typeof TERRAINS)[];
+const locations = Object.keys(LOCATIONS) as ExpeditionLocation[];
 const ERRORS = ['stamina', 'gold', 'sword_changed', 'request_conflict', 'busy', 'unavailable'] as const;
 
 export function useExpeditionFailure(error: string | undefined) {
@@ -39,64 +39,87 @@ function useRecovery(state: StaminaExpeditionState | undefined) {
     return { hp, wait: hp === state.maxHp ? 0 : recovery + healed * STAMINA_RECOVERY_MS - now };
 }
 
-export function StaminaExpedition({ state, result, error, loading, pending, play, reload, traveler }: ReturnType<typeof useStaminaExpedition> & { traveler: Traveler }) {
+type Expedition = ReturnType<typeof useStaminaExpedition>;
+
+function Whetstones({ count }: { count: number | string }) {
+    const words = useDiscoveryText();
+    return <span className={styles.stones}><img alt={words('forge.whetstone')} src={whetstoneImage()} />{count}</span>;
+}
+
+export function StaminaLeft({ state }: { state: StaminaExpeditionState }) {
+    const { hp } = useRecovery(state);
+    return <>{hp} / {state.maxHp}</>;
+}
+
+export function StaminaExpedition({ state, result, error, loading, pending, reload, traveler, location, onLocation, children }: Expedition & {
+    traveler: Traveler;
+    location: ExpeditionLocation;
+    onLocation: (location: ExpeditionLocation) => void;
+    children: ReactNode;
+}) {
     const t = useTranslations('expedition.stamina');
     const words = useDiscoveryText();
-    const [location, setLocation] = useState<keyof typeof TERRAINS>('forest');
+    const [earlier] = useState(result);
     const { hp, wait } = useRecovery(state);
     const failure = useExpeditionFailure(error);
     if (!state) return <>
         <p role={failure ? 'alert' : 'status'}>{failure ?? t('loading')}</p>
         {!loading && <button type="button" className={land.pixelButton} onClick={reload}>{t('reload')}</button>}
+        {children}
     </>;
 
-    const place = LOCATIONS[location];
-    const canTravel = hp >= place.cost && !pending && !loading;
-    const outcome = result?.kind === 'expedition' ? result : undefined;
-    const chance = expeditionWinChance(location, state.sword);
+    const place = LOCATIONS[location], chance = expeditionWinChance(location, state.sword);
+    const outcome = !pending && result !== earlier && result?.kind === 'expedition' && result.location === location ? result : undefined;
+    const note = hp < place.cost ? t('lowHp', { cost: place.cost }) : place.logs > 0 ? t('loot', { count: place.logs }) : null;
 
     return <>
-        <div className={styles.expeditionScene}>
-            <Ground terrain={TERRAINS[location]} lit traveler={traveler} />
-            <strong className={land.woodSign}>{t('level', { level: state.level })}</strong>
-        </div>
-        <div className={`${styles.build} ${styles.vitals}`}>
-            <p><strong>{t('hp', { hp, max: state.maxHp })}</strong><b>{t('gold', { gold: state.gold })}</b></p>
-            <progress value={hp} max={state.maxHp} aria-label={t('hp', { hp, max: state.maxHp })} />
+        <div className={styles.vitals}>
+            <strong>Lv.{state.level}</strong>
+            <div className={styles.hp}><i style={{ width: `${hp / state.maxHp * 100}%` }} /><b>{t('hp', { hp, max: state.maxHp })}</b></div>
+            <Whetstones count={state.gold} />
             <small>{wait > 0 ? t('recovery', { time: durationText(words, wait) }) : t('full')}</small>
-            <p><span>{t('levelXp')}</span><span>{state.need ? `${state.xp} / ${state.need}` : t('maxLevel')}</span></p>
-            {state.need > 0 && <progress data-xp value={state.xp} max={state.need} aria-label={t('levelXp')} />}
             <small>{t('dailyXp', { xp: state.dailyXp, limit: state.dailyXpLimit })}</small>
         </div>
-        {outcome && <div className={styles.build} role="status">
-            <strong>{t('result', { place: t(`places.${outcome.location}`), outcome: t(outcome.choice === 'safe' ? 'safeResult' : outcome.won ? 'won' : 'lost') })}</strong>
-            <p className={styles.gained}>
-                <b>{t('gainedGold', { gold: outcome.gold })}</b>
-                {outcome.xp > 0 && <b>{t('gainedXp', { xp: outcome.xp })}</b>}
-                {outcome.logs > 0 && <b>{t('gainedLogs', { count: outcome.logs })}</b>}
-            </p>
-            {outcome.levelsGained > 0 && <p>{t('levelUp', { level: state.level })}</p>}
-        </div>}
-        <div className={`${styles.build} ${styles.expeditionActions}`}>
-            <label htmlFor="expedition-destination">{t('destination')}</label>
-            <select id="expedition-destination" value={location} disabled={!!pending} onChange={event => setLocation(event.target.value as typeof location)}>
-                {locations.map(id => <option key={id} value={id}>{t('destinationOption', { place: t(`places.${id}`), cost: LOCATIONS[id].cost })}</option>)}
-            </select>
-            <p>{t('runs', { count: Math.floor(hp / place.cost) })}</p>
-            {place.logs > 0 && <small>{t('loot', { count: place.logs })}</small>}
-            {hp < place.cost && <p>{t('lowHp', { cost: place.cost })}</p>}
-            <div className={styles.expeditionChoices}>
-                <div>
-                    <button type="button" className={land.pixelButton} disabled={!canTravel} onClick={() => void play(location, 'safe')}>{t('safe')}</button>
-                    <small>{t('safeReward', { gold: place.safeGold })}</small>
-                </div>
-                <div>
-                    <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={!canTravel} onClick={() => void play(location, 'fight')}>{t('fight')}</button>
-                    <small>{t('odds', { chance })}</small>
-                    <small>{t('fightReward', { win: place.winGold, loss: place.loseGold })}</small>
-                </div>
-            </div>
+        <div className={styles.field} data-place={location} data-fighting={pending || undefined} data-won={outcome?.won || undefined}>
+            <b>{t(`places.${location}`)}</b>
+            <Hero {...traveler} />
+            <img alt="" className={styles.foe} src={foeImage(location)} />
+            <b>{t(`foes.${location}`)}</b>
+            <div role="status">{outcome && <div className={styles.banner}>
+                <strong>{t(outcome.choice === 'safe' ? 'safeResult' : outcome.won ? 'won' : 'lost')}</strong>
+                <p><Whetstones count={`+${outcome.gold}`} />
+                    {outcome.xp > 0 && <span>{t('gainedXp', { xp: outcome.xp })}</span>}
+                    {outcome.logs > 0 && <span>{t('gainedLogs', { count: outcome.logs })}</span>}</p>
+                {outcome.levelsGained > 0 && <p>{t('levelUp', { level: state.level })}</p>}
+            </div>}</div>
         </div>
-        {failure && <p role="alert">{failure}</p>}
+        <ul className={styles.places}>{locations.map(id => <li key={id}>
+            <button type="button" aria-pressed={id === location} aria-label={t('destinationOption', { place: t(`places.${id}`), cost: LOCATIONS[id].cost })} data-far={hp < LOCATIONS[id].cost || undefined} disabled={pending} onClick={() => onLocation(id)}>
+                <img alt="" src={foeImage(id)} /><span>{t(`spots.${id}`)}</span><b>♥ {LOCATIONS[id].cost}</b>
+            </button>
+        </li>)}</ul>
+        <dl className={styles.facts}>
+            <div><dt>{t('odds')}</dt><dd data-tone={chance >= 80 ? 'good' : chance >= 50 ? 'mid' : 'bad'}>{chance}%</dd></div>
+            <div><dt>{t('onWin')}</dt><dd><Whetstones count={place.winGold} /></dd></div>
+            <div><dt>{t('onLoss')}</dt><dd><Whetstones count={place.loseGold} /></dd></div>
+            <div><dt>{t('xp')}</dt><dd>+{Math.min(place.xp, state.dailyXpLimit - state.dailyXp)}</dd></div>
+        </dl>
+        {note && <p className={styles.note}>{note}</p>}
+        {children}
+    </>;
+}
+
+export function BattleActions({ state, error, loading, pending, play, location }: Expedition & { location: ExpeditionLocation }) {
+    const t = useTranslations('expedition.stamina');
+    const { hp } = useRecovery(state);
+    const failure = useExpeditionFailure(error);
+    if (!state) return null;
+    const { cost, safeGold } = LOCATIONS[location], stuck = hp < cost || pending || loading;
+    return <>
+        {failure && <p role="alert" className={styles.failure}>{failure}</p>}
+        <div className={styles.actions}>
+            <button type="button" className={land.pixelButton} disabled={stuck} onClick={() => play(location, 'safe')}>{t('safe')}<Whetstones count={safeGold} /></button>
+            <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={stuck} onClick={() => play(location, 'fight')}>{t('fight')}<span>♥ {cost}</span></button>
+        </div>
     </>;
 }

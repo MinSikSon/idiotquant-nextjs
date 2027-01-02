@@ -7145,17 +7145,9 @@
       "sword": {
         "retry": "強化結果を再確認",
         "open": "鍛冶場で強化",
-        "slot": "剣 {stage}段階",
-        "transition": "{from}段階 → {to}段階",
-        "rate": "成功確率",
-        "balance": "所持金貨",
-        "amount": "{gold, number}",
-        "kept": "金貨を消費・段階維持",
+        "slot": "{stage}段階",
         "enhance": "{stage}段階に強化",
-        "cost": "金貨 {gold, number}",
-        "need": "遠征で金貨をあと{gold, number}枚集めましょう。",
-        "success": "強化成功・剣が{stage}段階に上がりました。",
-        "failure": "強化失敗・金貨{cost, number}枚を消費し、{stage}段階を維持しました。"
+        "earn": "戦闘遠征で砥石を集める"
       },
       "title": "鍛冶場",
       "openWork": "鍛冶場、できること{count}件",
@@ -7226,7 +7218,8 @@
         "after": "{time}後",
         "now": "今拾える"
       },
-      "keptSome": "素材が{count}個だけ減る"
+      "keptSome": "素材が{count}個だけ減る",
+      "whetstone": "砥石"
     },
     "keystoneFinal": "一度選ぶと元に戻せません。このキーストーンと合わない土地は占領できなくなります。",
     "leftPoints": "残りポイント"
@@ -7397,30 +7390,20 @@
   },
   "expedition": {
     "stamina": {
-      "title": "投資遠征",
-      "guest": "体力を使って遠征に出かけ、集めた金貨で剣を強化しましょう。",
-      "level": "勇者 Lv.{level}",
+      "title": "戦闘遠征",
+      "guest": "体力を使って戦闘遠征に出かけ、集めた砥石で剣を強化しましょう。",
       "hp": "体力 {hp} / {max}",
-      "gold": "金貨 {gold}",
       "recovery": "{time}後に体力が1回復",
       "full": "体力は満タンです。",
-      "levelXp": "レベル経験値",
-      "maxLevel": "最大レベル",
-      "dailyXp": "今日の遠征経験値 {xp} / {limit}",
-      "destination": "遠征先",
+      "dailyXp": "今日の経験 {xp} / {limit}",
       "destinationOption": "{place} · 体力{cost}",
-      "runs": "この場所にはあと{count}回行けます。",
       "lowHp": "出発には体力が{cost}必要です。",
-      "safe": "安全に探索",
+      "safe": "安全探索",
       "fight": "戦う",
-      "safeReward": "金貨{gold}枚確定",
-      "odds": "勝率{chance}%",
-      "fightReward": "勝利 金貨{win}枚 · 敗北 金貨{loss}枚",
-      "result": "{place} · {outcome}",
-      "safeResult": "探索完了",
-      "won": "戦闘に勝利",
-      "lost": "戦闘から撤退",
-      "gainedGold": "金貨 +{gold}",
+      "odds": "勝率",
+      "safeResult": "無事に探索しました",
+      "won": "勝ちました！",
+      "lost": "撤退しました",
       "gainedLogs": "丸太 +{count}",
       "loot": "安全な探索か戦闘の勝利で丸太{count}本",
       "gainedXp": "経験値 +{xp}",
@@ -7431,7 +7414,7 @@
       "errors": {
         "unavailable": "遠征情報を読み込めませんでした。",
         "stamina": "体力が足りません。",
-        "gold": "金貨が足りません。",
+        "gold": "砥石が足りません。",
         "sword_changed": "剣の段階が変わりました。新しい強化費用を確認してください。",
         "request_conflict": "遠征の操作はすでに処理されました。",
         "busy": "遠征情報が更新されました。もう一度お試しください。"
@@ -7442,6 +7425,24 @@
         "mine": "廃鉱山",
         "castle": "盗賊の城",
         "dragon": "竜の巣"
+      },
+      "short": "体力",
+      "onWin": "勝てば",
+      "onLoss": "負ければ",
+      "xp": "経験",
+      "foes": {
+        "forest": "森のスライム",
+        "camp": "ゴブリン",
+        "mine": "岩のゴーレム",
+        "castle": "盗賊の頭",
+        "dragon": "赤い竜"
+      },
+      "spots": {
+        "forest": "森",
+        "camp": "野営地",
+        "mine": "鉱山",
+        "castle": "城",
+        "dragon": "巣"
       }
     },
     "isle": {
@@ -7469,8 +7470,6 @@
     "empty": "先に土地を占領すると遠征に出せます。",
     "sending": "送り出し中…",
     "signIn": "ログインして遠征に出す",
-    "dayTitle": "遠征{day}日目",
-    "justLeft": "出発したばかりです",
     "noLetters": "最初の取引日が終わると最初の手紙が届きます。",
     "letterDay": "{day}日目",
     "watching": "一緒に出た銘柄",
@@ -7530,7 +7529,7 @@
       "past": "過去への旅",
       "pastText": "この1年を月ごとに訪れ、当時選んだ銘柄がどうなったかすぐに見ます。",
       "onlyKr": "韓国市場のビルドだけが行けます。",
-      "practice": "練習",
+      "practice": "この一年を巡ってビルドを練習します",
       "again": "{time}後にまた出発",
       "future": "未来への旅",
       "futureText": "今日選んだ銘柄を持って出かけ、{days}取引日後に戻ります。",
@@ -7641,7 +7640,6 @@
       "price": "₩{was}",
       "convertedWhy": "「換算」は株式の併合や分割があり、最新の上場株式数で直した株価です。"
     },
-    "remaining": "残り{days}取引日",
     "letterOf": "{day}日目の手紙",
     "awayAverage": "出発後の平均",
     "albumBetter": "{total}回中{better}回、指数を上回りました",
@@ -7649,7 +7647,14 @@
     "mailTitle": "朝のメール",
     "readXp": "読むと経験 +{xp}",
     "gotXp": "経験 +{xp} をもらいました",
-    "wearDrops": "占領中の土地にこのビルドにない場所があるため、着られません。"
+    "wearDrops": "占領中の土地にこのビルドにない場所があるため、着られません。",
+    "stockTrip": {
+      "day": "銘柄遠征 {day}日目",
+      "left": "銘柄遠征に出発したばかりです",
+      "back": "あと{days}取引日で帰ります · 経験 +{xp}",
+      "home": "銘柄遠征から帰りました",
+      "letters": "手紙を見る"
+    }
   },
   "world": {
     "title": "ワールドマップ",

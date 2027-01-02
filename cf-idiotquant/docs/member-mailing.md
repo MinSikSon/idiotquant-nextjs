@@ -6,7 +6,7 @@
 
 ## 원정 편지 발송 종료
 
-투자원정의 결과는 스크리너에서 즉시 확인합니다. 기존 결제 Worker가 `GET /api/internal/watchlist-valuation?mode=expeditions`를 호출하면 빈 목록을 받습니다. 구독자가 저장한 빌드의 종목은 정기 메일에서 계속 보냅니다.
+전투 원정의 결과는 스크리너에서 즉시 확인합니다. 기존 결제 Worker가 `GET /api/internal/watchlist-valuation?mode=expeditions`를 호출하면 빈 목록을 받습니다. 구독자가 저장한 빌드의 종목은 정기 메일에서 계속 보냅니다.
 
 진행 중이던 5거래일 원정의 편지와 일지는 원정 창의 **일지장**에서 확인할 수 있습니다. 이 기록은 D1의 `screener_expeditions`에 보관합니다.
 

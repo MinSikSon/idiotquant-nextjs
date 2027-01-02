@@ -15,3 +15,6 @@ const MATERIAL_DRAWINGS: Record<Material, Drawing> = {
 };
 
 export const materialPicture = (material: Material): Picture => ({ width: MATERIAL_ICON, height: MATERIAL_ICON, pixels: pixelsOf(MATERIAL_DRAWINGS[material]) });
+
+const WHETSTONE: Drawing = { x: 0, y: 1, colors: '#22263a #b0c8e0 #e2f0fa #4a5c7c #687e9c #785434', rows: '..........aa............ .........abbaa.......... ........abbbbbaa........ .......abbbccbbbaaa..... ......abbbcccccbbbbaa... .....abbbcccccbbbbbbba.. ....abbbcccccbbbbbbbbda. ...abbbcccccbbbbbbbbdda. ..abbbcccccbbbbbbbbddda. .abbbcccccbbbbbbbbdddda. .aebbbbccbbbbbbbbddddda. .aeeebbbbbbbbbbbdddddfa. .aeeeeebbbbbbbbdddddffa. .aeeeeeeeebbbbdddddfffa. .aeeeeeeeeeebdddddfffa.. ..aeeeeeeeeeeddddfffa... ..affeeeeeeeedddfffa.... ..affffeeeeeeddfffa..... ...affffffeeedfffa...... ....aaffffffefffa....... ......aafffffffa........ ........aaffffa......... ..........aafa..........' };
+export const whetstonePicture = (): Picture => ({ width: MATERIAL_ICON, height: MATERIAL_ICON, pixels: pixelsOf(WHETSTONE) });

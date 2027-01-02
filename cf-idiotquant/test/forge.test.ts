@@ -257,3 +257,12 @@ test('서버는 저장한 빌드에서 유물을 읽고 화면에서 바로 더�
     assert.deepEqual(result, { kind: 'kept', plus: 3 });
     assert.equal(state.materials.yarn, picked.materials.yarn - RECIPE.main - 2);
 });
+
+test('검 강화 재료의 이름은 땅에서 줍는 재료와 겹치지 않는다', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const locale of ['ko', 'en', 'ja']) {
+    const { forge } = JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), 'utf8')).discovery;
+    assert.ok(forge.whetstone);
+    assert.ok(!Object.values(forge.materials).includes(forge.whetstone), locale);
+  }
+});
