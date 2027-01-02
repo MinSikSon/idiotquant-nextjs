@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { LOCATIONS, STAMINA_RECOVERY_MS, expeditionWinChance, type ExpeditionLocation, type StaminaExpeditionState } from '@/lib/staminaExpedition';
 import { foeImage, whetstoneImage } from '../land/images';
-import { Hero, type Traveler } from './ExpeditionRoad';
+import { foeWidth } from '../land/foes';
 import { durationText } from './useForge';
 import { useDiscoveryText } from './DiscoveryEditor';
 import type { useStaminaExpedition } from './useStaminaExpedition';
@@ -51,8 +51,8 @@ export function StaminaLeft({ state }: { state: StaminaExpeditionState }) {
     return <>{hp} / {state.maxHp}</>;
 }
 
-export function StaminaExpedition({ state, result, error, loading, pending, reload, traveler, location, onLocation, children }: Expedition & {
-    traveler: Traveler;
+export function StaminaExpedition({ state, result, error, loading, pending, reload, fighter, location, onLocation, children }: Expedition & {
+    fighter: string;
     location: ExpeditionLocation;
     onLocation: (location: ExpeditionLocation) => void;
     children: ReactNode;
@@ -82,8 +82,8 @@ export function StaminaExpedition({ state, result, error, loading, pending, relo
         </div>
         <div className={styles.field} data-place={location} data-fighting={pending || undefined} data-won={outcome?.won || undefined}>
             <b>{t(`places.${location}`)}</b>
-            <Hero {...traveler} />
-            <img alt="" className={styles.foe} src={foeImage(location)} />
+            <img alt="" className={styles.fighter} src={fighter} />
+            <img alt="" className={styles.foe} style={{ width: `calc(${foeWidth(location)} * var(--cell))` }} src={foeImage(location)} />
             <b>{t(`foes.${location}`)}</b>
             <div role="status">{outcome && <div className={styles.banner}>
                 <strong>{t(outcome.choice === 'safe' ? 'safeResult' : outcome.won ? 'won' : 'lost')}</strong>

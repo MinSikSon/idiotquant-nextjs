@@ -13,7 +13,7 @@ import type { ExpeditionLocation } from '@/lib/staminaExpedition';
 import type { ExpeditionJournalView, ExpeditionState, ExpeditionTripView } from '@/lib/expeditionView';
 import { useClientQuery } from '@/lib/utils/clientQuery';
 import { readDiscoveryCode, recipeNodes, recipePoints, type DiscoveryRecipe } from '../discovery';
-import { gearedImage, heroImage, swordImage } from '../land/images';
+import { battleImage, gearedImage, heroImage, swordImage } from '../land/images';
 import type { HeroGear } from '../land/heroes';
 import { heroStance, type HeroForm } from '../land/skills';
 import { type SavedScreenerBuild } from '../savedBuild';
@@ -83,7 +83,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const trip = state?.trip ?? null, journals = state?.journals ?? [];
     const headline = trip && (trip.home ? t('stockTrip.home') : trip.day ? t('stockTrip.day', { day: trip.day }) : t('stockTrip.left'));
     const journal = view.kind === 'journal' ? journals.find(item => item.id === view.id) : undefined;
-    const sword = () => swordImage(stamina.state?.sword ?? forge?.sword ?? 1);
+    const swordLevel = stamina.state?.sword ?? forge?.sword ?? 1, sword = () => swordImage(swordLevel);
     const traveler = (portrait: string): Traveler => ({ portrait, sword: sword() });
     const empty = recipePoints(recipe) === 0, pastOpen = build.view !== 'US';
     const awake = empty ? t('past.empty') : !pastOpen ? t('past.onlyKr') : blocked ? t('past.blocked') : null;
@@ -123,7 +123,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
                         <small>{trip.home ? t('readXp', { xp: journalXp }) : t('stockTrip.back', { days: trip.days - trip.day, xp: journalXp })}</small></span>
                     <em>{t(trip.home ? pending ? 'receiving' : 'receive' : 'stockTrip.letters')}</em>
                 </button>}
-                <StaminaExpedition {...stamina} traveler={traveler(geared(recipe, gear))} location={location} onLocation={setLocation}>
+                <StaminaExpedition {...stamina} fighter={battleImage(heroStance(recipeNodes(recipe)).form, gear, swordLevel)} location={location} onLocation={setLocation}>
                     <button type="button" className={battle.past} disabled={!!awake || !!pastAgain} onClick={goPast}>
                         <span>{t('past.past')}<small>{awake ?? pastAgain ?? t('past.practice')}</small></span><ChevronRight size={20} aria-hidden="true" />
                     </button>
