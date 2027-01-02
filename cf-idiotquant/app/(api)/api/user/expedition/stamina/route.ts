@@ -22,14 +22,14 @@ async function handle(req: Request, method: "GET" | "POST") {
     try {
         if (method === "GET") return reply({ state: await staminaExpeditionState(db, userId) });
         const body = await req.json().catch(() => null) as {
-            action?: unknown; id?: unknown; location?: unknown; choice?: unknown; expectedSword?: unknown; seed?: unknown; starts?: unknown;
+            action?: unknown; id?: unknown; location?: unknown; choice?: unknown; expectedSword?: unknown; seed?: unknown; hp?: unknown; starts?: unknown;
         } | null;
         if (typeof body?.id !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(body.id)) {
             return reply({ error: t("expeditionUnavailable") }, 400);
         }
-        const { action, id, location, choice, expectedSword, seed, starts } = body;
+        const { action, id, location, choice, expectedSword, seed, hp, starts } = body;
         const play = choice === "safe" ? { choice } as const
-            : choice === "fight" && typeof seed === "string" && isBattleStarts(starts) ? { choice, seed, starts } as const : null;
+            : choice === "fight" && typeof seed === "string" && typeof hp === "number" && Number.isSafeInteger(hp) && isBattleStarts(starts) ? { choice, seed, hp, starts } as const : null;
         const answer = action === "play" && isExpeditionLocation(location) && play
             ? await playStaminaExpedition(db, userId, { id, location, ...play })
             : action === "upgrade" && typeof expectedSword === "number" && Number.isInteger(expectedSword) && expectedSword >= 1 && expectedSword <= 20

@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { kstDay } from '@/lib/attendance';
 import { updateAttendance } from '@/components/attendance';
-import { exploreDungeon, isExpeditionLocation, type BattleCard, type DungeonRun, type ExpeditionLocation, type ExpeditionPlay, type Floor, type StaminaExpeditionState, type StaminaResult } from '@/lib/staminaExpedition';
+import { exploreDungeon, isExpeditionLocation, staminaAt, type BattleCard, type DungeonRun, type ExpeditionLocation, type ExpeditionPlay, type Floor, type StaminaExpeditionState, type StaminaResult } from '@/lib/staminaExpedition';
 import { refreshForge } from './useForge';
 
 type Command = { action: 'play' } & ExpeditionPlay
     | { action: 'upgrade'; expectedSword: number };
 type Answer = { state?: StaminaExpeditionState; result?: StaminaResult; error?: string };
-type Battle = { floor: Floor; cards: readonly BattleCard[] };
+type Battle = { floor: Floor; cards: readonly BattleCard[]; hits: readonly number[]; hp: number };
 type View = Answer & { run?: DungeonRun; battle?: Battle; loading: boolean; pending: boolean };
 type Store = {
     userId: string;
@@ -51,7 +51,7 @@ function keepRun({ userId }: Store, run: DungeonRun | undefined) {
 function savedRun({ userId }: Store): DungeonRun | undefined {
     try {
         const run = JSON.parse(localStorage.getItem(runKey(userId)) ?? 'null') as Partial<DungeonRun> | null;
-        if (run && isExpeditionLocation(run.location) && typeof run.seed === 'string' && Array.isArray(run.starts) && run.starts.length) return run as DungeonRun;
+        if (run && isExpeditionLocation(run.location) && typeof run.seed === 'string' && Number.isSafeInteger(run.hp) && Array.isArray(run.starts) && run.starts.length) return run as DungeonRun;
     } catch {}
 }
 
@@ -78,12 +78,14 @@ function fight(store: Store, location: ExpeditionLocation) {
     const { state, run, pending, loading } = store.view;
     if (!state || pending || loading) return;
     const starts = run?.starts ?? [], now = Math.round(state.now + performance.now() - store.receivedAt);
-    const next: DungeonRun = { location: run?.location ?? location, seed: state.seed, starts: [...starts, Math.max(now, (starts.at(-1) ?? 0) + 1)] };
-    const { cards, over } = exploreDungeon(next, state.sword);
-    const battle = { floor: starts.length as Floor, cards };
+    const startedAt = Math.max(now, (starts.at(-1) ?? 0) + 1), hp = run?.hp ?? staminaAt(state, startedAt);
+    if (hp < 1) return;
+    const next: DungeonRun = { location: run?.location ?? location, seed: state.seed, hp, starts: [...starts, startedAt] };
+    const explored = exploreDungeon(next, state.sword);
+    const battle = { ...explored.battle, floor: starts.length as Floor };
     keepRun(store, next);
     publish(store, { run: next, battle, result: undefined, error: undefined });
-    if (over) void submit(store, store.userId, fightCommand(next), battle);
+    if (explored.over) void submit(store, store.userId, fightCommand(next), battle);
 }
 
 async function submit(store: Store, userId: string, command: Command, battle?: Battle) {
@@ -104,7 +106,7 @@ async function submit(store: Store, userId: string, command: Command, battle?: B
     if (answer?.state) {
         if (response?.ok) {
             updateAttendance(userId, answer.state.totalXp);
-            if (command.action === 'upgrade' || (answer.result?.kind === 'expedition' && answer.result.logs > 0)) refreshForge(userId);
+            if (command.action === 'upgrade' || (answer.result?.kind === 'expedition' && (answer.result.logs > 0 || answer.result.gearLoss))) refreshForge(userId);
         }
         keepRun(store, undefined);
         publish(store, { ...answer, pending: false, run: undefined, ...!answer.result && { battle: undefined } });
@@ -122,6 +124,9 @@ export function useStaminaExpedition(userId: string | undefined, enabled = true)
         return () => { store.listeners.delete(listener); };
     }, [store]);
     const view = useSyncExternalStore(subscribe, store ? () => store.view : emptyView, emptyView);
+    const settle = useCallback(() => {
+        if (store && !store.view.pending && !store.view.run && store.view.result?.kind === 'expedition') publish(store, { result: undefined, battle: undefined });
+    }, [store]);
     const serverTime = view.state?.now;
     useEffect(() => {
         if (!store || serverTime === undefined) return;
@@ -138,6 +143,7 @@ export function useStaminaExpedition(userId: string | undefined, enabled = true)
     const retry = store?.retry?.command;
     return {
         ...view,
+        settle,
         retryUpgrade: store && userId && retry?.action === 'upgrade' && !view.pending
             ? () => { void submit(store, userId, retry); }
             : undefined,

@@ -7450,9 +7450,7 @@
       "recovery": "{time} 뒤 체력 1 회복",
       "full": "체력이 가득 찼어요.",
       "dailyXp": "오늘 경험 {xp} / {limit}",
-      "destinationOption": "{place} · 맞으면 체력 −{hp}",
-      "lowHp": "들어가려면 체력이 {hp} 필요해요.",
-      "safe": "안전 탐색",
+      "safe": "숫돌만 줍기",
       "odds": "승률",
       "safeResult": "무사히 둘러봤어요",
       "won": "이겼어요!",
@@ -7482,12 +7480,11 @@
       },
       "short": "체력",
       "cards": {
-        "leave": "원정지 고르기",
         "skip": "결과 바로 보기",
         "back": "아직 뒤집지 않은 카드",
         "sword": "칼, 명중",
         "skull": "해골, 반격당함",
-        "hit": "해골 한 장에 체력 −{hp}"
+        "warning": "해골이 나오면 다쳐요"
       },
       "foes": {
         "forest": {
@@ -7535,10 +7532,8 @@
         "2": "3층",
         "3": "보스"
       },
-      "enter": "들어가기",
-      "goDeeper": "{floor}으로",
-      "fightBoss": "보스 도전",
-      "leave": "나가기",
+      "fightBoss": "보스와 싸우기",
+      "leave": "여기서 나가기",
       "left": "무사히 나왔어요",
       "bossWon": "보스를 잡았어요!",
       "unhurt": "안 맞고 이겼어요!",
@@ -7549,8 +7544,21 @@
       "keepAfterLoss": "지면 {count, plural, =0 {모두 잃어요} other {#개만 남아요}}",
       "notSaved": "결과를 아직 저장하지 못했어요.",
       "saveAgain": "다시 저장하기",
-      "rule": "칼 두 장이면 이기고, 해골 한 장에 체력이 {hp} 깎여요.",
-      "recoverLater": "던전에서 나오면 다시 회복해요."
+      "rule": "해골이 나오면 얼마나 다칠지 몰라요. 체력이 0이 되면 쓰러져 숫돌을 모두 잃고, 장비가 약해질 수도 있어요.",
+      "recoverLater": "던전에서 나오면 다시 회복해요.",
+      "needHp": "체력 {hp} 필요",
+      "noHp": "체력이 없어요",
+      "keepGold": "{count}개 챙기기",
+      "elsewhere": "다른 곳 가기",
+      "choosePlace": "원정지 고르기",
+      "fightFloor": "{floor} 싸우기",
+      "fightAgain": "또 싸우기",
+      "fromFirstFloor": "1층부터 다시",
+      "winChance": "이길 확률 {chance}%",
+      "fighting": "싸우는 중",
+      "turningCards": "카드 뒤집는 중",
+      "fallen": "쓰러졌어요…",
+      "lostGold": "모은 숫돌 {count}개를 잃었어요"
     },
     "isle": {
       "title": "코스피 섬",
