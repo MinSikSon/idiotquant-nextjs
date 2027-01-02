@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { type CSSProperties, useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { LOCATIONS, STAMINA_RECOVERY_MS, expeditionWinChance, type ExpeditionLocation, type StaminaExpeditionState } from '@/lib/staminaExpedition';
-import { foeImage, whetstoneImage } from '../land/images';
+import { foeImage, slashImage, whetstoneImage } from '../land/images';
 import { foeWidth } from '../land/foes';
 import { Hero, type Traveler } from './ExpeditionRoad';
 import { durationText } from './useForge';
@@ -52,8 +52,9 @@ export function StaminaLeft({ state }: { state: StaminaExpeditionState }) {
     return <>{hp} / {state.maxHp}</>;
 }
 
-export function StaminaExpedition({ state, result, error, loading, pending, reload, traveler, location, onLocation, children }: Expedition & {
+export function StaminaExpedition({ state, result, error, loading, pending, reload, traveler, winner, location, onLocation, children }: Expedition & {
     traveler: Traveler;
+    winner: Traveler;
     location: ExpeditionLocation;
     onLocation: (location: ExpeditionLocation) => void;
     children: ReactNode;
@@ -81,10 +82,12 @@ export function StaminaExpedition({ state, result, error, loading, pending, relo
             <small>{wait > 0 ? t('recovery', { time: durationText(words, wait) }) : t('full')}</small>
             <small>{t('dailyXp', { xp: state.dailyXp, limit: state.dailyXpLimit })}</small>
         </div>
-        <div className={styles.field} data-place={location} data-fighting={pending || undefined} data-won={outcome?.won || undefined}>
+        <div className={styles.field} data-place={location} data-fighting={pending || undefined} data-result={outcome && (outcome.won === null ? 'safe' : outcome.won ? 'won' : 'lost')} style={{ '--foe': foeWidth(location) } as CSSProperties}>
             <b>{t(`places.${location}`)}</b>
-            <Hero {...traveler} />
-            <img alt="" className={styles.foe} style={{ width: `calc(${foeWidth(location)} * var(--cell))` }} src={foeImage(location)} />
+            <div className={styles.fighter}><Hero {...traveler} /></div>
+            {outcome?.won && <div className={`${styles.fighter} ${styles.winner}`}><Hero {...winner} /></div>}
+            <img alt="" className={styles.foe} src={foeImage(location)} />
+            {outcome?.choice === 'fight' && <img alt="" className={styles.slash} src={slashImage()} />}
             <b>{t(`foes.${location}`)}</b>
             <div role="status">{outcome && <div className={styles.banner}>
                 <strong>{t(outcome.choice === 'safe' ? 'safeResult' : outcome.won ? 'won' : 'lost')}</strong>

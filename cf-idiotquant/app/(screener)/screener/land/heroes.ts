@@ -3,7 +3,7 @@ import type { Plus } from './forge';
 import { GEAR_ICONS, WORN_GEAR } from './gearDrawings';
 import { TURNED_HELMETS } from './helmetDrawings';
 import { CAPE_FUR, FORM_DRAWINGS, type DrawnFacing } from './heroDrawings';
-import type { SpritePixel } from './pixels';
+import { hex, type SpritePixel } from './pixels';
 import type { HeroForm, HeroSkillId } from './skills';
 
 export type HeroGear = Readonly<Partial<Record<HeroSkillId, Plus>>>;
@@ -23,6 +23,8 @@ const FACE: Record<DrawnFacing, readonly [from: number, to: number]> = { S: [8, 
 const FRONT_HELMET_FACE = [8, 16] as const;
 const TAIL: Record<HeroForm, number> = { rookie: -1, warrior: 6, mage: -1, guardian: -1 };
 const TAIL_TOP = 11;
+const LONG_HAIR: Partial<Record<HeroForm, ReadonlySet<string>>> = { mage: new Set(['#fffbff', '#e6e1fb', '#b5afd3', '#86779d'].map(color => String(hex(color)))) };
+const HAIR_BOTTOM = 31;
 const RIM_SHADOW: Readonly<Record<number, readonly number[]>> = { 17: [.72, .62, .66], 18: [.92, .84, .84] };
 const FURRED_FROM = 5;
 
@@ -43,6 +45,15 @@ function headUnder(head: readonly SpritePixel[], form: HeroForm, facing: DrawnFa
         : head.filter(pixel => pixel.y >= HAT_RIM || isTail(pixel)).map(shadowed);
 }
 
+function hairOverClothes(figure: readonly SpritePixel[], form: HeroForm) {
+    const colors = LONG_HAIR[form];
+    if (!colors) return [];
+    const below = figure.filter(({ y }) => y >= NECK && y <= HAIR_BOTTOM), hair = below.filter(({ color }) => colors.has(String(color)));
+    const spots = new Set(hair.map(({ x, y }) => `${x},${y}`));
+    const edge = below.filter(({ x, y, color }) => !colors.has(String(color)) && Math.max(...color) < 40 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([right, down]) => spots.has(`${x + right},${y + down}`)));
+    return [...hair, ...edge];
+}
+
 export function gearedPicture(form: HeroForm, gear: HeroGear, facing: Facing = 'S'): Picture {
     const drawn = MIRRORED[facing] ?? facing as DrawnFacing, figure = pixelsOf(FORM_DRAWINGS[form][drawn]);
     const worn = (id: HeroSkillId) => {
@@ -54,6 +65,7 @@ export function gearedPicture(form: HeroForm, gear: HeroGear, facing: Facing = '
     const pixels = [
         ...stacked([worn('liquid')]), ...figure.filter(({ y }) => y >= NECK),
         ...stacked([worn('per'), worn('mktcap'), (gear.liquid ?? 0) >= FURRED_FROM && !worn('mktcap') && CAPE_FUR, worn('roe'), worn('w52'), worn('ncav')]),
+        ...hairOverClothes(figure, form),
         ...headgear ? headUnder(head, form, drawn, { helmeted, turned: !!turned }) : head,
         ...stacked([headgear], helmeted ? HELMET_DROP : 0).map(pixel => ({ ...pixel, x: pixel.x + forward })),
         ...stacked([worn('clean')]),

@@ -27,3 +27,13 @@ test("방향 그림이 있는 투구만 지도에서 쓴다", () => {
     assert.deepEqual(turnsOnMap({ pbr: 4 }), {});
     assert.deepEqual(turnsOnMap({}), {});
 });
+
+test("술사의 긴 머리는 갑옷을 입어도 맨몸과 같은 자리에 보인다", () => {
+    const colors = ["230,225,251", "181,175,211"];
+    for (const facing of ["S", "SE"] as const) {
+        const shown = (gear: HeroGear) => new Map(gearedPicture("mage", gear, facing).pixels.map(({ x, y, color }) => [`${x},${y}`, String(color)]));
+        const hair = [...shown({})].filter(([spot, color]) => colors.includes(color) && Number(spot.split(",")[1]) >= 22);
+        assert.ok(hair.length > 20, facing);
+        for (const [spot, color] of hair) assert.equal(shown({ per: 9, mktcap: 9, liquid: 9 }).get(spot), color, `${facing} ${spot}`);
+    }
+});

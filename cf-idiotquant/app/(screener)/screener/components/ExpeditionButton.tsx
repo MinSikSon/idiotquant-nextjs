@@ -123,7 +123,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
                         <small>{trip.home ? t('readXp', { xp: journalXp }) : t('stockTrip.back', { days: trip.days - trip.day, xp: journalXp })}</small></span>
                     <em>{t(trip.home ? pending ? 'receiving' : 'receive' : 'stockTrip.letters')}</em>
                 </button>}
-                <StaminaExpedition {...stamina} traveler={traveler(geared(recipe, gear, 'SE'))} location={location} onLocation={setLocation}>
+                <StaminaExpedition {...stamina} traveler={traveler(geared(recipe, gear, 'SE'))} winner={traveler(geared(recipe, gear))} location={location} onLocation={setLocation}>
                     <button type="button" className={battle.past} disabled={!!awake || !!pastAgain} onClick={goPast}>
                         <span>{t('past.past')}<small>{awake ?? pastAgain ?? t('past.practice')}</small></span><ChevronRight size={20} aria-hidden="true" />
                     </button>

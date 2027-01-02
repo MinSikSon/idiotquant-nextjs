@@ -13,6 +13,7 @@ import { landArt } from './terrain';
 import type { Material, Plus } from './forge';
 import { materialPicture, whetstonePicture } from './materials';
 import { foePicture } from './foes';
+import { slashPicture } from './slash';
 import type { ExpeditionLocation } from '@/lib/staminaExpedition';
 
 export { gearedImage, heroImage } from './heroImages';
@@ -38,4 +39,5 @@ export const swordImage = (level: number) => cached(`sword:${level}`, () => swor
 export const materialImage = (material: Material) => cached(`material:${material}`, () => materialPicture(material));
 export const whetstoneImage = () => cached('whetstone', whetstonePicture);
 export const foeImage = (location: ExpeditionLocation) => cached(`foe:${location}`, () => foePicture(location));
+export const slashImage = () => cached('slash', slashPicture);
 export const landMapImage = (scene: LandScene) => paintedUrl(LAND_WIDTH, LAND_HEIGHT, image => drawLand(image, landArt(), scene));
