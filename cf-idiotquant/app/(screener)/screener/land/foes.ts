@@ -1,5 +1,6 @@
-import type { ExpeditionLocation } from '@/lib/staminaExpedition';
+import { BOSS_FLOOR, type ExpeditionLocation, type Floor } from '@/lib/staminaExpedition';
 import { pixelsOf, type Drawing, type Picture } from './drawing';
+import { hex, type Color } from './pixels';
 
 const FOES: Record<ExpeditionLocation, Drawing> = {
     forest: { x: 0, y: 0, colors: '#062915 #264328 #8cbe3e #072b1c #578742 #08321e #367428 #a7efba #9ae8ad #7add9a #6bce86 #f6f9f7 #5dc37a #4ab878 #59cf90 #0a1717 #35a471 #51c584 #cc8b7d #afed8e', rows: '................aaaa..... ........aaaa...abccca.... .......acccca.dececcd.... ......accceecabecccf..... .......fgcccgfgecef...... .........aaaagbdaa....... ............fea.......... .........dfdaeafd........ .......dfhhhhgiihfa...... .....ffhhhjjjkkkkiid..... ....fihillikmmmkikjhd.... ...diihllikkmmmnkhkkia... ...dhkkljkkkmmmnnoinjkf.. ..dikpkkkkkpkmmnnqqqrhf.. ..diplpkkkplpmmnjqqqqhf.. .fbipppkkkpppmmhjoqqqjed. .fhkkpkpppkpkmmjroqqqrhd. fhjskkmpspmkksnnoqqqnqjhd dhrhrnmkprmnnqqqqhnqjjnhd fhorqnnnrnnqqhrqqoomtnohf .fikorrnnnnqqoojkkttkjhd. ..fhhhjooooooojjhhhhifd.. ...ddfhhhhhhhhhhfffff.... ......fdddddddfd.........' },
@@ -11,7 +12,28 @@ const FOES: Record<ExpeditionLocation, Drawing> = {
 
 export const foeWidth = (location: ExpeditionLocation) => FOES[location].rows.indexOf(' ');
 
-export function foePicture(location: ExpeditionLocation): Picture {
-    const drawing = FOES[location];
-    return { width: foeWidth(location), height: drawing.rows.split(' ').length, pixels: pixelsOf(drawing) };
+const TINTS: Record<ExpeditionLocation, readonly string[]> = {
+    forest: ['#58a8f0', '#f0b838'], camp: ['#d8b070', '#e06848'], mine: ['#b07848', '#78a848'], castle: ['#6890b0', '#58a078'], dragon: ['#4888e0', '#7868a0'],
+};
+const TINT_SHARE = .8;
+const TINT_LIGHT = 2;
+
+const CROWN: Drawing = { x: 0, y: 0, colors: '#24121c #ffcc30 #fff0a0 #d8382e #c88418', rows: '.aa...aaa...aa. abba.abcba.abba abbaaabbbaaabba abbbabbbbbabbba acbbbbbbbbbbbba acbbdbbdbbdbbba aeeeeeeeeeeeeea .aaaaaaaaaaaaa.' };
+const CROWN_HEIGHT = CROWN.rows.split(' ').length;
+const HEADS: Record<ExpeditionLocation, { x: number; y: number }> = {
+    forest: { x: 5, y: 8 }, camp: { x: 10, y: 2 }, mine: { x: 13, y: 6 }, castle: { x: 13, y: 2 }, dragon: { x: 3, y: 5 },
+};
+
+function tinted(color: Color, tint: Color): Color {
+    const light = (color[0] * .3 + color[1] * .59 + color[2] * .11) / 255 * TINT_LIGHT;
+    return color.map((value, index) => Math.min(255, Math.round(value * (1 - TINT_SHARE) + tint[index] * light * TINT_SHARE)));
+}
+
+export function foePicture(location: ExpeditionLocation, floor: Floor): Picture {
+    const drawing = FOES[location], body = pixelsOf(drawing), tint = TINTS[location][floor];
+    const size = { width: foeWidth(location), height: drawing.rows.split(' ').length };
+    if (tint) return { ...size, pixels: body.map(pixel => ({ ...pixel, color: tinted(pixel.color, hex(tint)) })) };
+    if (floor !== BOSS_FLOOR) return { ...size, pixels: body };
+    const { x, y } = HEADS[location];
+    return { width: size.width, height: size.height + CROWN_HEIGHT, pixels: [...pixelsOf(drawing, CROWN_HEIGHT), ...pixelsOf({ ...CROWN, x, y })] };
 }
