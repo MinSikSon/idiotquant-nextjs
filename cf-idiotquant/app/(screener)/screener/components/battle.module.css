@@ -18,7 +18,7 @@
 .hp { position: relative; height: 24px; border: 2px solid #5c2a24; background: #5a3038; }
 .hp i { display: block; height: 100%; background: linear-gradient(#d8503e 45%, #b8302a 45%); transition: width .2s; }
 .hp b { position: absolute; inset: 0; color: #fff; font-size: .8125rem; line-height: 20px; text-align: center; text-shadow: 1px 1px #3a1014; }
-.field { position: relative; isolation: isolate; overflow: hidden; flex: none; height: 200px; border: 2px solid #5c2a24; background: var(--scene) center 78% / cover; image-rendering: pixelated; }
+.field { --cell: 3px; position: relative; isolation: isolate; container-type: inline-size; overflow: hidden; flex: none; height: 200px; border: 2px solid #5c2a24; background: var(--scene) center 78% / cover; image-rendering: pixelated; }
 .field::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent 55%, rgb(30 16 20 / .28)); }
 .field[data-place="forest"] { --scene: url("../land/scenes/grass.png"); }
 .field[data-place="camp"] { --scene: url("../land/scenes/dirt.png"); }
@@ -27,17 +27,27 @@
 .field[data-place="dragon"] { --scene: url("../land/scenes/lava.png"); }
 .field > b { position: absolute; z-index: 1; top: 8px; left: 8px; padding: 3px 9px; border: 2px solid #5c2a24; background: #ffe0a8; color: #3a1a10; font-size: .8125rem; line-height: 1.3; }
 .field > b ~ b { right: 8px; left: auto; background: #fff4dc; }
-.field > div:first-of-type { --cell: 3px !important; position: absolute; bottom: 14px; left: 7%; margin: 0; }
-.field .foe { position: absolute; right: 7%; bottom: 16px; width: 132px; image-rendering: pixelated; filter: drop-shadow(0 5px 0 rgb(0 0 0 / .25)); }
-.field[data-won] .foe { filter: grayscale(.8) brightness(.8); rotate: 12deg; translate: 8px 6px; }
+.field .fighter { z-index: 1; --reach: max(20px, calc(93cqw - (var(--foe) + 34) * var(--cell) - 12px)); position: absolute; bottom: 14px; left: 7%; transform-origin: calc(12 * var(--cell)) 50%; }
+.field .fighter > div { --cell: 3px; margin: 0; }
+.fighter > div > img + img { transform-origin: 12% 88%; }
+.field .foe { position: absolute; right: 12px; bottom: 16px; width: calc(var(--foe) * var(--cell)); max-width: none; filter: drop-shadow(0 5px 0 rgb(0 0 0 / .25)); }
+.slash { position: absolute; right: calc(12px + var(--foe) * .45 * var(--cell)); bottom: 34px; width: calc(20 * var(--cell)); max-width: none; opacity: 0; }
+.field[data-result="won"] .foe { filter: grayscale(.8) brightness(.8); rotate: 12deg; translate: 8px 6px; animation: felled 1s linear; }
+.field[data-result="won"] .fighter { visibility: hidden; animation: charge 1s linear; }
+.field[data-result="won"] .winner { visibility: visible; animation: cheer 1s linear; }
+.field[data-result="lost"] .fighter { scale: -1 1; filter: sepia(.5) saturate(2.2) hue-rotate(-35deg); animation: beaten 1s linear; }
+.field[data-result="lost"] .foe { animation: counter 1s linear; }
+.field:is([data-result="won"], [data-result="lost"]) .fighter > div > img + img { animation: swing 1s linear; }
+.field:is([data-result="won"], [data-result="lost"]) .slash { animation: slash 1s linear; }
+.field:is([data-result="won"], [data-result="lost"]) .banner { animation: reveal .18s .95s ease-out backwards; }
 .field[data-fighting] .foe { animation: struck .24s steps(3) infinite; }
-.field[data-fighting] > div:first-of-type { animation: lunge .24s steps(3) infinite; }
+.field[data-fighting] .fighter { animation: lunge .24s steps(3) infinite; }
 .banner { position: absolute; z-index: 2; top: 50px; left: 50%; width: max-content; max-width: 94%; padding: 6px 16px; border: 3px solid #0c0f19; background: #f2b93b; box-shadow: inset 0 3px 0 #ffe08a, inset 0 -4px 0 #c98512; color: #2a120c; text-align: center; translate: -50%; animation: land .18s ease-out; }
 .banner strong { font-size: 1.25rem; }
 .banner p { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; margin: 0; font-weight: 700; }
 .places { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin: 0; padding: 0; list-style: none; }
 .places button { display: grid; justify-items: center; width: 100%; padding: 3px 0 4px; border: 2px solid #8a3c0c; border-radius: 0; background: #fff0cc; box-shadow: none; color: inherit; font: inherit; font-size: .75rem; line-height: 1.35; }
-.places img { width: 44px; image-rendering: pixelated; }
+.places img { width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; }
 .places b { color: #a82420; }
 .places [data-far] { background: var(--wood-well); }
 .places [data-far] img { filter: grayscale(1) opacity(.6); }
@@ -59,5 +69,13 @@
 .actions button:disabled { border-style: dashed; background: var(--wood-card); color: var(--wood-quiet); box-shadow: none; cursor: default; }
 @keyframes land { from { translate: -50% -14px; } }
 @keyframes struck { 50% { translate: 5px 0; } }
-@keyframes lunge { 50% { translate: 16px 0; } }
+@keyframes lunge { 50% { translate: 9px 0; } }
+@keyframes charge { 0% { visibility: visible; translate: 0; } 7% { translate: calc(var(--reach) * .25) -6px; } 14% { translate: calc(var(--reach) * .5) 0; } 21% { translate: calc(var(--reach) * .75) -6px; } 28%, 50% { translate: var(--reach) 0; scale: 1 1; } 50.1% { translate: var(--reach) 0; scale: -1 1; } 62% { translate: calc(var(--reach) * .75) -6px; } 74% { translate: calc(var(--reach) * .5) 0; } 86% { translate: calc(var(--reach) * .25) -6px; } 99.9% { visibility: visible; translate: 0; scale: -1 1; } }
+@keyframes beaten { 0% { translate: 0; scale: 1 1; filter: none; } 7% { translate: calc(var(--reach) * .25) -6px; } 14% { translate: calc(var(--reach) * .5) 0; } 21% { translate: calc(var(--reach) * .75) -6px; } 28%, 50% { translate: var(--reach) 0; scale: 1 1; filter: none; } 50.1% { translate: var(--reach) 0; scale: -1 1; filter: sepia(.5) saturate(2.2) hue-rotate(-35deg); } 65% { translate: calc(var(--reach) * .4) -16px; } 80% { translate: 0; } }
+@keyframes cheer { 0%, 99.8% { visibility: hidden; } }
+@keyframes swing { 0%, 20% { rotate: 0deg; } 28% { rotate: -30deg; } 32%, 48% { rotate: 50deg; translate: 0 -12px; } 50%, 100% { rotate: 0deg; } }
+@keyframes slash { 0%, 30% { opacity: 0; } 30.1%, 44% { opacity: 1; } 44.1%, 100% { opacity: 0; } }
+@keyframes felled { 0%, 31% { filter: none; rotate: 0deg; translate: 0; } 31.1%, 40% { filter: brightness(2); rotate: 0deg; translate: 6px 0; } 40.1%, 46% { filter: none; rotate: 0deg; translate: 0; } 70% { rotate: 12deg; translate: 8px 6px; } }
+@keyframes counter { 0%, 31% { filter: none; translate: 0; } 31.1%, 40% { filter: brightness(2); translate: 6px 0; } 40.1% { filter: none; translate: 0; } 48% { translate: -18px 0; } 60% { translate: 0; } }
+@keyframes reveal { from { translate: -50% -14px; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .field *, .hp i { animation: none !important; transition: none; } }

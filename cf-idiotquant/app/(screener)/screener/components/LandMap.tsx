@@ -212,7 +212,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     }, []);
     useEffect(() => world.current?.map.dress(theme), [theme]);
 
-    const sceneKey = [ownedKey, reachable, locked, hiddenLands, path, selected, pins, relics.map(relic => relic.id), isle && [isle.isLit, isle.lead], !!worldGate].join('|');
+    const sceneKey = [ownedKey, reachable, locked, hiddenLands, path, selected, pins, relics.map(relic => relic.id), isle && [isle.isLit, isle.lead], !!worldGate, forge?.gear.pbr].join('|');
     useEffect(() => {
         const { map, shown: last } = world.current!;
         if (last?.key === sceneKey) return;
@@ -220,7 +220,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
         const hero = fresh.at(-1) ?? (last && owned.includes(last.hero) ? last.hero : 'root');
         world.current!.shown = { key: sceneKey, owned, hero };
         onHero?.(hero);
-        map.show({ owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero, relics: relics.map(relic => ({ ...relic, picture: relicPicture(relic.id) })), isle: isle && { isLit: isle.isLit, lead: isle.lead }, portals }, fresh);
+        map.show({ owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero, gear: forge?.gear, relics: relics.map(relic => ({ ...relic, picture: relicPicture(relic.id) })), isle: isle && { isLit: isle.isLit, lead: isle.lead }, portals }, fresh);
     });
 
     const pointers = useRef(new Map<number, Point>());

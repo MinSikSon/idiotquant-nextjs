@@ -1,5 +1,5 @@
 import type { Picture } from './drawing';
-import { gearedPicture, heroPicture, type HeroGear } from './heroes';
+import { gearedPicture, heroPicture, type Facing, type HeroGear } from './heroes';
 import type { HeroForm } from './skills';
 
 const cache = new Map<string, string>();
@@ -28,4 +28,4 @@ export function cached(key: string, picture: () => Picture) {
 }
 
 export const heroImage = (form: HeroForm) => cached(`hero:${form}`, () => heroPicture(form));
-export const gearedImage = (form: HeroForm, gear: HeroGear) => cached(`geared:${form}:${JSON.stringify(gear)}`, () => gearedPicture(form, gear));
+export const gearedImage = (form: HeroForm, gear: HeroGear, facing: Facing = 'S') => cached(`geared:${form}:${facing}:${JSON.stringify(gear)}`, () => gearedPicture(form, gear, facing));

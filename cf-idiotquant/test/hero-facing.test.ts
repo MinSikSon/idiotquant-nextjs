@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { facingAlong, gearedPicture, turnsOnMap, type Facing, type HeroGear } from "@/app/(screener)/screener/land/heroes";
+import type { HeroForm } from "@/app/(screener)/screener/land/skills";
+
+const FORMS: readonly HeroForm[] = ["rookie", "warrior", "mage", "guardian"];
+const FACINGS: readonly Facing[] = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
+const look = (form: HeroForm, gear: HeroGear, facing: Facing) => {
+    const shown = new Map(gearedPicture(form, gear, facing).pixels.map(({ x, y, color }) => [`${x},${y}`, String(color)]));
+    return JSON.stringify([...shown].sort());
+};
+
+test("영웅은 여덟 방향의 모습이 모두 다르고 +9 투구를 써도 그렇다", () => {
+    for (const form of FORMS) for (const gear of [{}, { pbr: 9 }] as HeroGear[]) {
+        assert.equal(new Set(FACINGS.map(facing => look(form, gear, facing))).size, FACINGS.length, form);
+        for (const facing of FACINGS) assert.ok(gearedPicture(form, gear, facing).pixels.every(({ x, y }) => x >= 0 && x < 34 && y >= 0 && y < 40), `${form} ${facing}`);
+    }
+});
+
+test("걷는 쪽을 바라본다", () => {
+    const steps: [number, number, Facing][] = [[1, 0, "E"], [1, 1, "SE"], [0, 1, "S"], [-1, 1, "SW"], [-1, 0, "W"], [-1, -1, "NW"], [0, -1, "N"], [1, -1, "NE"]];
+    for (const [x, y, facing] of steps) assert.equal(facingAlong(x, y), facing);
+});
+
+test("방향 그림이 있는 투구만 지도에서 쓴다", () => {
+    assert.deepEqual(turnsOnMap({ pbr: 9, per: 3 }), { pbr: 9 });
+    assert.deepEqual(turnsOnMap({ pbr: 4 }), {});
+    assert.deepEqual(turnsOnMap({}), {});
+});
+
+test("술사의 긴 머리는 갑옷을 입어도 맨몸과 같은 자리에 보인다", () => {
+    const colors = ["230,225,251", "181,175,211"];
+    for (const facing of ["S", "SE"] as const) {
+        const shown = (gear: HeroGear) => new Map(gearedPicture("mage", gear, facing).pixels.map(({ x, y, color }) => [`${x},${y}`, String(color)]));
+        const hair = [...shown({})].filter(([spot, color]) => colors.includes(color) && Number(spot.split(",")[1]) >= 22);
+        assert.ok(hair.length > 20, facing);
+        for (const [spot, color] of hair) assert.equal(shown({ per: 9, mktcap: 9, liquid: 9 }).get(spot), color, `${facing} ${spot}`);
+    }
+});
