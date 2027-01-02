@@ -10,8 +10,8 @@ const look = (form: HeroForm, gear: HeroGear, facing: Facing) => {
     return JSON.stringify([...shown].sort());
 };
 
-test("영웅은 여덟 방향의 모습이 모두 다르고 +9 투구를 써도 그렇다", () => {
-    for (const form of FORMS) for (const gear of [{}, { pbr: 9 }] as HeroGear[]) {
+test("영웅은 여덟 방향의 모습이 모두 다르고 어떤 모자나 투구를 써도 그렇다", () => {
+    for (const form of FORMS) for (const gear of [{}, ...Array.from({ length: 10 }, (_, pbr) => ({ pbr }))] as HeroGear[]) {
         assert.equal(new Set(FACINGS.map(facing => look(form, gear, facing))).size, FACINGS.length, form);
         for (const facing of FACINGS) assert.ok(gearedPicture(form, gear, facing).pixels.every(({ x, y }) => x >= 0 && x < 34 && y >= 0 && y < 40), `${form} ${facing}`);
     }
@@ -22,9 +22,9 @@ test("걷는 쪽을 바라본다", () => {
     for (const [x, y, facing] of steps) assert.equal(facingAlong(x, y), facing);
 });
 
-test("방향 그림이 있는 투구만 지도에서 쓴다", () => {
+test("지도에서는 모자나 투구만 쓴다", () => {
     assert.deepEqual(turnsOnMap({ pbr: 9, per: 3 }), { pbr: 9 });
-    assert.deepEqual(turnsOnMap({ pbr: 4 }), {});
+    assert.deepEqual(turnsOnMap({ pbr: 4, clean: 2 }), { pbr: 4 });
     assert.deepEqual(turnsOnMap({}), {});
 });
 
@@ -34,7 +34,7 @@ test("술사의 긴 머리는 갑옷을 입어도 맨몸과 같은 자리에 보
         const shown = (gear: HeroGear) => new Map(gearedPicture("mage", gear, facing).pixels.map(({ x, y, color }) => [`${x},${y}`, String(color)]));
         const hair = [...shown({})].filter(([spot, color]) => colors.includes(color) && Number(spot.split(",")[1]) >= 22);
         assert.ok(hair.length > 20, facing);
-        for (const [spot, color] of hair) assert.equal(shown({ per: 9, mktcap: 9, liquid: 9 }).get(spot), color, `${facing} ${spot}`);
+        for (const [spot, color] of hair) assert.equal(shown({ per: 9, liquid: 9 }).get(spot), color, `${facing} ${spot}`);
     }
 });
 
@@ -48,5 +48,16 @@ test("비스듬히 서면 모자 끝과 깃털이 바라보는 반대쪽으로 �
         assert.ok(tip("S") > 0, `+${plus} S`);
         assert.ok(tip("SE") < 0, `+${plus} SE`);
         assert.ok(tip("SW") > 0, `+${plus} SW`);
+    }
+});
+
+test("술사의 긴 머리가 견갑과 팔찌, 시계를 가리지 않는다", () => {
+    for (const facing of ["S", "SE"] as const) for (const id of ["mktcap", "roe", "w52"] as const) {
+        const changed = (form: HeroForm) => {
+            const spots = (gear: HeroGear) => new Map(gearedPicture(form, gear, facing).pixels.map(({ x, y, color }) => [`${x},${y}`, String(color)]));
+            const bare = spots({ per: 9 });
+            return [...spots({ per: 9, [id]: 6 })].filter(([spot, color]) => bare.get(spot) !== color).length;
+        };
+        assert.ok(changed("mage") >= changed("rookie") * .8, `${facing} ${id} ${changed("mage")}/${changed("rookie")}`);
     }
 });

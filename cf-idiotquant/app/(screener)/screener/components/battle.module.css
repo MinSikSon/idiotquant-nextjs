@@ -18,7 +18,8 @@
 .hp { position: relative; height: 24px; border: 2px solid #5c2a24; background: #5a3038; }
 .hp i { display: block; height: 100%; background: linear-gradient(#d8503e 45%, #b8302a 45%); transition: width .2s; }
 .hp b { position: absolute; inset: 0; color: #fff; font-size: .8125rem; line-height: 20px; text-align: center; text-shadow: 1px 1px #3a1014; }
-.field { --cell: 3px; position: relative; isolation: isolate; container-type: inline-size; overflow: hidden; flex: none; height: 200px; border: 2px solid #5c2a24; background: var(--scene) center 78% / cover; image-rendering: pixelated; }
+.field { --cell: 3px; position: relative; isolation: isolate; container-type: inline-size; overflow: hidden; flex: none; height: 200px; border: 2px solid #5c2a24; background: var(--scene) 50% 84% / calc(52 * var(--cell)) auto repeat-x; image-rendering: pixelated; }
+.field::before { content: ""; position: absolute; z-index: -1; inset: 0; background: inherit; scale: -1 1; mask: linear-gradient(90deg, #000 25%, transparent 0 75%, #000 0) 50% 0 / calc(104 * var(--cell)) 100%; }
 .field::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent 55%, rgb(30 16 20 / .28)); }
 .field[data-place="forest"] { --scene: url("../land/scenes/grass.png"); }
 .field[data-place="camp"] { --scene: url("../land/scenes/dirt.png"); }
