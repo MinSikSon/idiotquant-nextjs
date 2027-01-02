@@ -38,6 +38,16 @@ export function scanEquity(item: Record<string, any>, country: "KR" | "US"): num
     return bps && price && price > 0 && cap > 0 ? bps * cap / price : null;
 }
 
+export function scanRiskFigures({ current_assets, risk_financials }: Record<string, any>) {
+    const [assets, liabilities, stock, equity, revenue, operatingIncome] = [current_assets, risk_financials?.current_liabilities, risk_financials?.capital_stock,
+        risk_financials?.total_equity, risk_financials?.revenue, risk_financials?.operating_income].map(finiteNumber);
+    return {
+        currentRatio: assets !== null && liabilities !== null && liabilities > 0 ? assets / liabilities * 100 : null,
+        impairment: stock !== null && stock > 0 && equity !== null ? (stock - equity) / stock * 100 : null,
+        revenue, operatingIncome,
+    };
+}
+
 export function scanIncomeTax(item: Record<string, any>, country: "KR" | "US"): number | null {
     const value = finiteNumber(item.income_tax);
     return value === null ? null : value / (country === "US" ? 1_000_000 : 100_000_000);

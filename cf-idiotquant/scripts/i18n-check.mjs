@@ -25,7 +25,7 @@ function argNames(nodes, out = new Set()) {
 }
 const placeholders = s => [...argNames(parse(s, { ignoreTag: false }))].sort().join(',');
 
-const ARG_EXCEPTIONS = new Set(['investmentBuild.skills.mktcap.levelKR', 'discovery.skills.liquid.levelKR']);
+const ARG_EXCEPTIONS = new Set(['investmentBuild.skills.mktcap.levelKR', 'discovery.skills.liquid.levelKR', 'discovery.skills.revenue.level']);
 const problems = [];
 const dict = Object.fromEntries(locales.map(l => [l, leaves(JSON.parse(fs.readFileSync(path.join(root, 'messages', `${l}.json`), 'utf8')))]));
 for (const l of ['en', 'ja']) {

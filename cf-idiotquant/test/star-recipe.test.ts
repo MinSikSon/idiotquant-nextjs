@@ -15,7 +15,7 @@ const v3 = (build: Partial<typeof EMPTY_BUILD>, keystone = '') =>
 test('예전 3. 링크는 같은 레벨의 땅 빌드로 열린다', () => {
     const build = { ...EMPTY_BUILD, pbr: 4, ncav: 2, profit: 1, roe: 6, mktcap: 1, liquid: 1 };
     const read = readDiscoveryCode(v3(build))!;
-    assert.deepEqual(read.recipe.build, { ...build, graham: 0, tax: 0, equity: 0, price: 0 });
+    assert.deepEqual(read.recipe.build, { ...build, graham: 0, tax: 0, equity: 0, price: 0, ratio: 0, operating: 0, revenue: 0, impaired: 0 });
     assert.ok(recipePoints(read.recipe) <= discoveryPoints(build));
     assert.match(discoveryCode('KR', read.recipe), /^6\.k\.[0-9a-v]{19}\.0{17}$/);
     assert.deepEqual(readDiscoveryCode(discoveryCode('KR', read.recipe)), read);

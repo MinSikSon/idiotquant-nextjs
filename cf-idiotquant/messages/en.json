@@ -6787,6 +6787,30 @@
         "name": "No penny stocks",
         "desc": "Removes low-priced US stocks that risk a delisting notice. Trading below $1 for 30 days triggers a notice. Korean stocks are not affected.",
         "level": "Price ≥ ${value}"
+      },
+      "ratio": {
+        "icon": "Liquidity",
+        "name": "Current ratio ≥ 100%",
+        "desc": "Removes companies with fewer assets convertible to cash within a year than debts due within a year. Uses current assets over current liabilities from the latest periodic report. Stocks without the data stay.",
+        "level": "Current ratio ≥ {value}%"
+      },
+      "operating": {
+        "icon": "Op. income",
+        "name": "No operating loss",
+        "desc": "Removes companies losing money in their core business. Uses full-year operating income from the latest annual report. Stocks without the data stay.",
+        "level": "Exclude operating losses"
+      },
+      "revenue": {
+        "icon": "Revenue",
+        "name": "No tiny revenue",
+        "desc": "Removes companies whose yearly revenue is low enough to risk an administrative issue label. Uses full-year revenue from the latest annual report. Stocks without the data stay.",
+        "level": "Annual revenue ≥ ₩{billions}B"
+      },
+      "impaired": {
+        "icon": "Capital",
+        "name": "No capital impairment",
+        "desc": "Removes companies that lost at least half of their paid-in capital, including full impairment. Stocks without the data stay.",
+        "level": "Exclude capital impairment ≥ {value}%"
       }
     },
     "failed": "Screening failed. Please try again.",
@@ -6881,7 +6905,11 @@
         "graham": "P/E×P/B 22.5",
         "tax": "Pays tax",
         "equity": "No thin equity",
-        "price": "Price {value}"
+        "price": "Price {value}",
+        "ratio": "Current ratio {value}",
+        "operating": "No operating loss",
+        "revenue": "Revenue {value}",
+        "impaired": "No impairment"
       },
       "off": "This condition is off. Turn it back on in My castle.",
       "world": "Go to world map",

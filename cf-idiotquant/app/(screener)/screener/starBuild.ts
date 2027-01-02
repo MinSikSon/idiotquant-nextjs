@@ -13,6 +13,7 @@ const CODE_DIGITS = '0123456789abcdefghijklmnopqrstuv';
 const BITS_PER_DIGIT = 5;
 const FIRST_MAP_LANDS = 95;
 const FIRST_MAP_DIGITS = FIRST_MAP_LANDS / BITS_PER_DIGIT;
+const MAP_DIGITS = Math.ceil(STAR_IDS.length / BITS_PER_DIGIT);
 
 export const EMPTY_STAR: StarBuild = new Set();
 export const STAR_NODES: readonly StarNode[] = STAR_IDS.map(id => {
@@ -119,7 +120,7 @@ export function encodeStar(star: StarBuild): string {
         for (let bit = 0; bit < BITS_PER_DIGIT; bit++) if (star.has(STAR_IDS[start + bit])) digit |= 1 << bit;
         code += CODE_DIGITS[digit];
     }
-    return /^0*$/.test(code.slice(FIRST_MAP_DIGITS)) ? code.slice(0, FIRST_MAP_DIGITS) : code;
+    return code.slice(0, FIRST_MAP_DIGITS) + code.slice(FIRST_MAP_DIGITS).replace(/0+$/, '');
 }
 
 function readStars(code: string, ids: readonly StarNodeId[]): StarBuild | null {
@@ -139,7 +140,8 @@ function readStars(code: string, ids: readonly StarNodeId[]): StarBuild | null {
 }
 
 export function decodeStar(code: string, blocked = NONE): StarBuild | null {
-    const star = readStars(code.length === FIRST_MAP_DIGITS ? code.padEnd(Math.ceil(STAR_IDS.length / BITS_PER_DIGIT), '0') : code, STAR_IDS);
+    if (code.length < FIRST_MAP_DIGITS || code.length > FIRST_MAP_DIGITS && code.endsWith('0')) return null;
+    const star = readStars(code.padEnd(MAP_DIGITS, '0'), STAR_IDS);
     return star && isConnectedStar(star, blocked) ? star : null;
 }
 

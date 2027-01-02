@@ -67,6 +67,14 @@ const RISK_SKILLS: readonly Skill<ConditionId>[] = [
         desc: '자본이 바닥난 회사를 뺍니다.', levels: country => [{ label: '자본 부족 제외', patch: { minEquity: country === 'US' ? 2.5 : 0 } }] },
     { id: 'price', tree: 'safety', tier: 3, slot: 'center', icon: '$', name: '동전주 제외',
         desc: '주가가 너무 낮은 미국 종목을 뺍니다.', levels: () => [1, 5].map(value => ({ label: String(value), patch: { minPrice: value } })) },
+    { id: 'ratio', tree: 'safety', tier: 3, slot: 'center', icon: '유동', name: '유동비율',
+        desc: '단기 빚을 갚을 현금성 자산이 모자란 회사를 뺍니다.', levels: () => [{ label: '100', patch: { minCurrentRatio: 100 } }] },
+    { id: 'operating', tree: 'safety', tier: 3, slot: 'center', icon: '영업', name: '영업적자 제외',
+        desc: '영업이익이 적자인 회사를 뺍니다.', levels: () => [{ label: '영업적자 제외', patch: { minOperatingIncome: 0 } }] },
+    { id: 'revenue', tree: 'safety', tier: 3, slot: 'center', icon: '매출', name: '매출액 하한',
+        desc: '매출이 너무 적은 회사를 뺍니다.', levels: () => [50, 100].map(value => ({ label: String(value), patch: { minRevenue: value } })) },
+    { id: 'impaired', tree: 'safety', tier: 3, slot: 'center', icon: '잠식', name: '자본잠식 제외',
+        desc: '자본금을 절반 이상 까먹은 회사를 뺍니다.', levels: () => [{ label: '50', patch: { maxImpairment: 50 } }] },
 ];
 
 export const PROGRESSION_SKILLS: readonly Skill<ConditionId>[] = [...DISCOVERY_SKILLS.map((skill): Skill<ConditionId> => {
@@ -87,7 +95,8 @@ export const PROGRESSION_SKILLS: readonly Skill<ConditionId>[] = [...DISCOVERY_S
     }
 }), ...RISK_SKILLS];
 
-const US_ONLY_CONDITIONS = new Set<ConditionId>(['adr', 'china', 'price']);
+const ONE_COUNTRY_CONDITIONS: Record<Country, readonly ConditionId[]> = { US: ['adr', 'china', 'price'], KR: ['ratio', 'operating', 'revenue', 'impaired'] };
+const hiddenConditions = (country: Country) => ONE_COUNTRY_CONDITIONS[country === 'KR' ? 'US' : 'KR'];
 
 const STRATEGY_LEVEL_LIMITS: Partial<Record<DiscoveryStrategy, Partial<Build>>> = {
     near_ncav: { ncav: 1 },
@@ -108,7 +117,7 @@ function discoveryMaxLevel(strategy: DiscoveryRecipe['strategy'], skill: Skill<C
 }
 
 export function discoverySkillsFor(country: Country, strategy: DiscoveryRecipe['strategy'], progression = false) {
-    return (progression ? PROGRESSION_SKILLS : DISCOVERY_SKILLS).filter(skill => country === 'US' || !US_ONLY_CONDITIONS.has(skill.id))
+    return (progression ? PROGRESSION_SKILLS : DISCOVERY_SKILLS).filter(skill => !hiddenConditions(country).includes(skill.id))
         .map(skill => ({ ...skill, levels: (market: Country) => discoveryLevels(skill, market, strategy) }));
 }
 
@@ -123,7 +132,7 @@ const SMALL_CAP_SKILLS: readonly Skill[] = SKILLS.map(skill => skill.id === 'mkt
 export type KeystoneId = 'contrarian' | 'deepValue' | 'quality' | 'smallCap';
 type Keystone = { anchor: StarNodeId; boost: SkillId; locks: readonly ConditionId[]; rankSkills?: readonly Skill[] };
 export const KEYSTONES: Readonly<Record<KeystoneId, Keystone>> = {
-    contrarian: { anchor: KEYSTONE_ANCHORS.contrarian, boost: 'w52', locks: ['profit', 'roe', 'cash', 'tax'] },
+    contrarian: { anchor: KEYSTONE_ANCHORS.contrarian, boost: 'w52', locks: ['profit', 'roe', 'cash', 'tax', 'operating'] },
     deepValue: { anchor: KEYSTONE_ANCHORS.deepValue, boost: 'ncav', locks: ['mktcap', 'liquid'] },
     quality: { anchor: KEYSTONE_ANCHORS.quality, boost: 'roe', locks: ['pbr', 'per', 'ncav', 'graham'] },
     smallCap: { anchor: KEYSTONE_ANCHORS.smallCap, boost: 'mktcap', locks: ['mktcap'], rankSkills: SMALL_CAP_SKILLS },
@@ -158,7 +167,7 @@ function joinedStar({ nodes, keystone }: DiscoveryRecipe, build: Build) {
     const owned = nodes && [...nodes].every(id => starNode(id).level <= conditionLevel(build, starNode(id).condition)) ? nodes : undefined;
     return starFromBuild(build, {
         owned, anchor: keystone && KEYSTONES[keystone].anchor,
-        detourBlocked: new Set([...US_ONLY_CONDITIONS, ...keystone ? KEYSTONES[keystone].locks : []]),
+        detourBlocked: new Set([...ONE_COUNTRY_CONDITIONS.US, ...ONE_COUNTRY_CONDITIONS.KR, ...keystone ? KEYSTONES[keystone].locks : []]),
     });
 }
 
@@ -192,7 +201,7 @@ export const conditionActive = (recipe: DiscoveryRecipe, skill: Skill<ConditionI
     && (recipe.progression || conditionUnlocked(recipe.build, skill));
 
 const countryBlocked = (locks: readonly ConditionId[], country: Country): ReadonlySet<ConditionId> =>
-    new Set([...locks, ...(country === 'KR' ? US_ONLY_CONDITIONS : [])]);
+    new Set([...locks, ...hiddenConditions(country)]);
 
 export const starBlocked = (recipe: DiscoveryRecipe, country: Country) =>
     countryBlocked(recipe.keystone ? KEYSTONES[recipe.keystone].locks : [], country);
@@ -403,8 +412,9 @@ export function discoverySteps(recipe: DiscoveryRecipe) {
     return steps;
 }
 
-const UNUSED_RISK_FLAGS = new RegExp(`0{${RISK_SKILLS.length}}$`);
-const isProgressionLength = ({ length }: string) => length === PROGRESSION_SKILLS.length || length === DISCOVERY_SKILLS.length;
+const FIRST_RISK_SKILLS = 2;
+const SAVED_FLAG_LENGTHS: readonly number[] = [DISCOVERY_SKILLS.length, DISCOVERY_SKILLS.length + FIRST_RISK_SKILLS, PROGRESSION_SKILLS.length];
+const withoutUnusedFlags = (flags: string) => flags.slice(0, SAVED_FLAG_LENGTHS.find(length => !/[^0]/.test(flags.slice(length))));
 
 export function discoveryCode(country: Country, recipe: DiscoveryRecipe) {
     if (recipe.progression) {
@@ -412,8 +422,8 @@ export function discoveryCode(country: Country, recipe: DiscoveryRecipe) {
         const flags = PROGRESSION_SKILLS.map(skill => {
             const level = applied?.[skill.id];
             return level === undefined || level >= conditionLevel(build, skill.id) ? '0' : (level + 1).toString(36);
-        }).join('').replace(UNUSED_RISK_FLAGS, '');
-        return `6.${country === 'US' ? 'u' : 'k'}.${encodeStar(nodes!)}.${flags}${keystone ? `.${keystone}` : ''}`;
+        }).join('');
+        return `6.${country === 'US' ? 'u' : 'k'}.${encodeStar(nodes!)}.${withoutUnusedFlags(flags)}${keystone ? `.${keystone}` : ''}`;
     }
     const { strategy, build, applied } = recipe;
     const digits = DISCOVERY_SKILLS.map(skill => conditionLevel(build, skill.id)).join('');
@@ -425,7 +435,7 @@ export function discoveryCode(country: Country, recipe: DiscoveryRecipe) {
 }
 
 const readAppliedFlags = (build: Build, flags: string) => {
-    if (!isProgressionLength(flags)) return null;
+    if (!SAVED_FLAG_LENGTHS.includes(flags.length)) return null;
     const applied: AppliedLevels = {};
     for (const [index, skill] of PROGRESSION_SKILLS.entries()) {
         const flag = parseInt(flags[index] ?? '0', 36);
@@ -484,7 +494,7 @@ export function readDiscoveryCode(code: string | null) {
     const valid = DISCOVERY_SKILLS.every((skill, index) => {
         const level = conditionLevel(build, skill.id);
         const flag = Number(flags?.[index] ?? 0);
-        if (country === 'KR' && US_ONLY_CONDITIONS.has(skill.id)) return level === 0 && !flag;
+        if (hiddenConditions(country).includes(skill.id)) return level === 0 && !flag;
         const max = legacy && strategy === 'quality_value' && skill.id === 'pbr' ? maxLevel(skill) : discoveryMaxLevel(strategy, skill);
         if (level < conditionLevel(linkFloor, skill.id) || level > max) return false;
         if (flag && flag - 1 >= level) return false;

@@ -138,6 +138,10 @@ const DUNGEON: Partial<Record<string, Stages>> = {
     cash: [[['watermill', 0, 40, .62], ['torch', -54, 30, .7]]],
     equity: [[['gateB', -4, 30, .88], ['pillar', -46, 34, .72], ['pillar', 46, 34, .72]]],
     price: [[['grave', -26, 24, .9], ['gold', 18, 36, 1]], [['caveB', 0, 36, .9], ['gold', 44, 34, 1]]],
+    ratio: [[['watermill', 0, 40, .62], ['crystalP', 48, 34, .9]]],
+    operating: [[['forge', 0, 36, .62], ['torch', -52, 38, .7]]],
+    revenue: [[['cartA', -18, 24, .95], ['gold', 30, 36, 1]], [['warehouse', 0, 34, .62], ['gold', 50, 38, .9]]],
+    impaired: [[['deadB', -24, 24, .78], ['pillar', 26, 26, .8], ['skull', 2, 38, .8]]],
 };
 const VILLAGE: Partial<Record<string, Stages>> = {
     pbr: [[['mossrock', 0, 34, .66]], [['warehouse', 0, 34, .62]], [['hutA', -8, 24, .8], ['cartA', 38, 38, .72]]],
