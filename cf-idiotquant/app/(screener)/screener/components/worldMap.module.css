@@ -23,7 +23,7 @@ dialog.world { --tool-row: 0px; position: fixed; inset: 0; width: 100vw; max-wid
 .me img { max-width: none; image-rendering: pixelated; }
 .me span { position: absolute; top: 12px; left: calc(100% + 2px); background: #ffdc5e; }
 .me[data-side="left"] span { right: calc(100% + 2px); left: auto; }
-.me[data-falling] img { visibility: hidden; }
+.me[data-falling] { visibility: hidden; }
 .hole[data-falling] canvas { animation: swallow .5s 1.15s ease-out; }
 .panel { position: absolute; z-index: 2; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 10px; display: grid; gap: 10px; max-height: 58dvh; padding: 14px; overflow-y: auto; font-size: .9375rem; }
 .panel h3 { padding-right: 40px; font-size: 1.125rem; }

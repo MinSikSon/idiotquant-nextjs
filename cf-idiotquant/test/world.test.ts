@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, recipeNodes, takeStar } from '../app/(screener)/screener/discovery.ts';
 import { holeHeight, paintHole } from '../app/(screener)/screener/land/blackHole.ts';
-import { fallPath, rowProgress } from '../app/(screener)/screener/land/fall.ts';
+import { FALL_MS, fallPath, paintFall } from '../app/(screener)/screener/land/fall.ts';
 import { shrink } from '../app/(screener)/screener/land/mapArt.ts';
 import { cellCenter, LAND_CELLS } from '../app/(screener)/screener/land/grid.ts';
 import { isMapEnd, portalsOf, reachesMapEnd, type Ranking, type WorldLands, type WorldMe } from '../app/(screener)/screener/land/worldRules.ts';
@@ -193,11 +193,21 @@ test('땅은 찍은 수만큼 칩이 쌓이고 아무리 많아도 높이가 제
     }
 });
 
-test('캐릭터는 머리부터 늘어지며 빨려 들어가 끝에는 모두 블랙홀에 닿는다', () => {
-    assert.deepEqual([rowProgress(0, 0), rowProgress(0, 1), rowProgress(1, 0), rowProgress(1, 1)], [0, 0, 1, 1]);
-    assert.ok(rowProgress(.5, 0) > rowProgress(.5, 1));
-    const path = fallPath({ x: 100, y: 600 }, { x: 260, y: 90 });
-    assert.deepEqual([path(0), path(1)], [{ x: 100, y: 600 }, { x: 260, y: 90 }]);
+test('캐릭터는 머리부터 픽셀로 흩어져 날아가고 끝에는 한 알도 남지 않는다', () => {
+    const hole = { x: 260, y: 90, size: 150 }, from = { x: 100, y: 600 }, height = 40, width = 20;
+    const pixels = Array.from({ length: height * width }, (_, index) => ({ x: index % width, y: Math.floor(index / width), color: [200, 40, 40] as const }));
+    const grains = (elapsed: number) => {
+        const dots: { x: number; y: number }[] = [], brush = { canvas: { width: 390, height: 844 }, clearRect: () => {}, fillRect: (x: number, y: number) => dots.push({ x, y }), fillStyle: '', globalAlpha: 1 };
+        paintFall(brush as unknown as CanvasRenderingContext2D, { width, height, pixels }, from, hole, elapsed);
+        return dots;
+    };
+    const first = grains(0), middle = grains(FALL_MS * .4), far = ({ x, y }: { x: number; y: number }) => Math.hypot(x - from.x, y - from.y);
+    assert.ok(first.length > 100 && first.every(grain => far(grain) <= 25));
+    assert.ok(far(middle[0]) > far(middle.at(-1)!) + 100);
+    const end = fallPath(from, hole)(1);
+    assert.deepEqual([Math.round(end.x), Math.round(end.y)], [hole.x, hole.y]);
+    const last = grains(FALL_MS - 1);
+    assert.ok(last.length > 0 && last.every(dot => Math.hypot(dot.x - hole.x, dot.y - hole.y) >= hole.size * .2));
 });
 
 test('그림을 소수점 크기로 줄여도 반씩 줄이다가 끝난다', t => {
