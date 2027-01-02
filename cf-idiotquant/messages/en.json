@@ -7564,7 +7564,8 @@
       "flee": "Flee",
       "fled": "You fled",
       "keepNothing": "Nothing to keep",
-      "pickCard": "Pick a card"
+      "pickCard": "Pick a card",
+      "revived": "Revived with {hp} stamina"
     },
     "isle": {
       "title": "KOSPI Island",

@@ -2,7 +2,7 @@ import { attendanceLevel, kstDay, MAX_LEVEL } from "@/lib/attendance";
 import { GEARS, isPlus } from "@/app/(screener)/screener/land/forge";
 import { heroSword } from "@/app/(screener)/screener/land/skills";
 import {
-    CLOCK_TOLERANCE_MS, EXPEDITION_DAILY_XP, GEAR_LOSS_CHANCE, LOCATIONS, STAMINA_RECOVERY_MS, exploreDungeon, maxStamina, nextSwordUpgrade,
+    CLOCK_TOLERANCE_MS, EXPEDITION_DAILY_XP, GEAR_LOSS_CHANCE, LOCATIONS, REVIVED_HP, STAMINA_RECOVERY_MS, exploreDungeon, maxStamina, nextSwordUpgrade,
     type DungeonRun, type GearLoss, type StaminaExpeditionCommand, type StaminaExpeditionState, type StaminaMutation, type StaminaResult, type StaminaUpgradeCommand,
 } from "@/lib/staminaExpedition";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
@@ -142,7 +142,7 @@ function calculate(action: Action, state: StaminaExpeditionState, profile: Profi
     const logs = won === false ? 0 : location.logs;
     const xp = state.level === MAX_LEVEL ? 0 : Math.min(location.xp, EXPEDITION_DAILY_XP - state.dailyXp);
     const { level } = attendanceLevel(state.totalXp + xp);
-    const hp = level > state.level ? maxStamina(level) : fallen ? 0 : Math.max(0, state.hp - (run?.damage ?? location.cost));
+    const hp = level > state.level ? maxStamina(level) : fallen ? REVIVED_HP : Math.max(0, state.hp - (run?.damage ?? location.cost));
     return {
         result: { kind: "expedition", location: action.location, choice: action.choice, won, cleared, fallen, gearLoss: null, gold, logs, xp, levelsGained: level - state.level },
         hp, gold: state.gold + gold, sword: state.sword, xp, level,

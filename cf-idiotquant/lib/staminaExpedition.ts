@@ -26,6 +26,7 @@ const FOE_TOUGHNESS = 3;
 const FOE_SPREAD = .5;
 const SWORD_SPREAD = .2;
 export const GEAR_LOSS_CHANCE = .3;
+export const REVIVED_HP = 1;
 
 const SWORD_UPGRADES = [
     { cost: 20, rate: 95 },

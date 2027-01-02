@@ -7564,7 +7564,8 @@
       "flee": "逃げる",
       "fled": "逃げてきました",
       "keepNothing": "砥石なし",
-      "pickCard": "カードを1枚選ぶ"
+      "pickCard": "カードを1枚選ぶ",
+      "revived": "体力{hp}で立ち上がりました"
     },
     "isle": {
       "title": "KOSPI島",

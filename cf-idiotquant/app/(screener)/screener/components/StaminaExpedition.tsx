@@ -2,7 +2,7 @@
 
 import { type CSSProperties, useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { BOSS_FLOOR, FLOORS, LOCATIONS, STAMINA_RECOVERY_MS, exploreDungeon, floorsGold, foeStamina, staminaAt, swordDamage, type ExpeditionLocation, type Floor, type StaminaExpeditionState } from '@/lib/staminaExpedition';
+import { BOSS_FLOOR, FLOORS, LOCATIONS, REVIVED_HP, STAMINA_RECOVERY_MS, exploreDungeon, floorsGold, foeStamina, staminaAt, swordDamage, type ExpeditionLocation, type Floor, type StaminaExpeditionState } from '@/lib/staminaExpedition';
 import { doorImage, foeImage, gearImage, mapImage, slashImage, whetstoneImage } from '../land/images';
 import type { Plus } from '../land/forge';
 import { foeWidth } from '../land/foes';
@@ -73,7 +73,7 @@ export function StaminaExpedition({ reveal, traveler, winner, location, onLocati
     const t = useTranslations('expedition.stamina');
     const words = useDiscoveryText();
     const { state, result, error, loading, pending, run, facing, turn: latest, pick, reload, settle } = expedition;
-    const { hp, wait, explored } = useDungeon(expedition);
+    const { hp: left, wait, explored } = useDungeon(expedition), hp = reveal.revealing && latest?.fallen ? 0 : left;
     const failure = useExpeditionFailure(error);
     useEffect(() => settle, [settle]);
     if (!state) return <>
@@ -112,8 +112,9 @@ export function StaminaExpedition({ reveal, traveler, winner, location, onLocati
             <div className={styles.foeHp}><i style={{ width: `${foeHp / foeStamina(location, floor) * 100}%` }} /><b>{t('foeHp', { hp: foeHp, max: foeStamina(location, floor) })}</b></div>
             <div role="status">{beaten && <div className={styles.banner}>
                 <strong>{t(beaten.hurt ? 'won' : 'unhurt')}</strong><p>{beaten.hurt ? t('hurt', { hp: beaten.hurt }) : t('sameHp')}</p>
-            </div>}{outcome && <div className={styles.banner}>
+            </div>}{outcome && <div className={styles.banner} data-fallen={outcome.fallen || undefined}>
                 <strong>{title}</strong>
+                {outcome.fallen && !outcome.levelsGained && <p>{t('revived', { hp: REVIVED_HP })}</p>}
                 {lostGold > 0 && <p>{t('lostGold', { count: lostGold })}</p>}
                 <p>{outcome.gold > 0 && <Whetstones count={`+${outcome.gold}`} />}
                     {outcome.xp > 0 && <span>{t('gainedXp', { xp: outcome.xp })}</span>}
