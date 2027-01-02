@@ -3,7 +3,7 @@ import { buildNameSkills, type Build, type ConditionId, type ReasonWords, type S
 type Country = 'KR' | 'US';
 export type BuildTranslate = (key: string, values?: Record<string, string | number>) => string;
 
-const COUNTRY_LEVELS = new Set<ConditionId>(['mktcap', 'liquid']);
+const COUNTRY_LEVELS = new Set<ConditionId>(['mktcap', 'liquid', 'equity']);
 const PERCENT_DESCRIPTIONS = new Set<ConditionId>(['ncav']);
 
 export function buildWords(t: BuildTranslate, country: Country) {

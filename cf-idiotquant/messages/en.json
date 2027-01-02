@@ -6774,6 +6774,19 @@
       },
       "clean": {
         "name": "Exclude flagged & halted"
+      },
+      "equity": {
+        "icon": "Equity",
+        "name": "No thin equity",
+        "desc": "Removes companies whose equity is gone or below the listing minimum. Korea removes full capital impairment; the US removes equity under $2.5M. Equity is book value per share times share count, and stocks without the data stay.",
+        "levelKR": "Exclude full capital impairment",
+        "levelUS": "Equity ≥ $2.5M"
+      },
+      "price": {
+        "icon": "Price",
+        "name": "No penny stocks",
+        "desc": "Removes low-priced US stocks that risk a delisting notice. Trading below $1 for 30 days triggers a notice. Korean stocks are not affected.",
+        "level": "Price ≥ ${value}"
       }
     },
     "failed": "Screening failed. Please try again.",
@@ -6866,7 +6879,9 @@
         "adr": "No ADRs",
         "china": "No China",
         "graham": "P/E×P/B 22.5",
-        "tax": "Pays tax"
+        "tax": "Pays tax",
+        "equity": "No thin equity",
+        "price": "Price {value}"
       },
       "off": "This condition is off. Turn it back on in My castle.",
       "world": "Go to world map",
@@ -7520,8 +7535,7 @@
     "wore": "Build worn",
     "tabs": {
       "now": "Trip",
-      "album": "Journals",
-      "mail": "Email"
+      "album": "Journals"
     },
     "noJournals": "Journals gather here after each expedition.",
     "past": {

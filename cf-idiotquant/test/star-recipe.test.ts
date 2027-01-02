@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    PROGRESSION_RECIPE, PROGRESSION_SKILLS, applyDiscoveryLevel, canReachRecipe, progressionRecords, progressionRewards, applyDiscovery, conditionActive, discoveryCode, discoveryPoints, readDiscoveryCode, recipeConditions, recipePoints, starCost, takeKeystone, takeStar,
+    DISCOVERY_SKILLS, PROGRESSION_RECIPE, PROGRESSION_SKILLS, applyDiscoveryLevel, canReachRecipe, progressionRecords, progressionRewards, applyDiscovery, conditionActive, discoveryCode, discoveryPoints, readDiscoveryCode, recipeConditions, recipePoints, starCost, takeKeystone, takeStar,
     withDiscoveryBuild, withStar, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
 import { EMPTY_BUILD } from '@/app/(screener)/screener/build';
@@ -10,12 +10,12 @@ import { EMPTY_STAR, allocateStar, encodeStar, type StarNodeId } from '@/app/(sc
 const id = (value: string) => value as StarNodeId;
 const skill = (condition: string) => PROGRESSION_SKILLS.find(entry => entry.id === condition)!;
 const v3 = (build: Partial<typeof EMPTY_BUILD>, keystone = '') =>
-    `3.k.direct.${PROGRESSION_SKILLS.map(entry => (build[entry.id] ?? 0).toString(36)).join('')}.${'0'.repeat(PROGRESSION_SKILLS.length)}${keystone}`;
+    `3.k.direct.${DISCOVERY_SKILLS.map(entry => (build[entry.id] ?? 0).toString(36)).join('')}.${'0'.repeat(DISCOVERY_SKILLS.length)}${keystone}`;
 
 test('예전 3. 링크는 같은 레벨의 땅 빌드로 열린다', () => {
     const build = { ...EMPTY_BUILD, pbr: 4, ncav: 2, profit: 1, roe: 6, mktcap: 1, liquid: 1 };
     const read = readDiscoveryCode(v3(build))!;
-    assert.deepEqual(read.recipe.build, { ...build, graham: 0, tax: 0 });
+    assert.deepEqual(read.recipe.build, { ...build, graham: 0, tax: 0, equity: 0, price: 0 });
     assert.ok(recipePoints(read.recipe) <= discoveryPoints(build));
     assert.match(discoveryCode('KR', read.recipe), /^6\.k\.[0-9a-v]{19}\.0{17}$/);
     assert.deepEqual(readDiscoveryCode(discoveryCode('KR', read.recipe)), read);

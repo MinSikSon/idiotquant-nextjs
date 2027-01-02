@@ -3,7 +3,7 @@ import { screenerRisks } from "./risk";
 import { isValuationEligible } from "@/lib/utils/stockValuationEligibility";
 import { STRATEGY_PRESETS_CLIENT as STRATEGY_PRESETS } from "@/lib/constants/strategies";
 import { isHalted, isManaged, isDelisting, w52Position } from "@/lib/utils/stockRisk";
-import { profitableScanStock, scanIncomeTax, scanMarketCap, scanRoePercent, scanTradingAmount } from "@/lib/utils/scanFinancials";
+import { profitableScanStock, scanEquity, scanIncomeTax, scanMarketCap, scanRoePercent, scanTradingAmount } from "@/lib/utils/scanFinancials";
 
 export const safeNum = (v: any): number => { const n = Number(v); return isNaN(n) ? 0 : n; };
 
@@ -70,6 +70,8 @@ export interface ScreenerFilters {
     minRoe: number;
     minNcav: number;
     minIncomeTax?: number | null;
+    minEquity?: number;
+    minPrice?: number;
     maxIncomeTax?: number | null;
 }
 
@@ -127,6 +129,13 @@ export function applyFilters(list: Record<string, any>[], f: ScreenerFilters): R
         return value !== null && (f.minIncomeTax == null || value >= f.minIncomeTax)
             && (f.maxIncomeTax == null || value <= f.maxIncomeTax);
     });
+
+    const { minEquity, minPrice } = f;
+    if (minEquity !== undefined) out = out.filter(item => {
+        const value = scanEquity(item, country);
+        return value === null || value > 0 && value >= minEquity;
+    });
+    if (minPrice) out = out.filter(item => safeNum(item.last_price) >= minPrice);
 
     if (f.sectors.size > 0) out = out.filter(item => f.sectors.has(sectorOf(item)));
     if (f.markets.size > 0) out = out.filter(item => f.markets.has(marketOf(item)));

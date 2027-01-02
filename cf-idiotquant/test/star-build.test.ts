@@ -39,7 +39,7 @@ test('막힌 계열의 별은 찍을 수도 지나갈 수도 없다', () => {
 test('공유 코드는 찍은 별을 그대로 되살리고 끊긴 별은 받지 않는다', () => {
     const star = allocateStar(allocateStar(EMPTY_STAR, id('ncav.2'), 20), id('w52.2'), 20);
     const code = encodeStar(star);
-    assert.equal(code.length, Math.ceil(STAR_NODES.length / 5));
+    assert.equal(code.length, 19, '위험 땅을 찍지 않은 코드는 예전 길이 그대로다');
     assert.deepEqual(decodeStar(code), star);
     assert.equal(decodeStar(encodeStar(new Set([id('per.3')]))), null);
     assert.equal(decodeStar(code.slice(1)), null);
@@ -58,4 +58,11 @@ test('맞닿은 땅은 모두 이어지고 어느 땅이든 여러 갈래로 갈
     for (const node of STAR_NODES) assert.ok(links(node.id) >= 2, node.id);
     assert.equal(starFrontier(new Set(STAR_NODES.map(node => node.id))).size, 0);
     assert.ok(isConnectedStar(new Set(STAR_NODES.map(node => node.id))));
+});
+
+test('나중에 더한 땅을 찍은 코드도 되살리고, 더 긴 코드는 받지 않는다', () => {
+    const star = allocateStar(EMPTY_STAR, id('equity.1'), 20);
+    assert.ok(star.has(id('equity.1')));
+    assert.deepEqual(decodeStar(encodeStar(star)), star);
+    assert.equal(decodeStar(`${encodeStar(star)}0`), null);
 });

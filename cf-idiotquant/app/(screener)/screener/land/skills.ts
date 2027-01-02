@@ -13,7 +13,7 @@ const GROUPS: readonly HeroSkillGroup[] = [
     { id: 'pbr', side: 'attack', conditions: ['pbr', 'graham'] }, { id: 'per', side: 'attack', conditions: ['per'] },
     { id: 'roe', side: 'defence', conditions: ['roe', 'profit', 'cash', 'tax'] }, { id: 'ncav', side: 'attack', conditions: ['ncav'] },
     { id: 'mktcap', side: 'defence', conditions: ['mktcap'] }, { id: 'liquid', side: 'defence', conditions: ['liquid'] }, { id: 'w52', side: 'attack', conditions: ['w52'] },
-    { id: 'clean', side: 'defence', conditions: ['clean', 'outlier', 'preferred', 'holding', 'adr', 'china'] },
+    { id: 'clean', side: 'defence', conditions: ['clean', 'outlier', 'preferred', 'holding', 'adr', 'china', 'equity', 'price'] },
 ];
 export const SWORD_LEVELS = [1, 3, 5, 7, 10, 13, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, 90, 99] as const;
 export const SWORD_POWERS = [3, 5, 8, 12, 16, 21, 27, 34, 42, 51, 61, 72, 84, 97, 111, 126, 143, 161, 180, 200] as const;
