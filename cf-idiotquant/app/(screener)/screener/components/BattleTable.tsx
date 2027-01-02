@@ -2,45 +2,42 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { CARDS_DEALT, type BattleCard } from '@/lib/staminaExpedition';
+import { CARDS_DEALT, type BattleTurn } from '@/lib/staminaExpedition';
 import { cardImage } from '../land/images';
 import styles from './battle.module.css';
 
-const FIRST_TURN_MS = 400;
-const TURN_MS = 1000;
-const NO_CARDS: readonly BattleCard[] = [];
+const TURN_MS = 1500;
 
-export type CardReveal = { cards: readonly BattleCard[]; revealing: boolean; finish: () => void };
+export type TurnReveal = { revealing: boolean; finish: () => void };
 
-export function useCardReveal(dealt: readonly BattleCard[] = NO_CARDS, saved: boolean): CardReveal {
-    const [turned, setTurned] = useState({ dealt, count: 0 });
-    const due = turned.dealt === dealt ? turned.count : 0, waiting = due < dealt.length;
-    const count = saved ? due : Math.min(due, dealt.length - 1);
+export function useTurnReveal(turn: BattleTurn | undefined): TurnReveal {
+    const [seen, setSeen] = useState(turn);
+    const revealing = !!turn && seen !== turn;
     useEffect(() => {
-        if (!waiting) return;
-        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const timer = window.setTimeout(() => setTurned({ dealt, count: still ? dealt.length : due + 1 }), still ? 0 : due ? TURN_MS : FIRST_TURN_MS);
+        if (!revealing) return;
+        const timer = window.setTimeout(() => setSeen(turn), TURN_MS);
         return () => window.clearTimeout(timer);
-    }, [dealt, due, waiting]);
-    return { cards: dealt.slice(0, Math.max(0, count)), revealing: count < dealt.length, finish: () => setTurned({ dealt, count: dealt.length }) };
+    }, [revealing, turn]);
+    return { revealing, finish: () => setSeen(turn) };
 }
 
-export function BattleTable({ chance, reveal: { cards, revealing, finish }, won }: {
-    chance: number;
-    reveal: CardReveal;
-    won: boolean | undefined;
+export function BattleTable({ turn, deal, reveal: { revealing, finish }, onPick }: {
+    turn: BattleTurn | undefined;
+    deal: number;
+    reveal: TurnReveal;
+    onPick: (card: number) => void;
 }) {
     const t = useTranslations('expedition.stamina');
-    return <div className={styles.table} data-won={won || undefined}>
+    return <div className={styles.table}>
         <div className={styles.felt}>
-            <p><strong>{t('odds')} {chance}%</strong><span>{t('cards.warning')}</span></p>
-            <ol>{Array.from({ length: CARDS_DEALT }, (_, index) => {
-                const card = cards[index];
-                return <li key={index} data-card={card}>
-                    <img alt={card ? '' : t('cards.back')} src={cardImage('back')} />
-                    {card && <img alt={t(`cards.${card}`)} src={cardImage(card)} />}
-                </li>;
-            })}</ol>
+            <p><strong>{t(turn ? `cards.drew.${turn.card}` : 'cards.pick')}</strong><span>{t('cards.deck')}</span></p>
+            <ol key={turn ? `turn${turn.count}` : `deal${deal}`} data-dealt={!turn || undefined}>{Array.from({ length: CARDS_DEALT }, (_, index) => <li key={index} data-card={turn?.cards[index]} data-picked={turn?.pick === index || undefined}>
+                {turn ? <>
+                    <img alt="" src={cardImage('back')} />
+                    <img alt={t(`cards.${turn.cards[index]}`)} src={cardImage(turn.cards[index])} />
+                    {turn.pick === index && <b>{t('cards.yours')}</b>}
+                </> : <button type="button" aria-label={t('cards.option', { number: index + 1 })} onClick={() => onPick(index)}><img alt="" src={cardImage('back')} /></button>}
+            </li>)}</ol>
         </div>
         {revealing && <button type="button" className={styles.skip} aria-label={t('cards.skip')} onClick={finish} />}
     </div>;

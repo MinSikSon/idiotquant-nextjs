@@ -7451,12 +7451,10 @@
       "full": "体力は満タンです。",
       "dailyXp": "今日の経験 {xp} / {limit}",
       "safe": "砥石だけ拾う",
-      "odds": "勝率",
       "safeResult": "無事に探索しました",
       "won": "勝ちました！",
-      "lost": "撤退しました",
       "gainedLogs": "丸太 +{count}",
-      "loot": "負けずに出ると丸太も{count}個もらえます。",
+      "loot": "逃げずに出ると丸太も{count}個もらえます。",
       "gainedXp": "経験値 +{xp}",
       "levelUp": "Lv.{level}に到達！体力が全回復しました。",
       "swordStage": "{stage}段階",
@@ -7481,10 +7479,16 @@
       "short": "体力",
       "cards": {
         "skip": "結果をすぐ見る",
-        "back": "まだめくっていないカード",
         "sword": "剣、命中",
         "skull": "どくろ、反撃された",
-        "warning": "どくろが出ると傷つきます"
+        "pick": "1枚選んでください",
+        "deck": "剣2枚 · どくろ1枚",
+        "yours": "選んだ札",
+        "option": "{number}枚目を引く",
+        "drew": {
+          "sword": "剣です！",
+          "skull": "どくろです！"
+        }
       },
       "foes": {
         "forest": {
@@ -7540,11 +7544,9 @@
       "sameHp": "体力そのまま",
       "hurt": "体力 −{hp}",
       "cleared": "完了",
-      "bag": "集めた砥石",
-      "keepAfterLoss": "負けると{count, plural, =0 {すべて失います} other {#個だけ残ります}}",
       "notSaved": "結果をまだ保存できていません。",
       "saveAgain": "もう一度保存",
-      "rule": "どくろでどれだけ傷つくかはわかりません。体力が0になると倒れて砥石をすべて失い、装備が弱くなることもあります。",
+      "rule": "剣を引くと{least}~{most}のダメージを与えます。どくろでどれだけ傷つくかはわかりません。体力が0になると倒れて砥石をすべて失い、装備が弱くなることもあります。",
       "recoverLater": "ダンジョンを出ると回復します。",
       "needHp": "体力{hp}必要",
       "noHp": "体力切れ",
@@ -7554,11 +7556,15 @@
       "fightFloor": "{floor}で戦う",
       "fightAgain": "もう一度戦う",
       "fromFirstFloor": "1階からやり直す",
-      "winChance": "勝つ確率 {chance}%",
       "fighting": "戦闘中",
-      "turningCards": "カードをめくり中",
       "fallen": "倒れました…",
-      "lostGold": "集めた砥石{count}個を失いました"
+      "lostGold": "集めた砥石{count}個を失いました",
+      "foeHp": "{hp} / {max}",
+      "foeStamina": "敵の体力 {hp}",
+      "flee": "逃げる",
+      "fled": "逃げてきました",
+      "keepNothing": "砥石なし",
+      "pickCard": "カードを1枚選ぶ"
     },
     "isle": {
       "title": "KOSPI島",
