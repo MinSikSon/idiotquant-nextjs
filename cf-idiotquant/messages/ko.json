@@ -7451,12 +7451,10 @@
       "full": "체력이 가득 찼어요.",
       "dailyXp": "오늘 경험 {xp} / {limit}",
       "safe": "숫돌만 줍기",
-      "odds": "승률",
       "safeResult": "무사히 둘러봤어요",
       "won": "이겼어요!",
-      "lost": "물러났어요",
       "gainedLogs": "통나무 +{count}",
-      "loot": "나올 때까지 지지 않으면 통나무 {count}개도 얻어요.",
+      "loot": "도망치지 않고 나오면 통나무 {count}개도 얻어요.",
       "gainedXp": "경험치 +{xp}",
       "levelUp": "Lv.{level} 달성! 체력이 가득 찼어요.",
       "swordStage": "{stage}단계",
@@ -7481,10 +7479,16 @@
       "short": "체력",
       "cards": {
         "skip": "결과 바로 보기",
-        "back": "아직 뒤집지 않은 카드",
         "sword": "칼, 명중",
         "skull": "해골, 반격당함",
-        "warning": "해골이 나오면 다쳐요"
+        "pick": "한 장을 고르세요",
+        "deck": "칼 2장 · 해골 1장",
+        "yours": "내 카드",
+        "option": "{number}번째 카드 뽑기",
+        "drew": {
+          "sword": "칼이에요!",
+          "skull": "해골이에요!"
+        }
       },
       "foes": {
         "forest": {
@@ -7540,11 +7544,9 @@
       "sameHp": "체력 그대로",
       "hurt": "체력 −{hp}",
       "cleared": "완료",
-      "bag": "모은 숫돌",
-      "keepAfterLoss": "지면 {count, plural, =0 {모두 잃어요} other {#개만 남아요}}",
       "notSaved": "결과를 아직 저장하지 못했어요.",
       "saveAgain": "다시 저장하기",
-      "rule": "해골이 나오면 얼마나 다칠지 몰라요. 체력이 0이 되면 쓰러져 숫돌을 모두 잃고, 장비가 약해질 수도 있어요.",
+      "rule": "칼을 뽑으면 검으로 {least}~{most}만큼 때려요. 해골이면 얼마나 다칠지 몰라요. 체력이 0이 되면 쓰러져 숫돌을 모두 잃고, 장비가 약해질 수도 있어요.",
       "recoverLater": "던전에서 나오면 다시 회복해요.",
       "needHp": "체력 {hp} 필요",
       "noHp": "체력이 없어요",
@@ -7554,11 +7556,15 @@
       "fightFloor": "{floor} 싸우기",
       "fightAgain": "또 싸우기",
       "fromFirstFloor": "1층부터 다시",
-      "winChance": "이길 확률 {chance}%",
       "fighting": "싸우는 중",
-      "turningCards": "카드 뒤집는 중",
       "fallen": "쓰러졌어요…",
-      "lostGold": "모은 숫돌 {count}개를 잃었어요"
+      "lostGold": "모은 숫돌 {count}개를 잃었어요",
+      "foeHp": "{hp} / {max}",
+      "foeStamina": "몬스터 체력 {hp}",
+      "flee": "도망가기",
+      "fled": "도망쳐 나왔어요",
+      "keepNothing": "챙길 숫돌 없음",
+      "pickCard": "카드 한 장을 골라요"
     },
     "isle": {
       "title": "코스피 섬",

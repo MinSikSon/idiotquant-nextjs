@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
-import { LOCATIONS, STAMINA_RECOVERY_MS, FLOORS, battleRolls, dealCards, exploreDungeon, fightFloor, floorsGold, goldAfterLoss, damageRange, sum, swordCardChance, type DungeonRun, type ExpeditionLocation } from "@/lib/staminaExpedition";
+import { CARDS_DEALT, FLOORS, LOCATIONS, STAMINA_RECOVERY_MS, exploreDungeon, floorsGold, foeDamage, foeStamina, goldAfterLoss, shuffleCards, swordDamage, type BattleCard, type DungeonRun, type ExpeditionLocation } from "@/lib/staminaExpedition";
 import { foePicture } from "@/app/(screener)/screener/land/foes";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
 import { playStaminaExpedition, staminaExpeditionState, upgradeExpeditionSword } from "@/lib/server/staminaExpedition";
@@ -250,42 +250,64 @@ test("원정지와 층마다 서로 다른 상대 그림이 칸 안에 그려진
     assert.equal(new Set(pictures.map(({ pixels }) => JSON.stringify(pixels))).size, pictures.length);
 });
 
-test("카드 세 장으로 겨뤄도 이길 확률은 화면에 적힌 승률과 같다", () => {
-    for (let winChance = 5; winChance <= 95; winChance++) {
-        const sword = swordCardChance(winChance) / 100;
-        const swordRoll = 0, skullRoll = 99.99;
-        const hands = Array.from({ length: 8 }, (_, hand) => [0, 1, 2].map(card => hand >> card & 1 ? swordRoll : skullRoll));
-        const total = hands.reduce((sum, rolls) => dealCards(winChance, rolls).won
-            ? sum + rolls.reduce((chance, roll) => chance * (roll === swordRoll ? sword : 1 - sword), 1) : sum, 0);
-        assert.ok(Math.abs(total * 100 - winChance) < 1e-9);
-    }
-});
+const seed = "4f0f5d0e-7f1e-4d53-9a4c-1f0b6a3f2c11";
+const draw = (run: DungeonRun, card: BattleCard): DungeonRun => ({ ...run, picks: [...run.picks, shuffleCards(run, run.picks.length).cards.indexOf(card)] });
 
-test("칼이나 해골이 먼저 두 장 나오면 남은 카드는 뒤집지 않는다", () => {
-    assert.deepEqual(dealCards(50, [0, 0, 99]), { cards: ["sword", "sword"], won: true });
-    assert.deepEqual(dealCards(50, [99, 99, 0]), { cards: ["skull", "skull"], won: false });
-    assert.deepEqual(dealCards(50, [0, 99, 0]), { cards: ["sword", "skull", "sword"], won: true });
-    assert.deepEqual(dealCards(50, [0, 99, 99]), { cards: ["sword", "skull", "skull"], won: false });
-});
-
-function dungeonRun(seed: string, results: readonly boolean[], sword: number, { from = start, hp = 30 } = {}): DungeonRun {
-    return results.reduce<DungeonRun>((run, winning) => {
-        const earliest = (run.starts.at(-1) ?? from - 1) + 1;
-        const startedAt = Array.from({ length: 2000 }, (_, offset) => earliest + offset)
-            .find(at => exploreDungeon({ ...run, starts: [...run.starts, at] }, sword).lost !== winning);
-        assert(startedAt !== undefined);
-        return { ...run, starts: [...run.starts, startedAt] };
-    }, { location: "forest", seed, hp, starts: [] });
+function clearFloors(run: DungeonRun, floors: number, sword: number): DungeonRun {
+    while (exploreDungeon(run, sword).cleared < floors) run = draw(run, "sword");
+    return run;
 }
 
-test("시드와 시작 시각이 같으면 카드도 같고, 시각이 달라지면 적힌 승률대로 이긴다", () => {
-    const seed = "4f0f5d0e-7f1e-4d53-9a4c-1f0b6a3f2c11";
-    assert.deepEqual(battleRolls({ seed, startedAt: start }), battleRolls({ seed, startedAt: start }));
-    const battles = 20_000;
-    for (const winChance of [5, 42, 70, 95]) {
-        const wins = Array.from({ length: battles }, (_, index) => dealCards(winChance, battleRolls({ seed, startedAt: start + index * 137 }).cards).won).filter(Boolean).length;
-        assert.ok(Math.abs(wins / battles * 100 - winChance) < 1.5, `${winChance}% → ${wins / battles * 100}%`);
+function fall(run: DungeonRun, sword: number): DungeonRun {
+    while (!exploreDungeon(run, sword).fallen) run = draw(run, "skull");
+    return run;
+}
+
+test("뽑을 때마다 칼 두 장과 해골 한 장을 새로 섞고, 어느 자리를 골라도 확률이 같다", () => {
+    const shuffles = 15_000;
+    for (const deck of [(index: number) => shuffleCards({ seed, startedAt: start + index * 137 }, 0), (index: number) => shuffleCards({ seed, startedAt: start }, index)]) {
+        const skulls = [0, 0, 0], pairs = new Map<string, number>();
+        let before = 0;
+        for (let index = 0; index < shuffles; index++) {
+            const { cards } = deck(index), skull = cards.indexOf("skull");
+            assert.equal(cards.filter(card => card === "sword").length, CARDS_DEALT - 1);
+            skulls[skull]++;
+            pairs.set(`${before}${skull}`, (pairs.get(`${before}${skull}`) ?? 0) + 1);
+            before = skull;
+        }
+        for (const count of skulls) assert.ok(Math.abs(count / shuffles - 1 / 3) < .015, skulls.join());
+        for (const count of pairs.values()) assert.ok(Math.abs(count / shuffles - 1 / 9) < .015, [...pairs].join());
     }
+    assert.deepEqual(shuffleCards({ seed, startedAt: start }, 4), shuffleCards({ seed, startedAt: start }, 4));
+});
+
+test("칼은 검의 공격력만큼 몬스터 체력을, 해골은 그 곳의 피해만큼 내 체력을 범위 안에서 고르게 깎는다", () => {
+    for (const [card, [least, most]] of [["sword", swordDamage(9)], ["skull", foeDamage("dragon")]] as const) {
+        const seen = new Map<number, number>();
+        for (let index = 0; index < 6000; index++) {
+            const { last, hp, foeHp } = exploreDungeon(draw({ location: "dragon", seed, startedAt: start + index, hp: 99, picks: [] }, card), 9);
+            assert(last);
+            assert.equal(hp, card === "skull" ? 99 - last.damage : 99);
+            assert.equal(foeHp, foeStamina("dragon", 0) - (card === "sword" ? last.damage : 0));
+            seen.set(last.damage, (seen.get(last.damage) ?? 0) + 1);
+        }
+        assert.deepEqual([...seen.keys()].sort((a, b) => a - b), Array.from({ length: most - least + 1 }, (_, index) => least + index));
+        for (const count of seen.values()) assert.ok(Math.abs(count / (6000 / seen.size) - 1) < .25);
+    }
+});
+
+test("몬스터 체력이 다 떨어져야 다음 층으로 가고, 해골을 뽑아도 같은 몬스터와 이어서 싸운다", () => {
+    const first = draw({ location: "camp", seed, startedAt: start, hp: 30, picks: [] }, "sword"), struck = exploreDungeon(first, 1);
+    assert.ok(struck.foeHp < foeStamina("camp", 0) && struck.foeHp > 0);
+    const hurt = exploreDungeon(draw(first, "skull"), 1);
+    assert.equal(hurt.foeHp, struck.foeHp);
+    assert.equal(hurt.floor, 0);
+    assert.equal(hurt.fled, true);
+    const beaten = exploreDungeon(clearFloors(first, 1, 1), 1);
+    assert.equal(beaten.last?.beaten, true);
+    assert.equal(beaten.floor, 1);
+    assert.equal(beaten.foeHp, foeStamina("camp", 1));
+    assert.equal(beaten.fled, false);
 });
 
 const SWORD = 3;
@@ -296,33 +318,27 @@ async function armed() {
     return { ...database, state: await staminaExpeditionState(database.db, user, start) };
 }
 
-test("깊이 내려갈수록 더 받고, 지면 모은 숫돌의 일부만 남으며, 맞은 만큼만 체력이 깎인다", async () => {
-    for (const results of [[true], [true, true, true], [true, true, true, true], [false], [true, true, false]]) {
+const enter = (state: { seed: string; hp: number }, startedAt = start): DungeonRun => ({ location: "forest", seed: state.seed, startedAt, hp: state.hp, picks: [] });
+
+test("깊이 내려갈수록 더 받고, 싸우다 도망치면 모은 숫돌의 일부만 남으며, 맞은 만큼만 체력이 깎인다", async () => {
+    for (const [floors, flees] of [[1, false], [3, false], [4, false], [0, true], [2, true]] as const) {
         const { db, state } = await armed();
-        const run = dungeonRun(state.seed, results, SWORD), { damage, cleared } = exploreDungeon(run, SWORD);
+        const cleared = clearFloors(enter(state), floors, SWORD), run = flees ? draw(cleared, "skull") : cleared;
         const answer = await playStaminaExpedition(db, user, { id: "run", choice: "fight", ...run }, start + 1000);
         assert("result" in answer && answer.result.kind === "expedition");
-        const lost = results.includes(false), collected = floorsGold("forest", results.filter(Boolean).length);
-        assert.equal(answer.result.won, !lost);
-        assert.equal(answer.result.cleared, cleared);
-        assert.equal(answer.state.gold, lost ? goldAfterLoss(collected) : collected);
+        const collected = floorsGold("forest", floors), { damage } = exploreDungeon(run, SWORD);
+        assert.equal(answer.result.won, !flees);
+        assert.equal(answer.result.cleared, floors);
+        assert.equal(answer.result.fallen, false);
+        assert.equal(answer.state.gold, flees ? goldAfterLoss(collected) : collected);
+        assert.equal(damage > 0, flees);
         assert.equal(answer.state.hp, state.hp - damage);
     }
 });
 
-test("한 번도 맞지 않고 이기면 체력이 그대로다", async () => {
-    const { db, state } = await armed();
-    const startedAt = Array.from({ length: 1000 }, (_, offset) => start + offset)
-        .find(at => exploreDungeon({ location: "forest", seed: state.seed, hp: state.hp, starts: [at] }, SWORD).damage === 0);
-    assert(startedAt !== undefined);
-    const answer = await playStaminaExpedition(db, user, { id: "lucky", choice: "fight", location: "forest", seed: state.seed, hp: state.hp, starts: [startedAt] }, start + 1000);
-    assert.equal(answer.state.hp, state.hp);
-    assert.equal(answer.state.gold, 2);
-});
-
 test("같은 요청은 한 번만 저장하고, 쓴 시드로는 다시 싸울 수 없다", async () => {
     const { db, state } = await armed();
-    const command = { id: "run", choice: "fight", ...dungeonRun(state.seed, [true, true], SWORD) } as const;
+    const command = { id: "run", choice: "fight", ...clearFloors(enter(state), 2, SWORD) } as const;
     const first = await playStaminaExpedition(db, user, command, start + 1000);
     const replay = await playStaminaExpedition(db, user, command, start + 1000);
     assert("result" in first && "result" in replay);
@@ -333,14 +349,15 @@ test("같은 요청은 한 번만 저장하고, 쓴 시드로는 다시 싸울 �
     assert.equal(reused.state.gold, 4);
 });
 
-test("진 뒤에 더 내려가거나, 시각이 뒤바뀌거나, 미래에 시작한 전투는 저장하지 않는다", async () => {
+test("쓰러지거나 보스를 잡은 뒤에 더 뽑거나, 없는 카드를 뽑거나, 시각이 어긋난 전투는 저장하지 않는다", async () => {
     const { db, state } = await armed();
-    const lost = dungeonRun(state.seed, [false], SWORD), won = dungeonRun(state.seed, [true, true], SWORD);
+    const won = clearFloors(enter(state), 1, SWORD);
     const cheats = [
-        { ...lost, starts: [...lost.starts, lost.starts[0] + 1] },
-        { ...won, starts: [...won.starts].reverse() },
-        dungeonRun(state.seed, [true], SWORD, { from: start + 120_000 }),
-        dungeonRun(state.seed, [true], SWORD, { from: start - 120_000 }),
+        draw(fall(enter(state), SWORD), "sword"),
+        draw(clearFloors(enter(state), 4, SWORD), "sword"),
+        { ...won, picks: [] },
+        clearFloors(enter(state, start + 120_000), 1, SWORD),
+        clearFloors(enter(state, start - 120_000), 1, SWORD),
     ];
     for (const [index, run] of cheats.entries()) {
         const answer = await playStaminaExpedition(db, user, { id: `cheat-${index}`, choice: "fight", ...run }, start + 1000);
@@ -349,38 +366,14 @@ test("진 뒤에 더 내려가거나, 시각이 뒤바뀌거나, 미래에 시�
     }
 });
 
-test("해골마다 피해가 정해진 범위 안에서 고르게 달라진다", () => {
-    for (const location of Object.keys(LOCATIONS) as ExpeditionLocation[]) {
-        const [least, most] = damageRange(location), seen = new Map<number, number>();
-        for (let index = 0; index < 4000; index++) {
-            for (const hit of fightFloor(location, 3, 1, Infinity, { seed: "damage", startedAt: start + index }).hits) if (hit) seen.set(hit, (seen.get(hit) ?? 0) + 1);
-        }
-        assert.deepEqual([...seen.keys()].sort((a, b) => a - b), Array.from({ length: most - least + 1 }, (_, index) => least + index));
-        const average = sum([...seen.values()]) / seen.size;
-        for (const count of seen.values()) assert.ok(Math.abs(count / average - 1) < .3);
-    }
-});
-
-test("체력이 0이 되는 순간 카드를 멈추고 쓰러진다", () => {
-    const hurt = Array.from({ length: 500 }, (_, index) => ({ seed: "fall", startedAt: start + index }))
-        .find(at => fightFloor("forest", 0, 1, 30, at).cards.join() === "skull,sword,sword");
-    assert(hurt);
-    const [hit] = fightFloor("forest", 0, 1, 30, hurt).hits;
-    assert.deepEqual(fightFloor("forest", 0, 1, hit, hurt), { cards: ["skull"], hits: [hit], won: false, fallen: true });
-    assert.equal(fightFloor("forest", 0, 1, hit + 1, hurt).won, true);
-});
-
 async function dying(gear: Record<string, number>) {
     const database = await armed();
     database.sqlite.exec("UPDATE stamina_expedition_profiles SET hp = 7, gold = 50");
     database.sqlite.exec("CREATE TABLE screener_forge_gear (user_id TEXT NOT NULL, gear TEXT NOT NULL, plus INTEGER NOT NULL DEFAULT 0, stamp TEXT NOT NULL, PRIMARY KEY (user_id, gear))");
     for (const [id, plus] of Object.entries(gear)) database.sqlite.prepare("INSERT INTO screener_forge_gear VALUES ('hero', ?, ?, '')").run(id, plus);
-    const won = dungeonRun(database.state.seed, [true], SWORD, { hp: 7 });
-    const startedAt = Array.from({ length: 5000 }, (_, offset) => won.starts[0] + 1 + offset)
-        .find(at => exploreDungeon({ ...won, starts: [...won.starts, at] }, SWORD).fallen);
-    assert(startedAt !== undefined);
+    const run = fall(clearFloors(enter({ ...database.state, hp: 7 }), 1, SWORD), SWORD);
     const plus = () => Object.fromEntries(database.sqlite.prepare("SELECT gear, plus FROM screener_forge_gear ORDER BY gear").all().map(row => [row.gear, row.plus]));
-    return { ...database, plus, command: { id: "fall", choice: "fight", ...won, starts: [...won.starts, startedAt] } as const };
+    return { ...database, plus, command: { id: "fall", choice: "fight", ...run } as const };
 }
 
 test("쓰러지면 모은 숫돌을 모두 잃고, 정한 확률로 장비 하나만 한 단계 내려가며, 다시 보내도 한 번만 내려간다", async () => {
@@ -429,7 +422,7 @@ test("들어갈 때의 체력을 부풀리거나 체력 없이 들어가면 저�
     const { db, sqlite, state } = await armed();
     sqlite.exec("UPDATE stamina_expedition_profiles SET hp = 3");
     for (const hp of [0, 4, 30]) {
-        const answer = await playStaminaExpedition(db, user, { id: `hp-${hp}`, choice: "fight", ...dungeonRun(state.seed, [true], SWORD), hp }, start + 1000);
+        const answer = await playStaminaExpedition(db, user, { id: `hp-${hp}`, choice: "fight", ...clearFloors(enter(state), 1, SWORD), hp }, start + 1000);
         assert.ok("error" in answer);
         assert.equal(answer.state.gold, 0);
     }

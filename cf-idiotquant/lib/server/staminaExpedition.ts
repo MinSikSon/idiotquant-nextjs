@@ -115,8 +115,8 @@ type Action =
 type MutationError = Extract<StaminaMutation, { error: string }>["error"];
 type Update = { result: StaminaResult; hp: number; gold: number; sword: number; xp: number; level: number };
 
-const isCurrentRun = ({ seed, starts }: DungeonRun, state: StaminaExpeditionState, seededAt: number) =>
-    seed === state.seed && starts[0] >= seededAt - CLOCK_TOLERANCE_MS && starts[starts.length - 1] <= state.now + CLOCK_TOLERANCE_MS;
+const isCurrentRun = ({ seed, startedAt }: DungeonRun, state: StaminaExpeditionState, seededAt: number) =>
+    seed === state.seed && startedAt >= seededAt - CLOCK_TOLERANCE_MS && startedAt <= state.now + CLOCK_TOLERANCE_MS;
 
 function calculate(action: Action, state: StaminaExpeditionState, profile: Profile): Update | MutationError {
     if (action.kind === "upgrade") {
@@ -132,12 +132,12 @@ function calculate(action: Action, state: StaminaExpeditionState, profile: Profi
     }
     const location = LOCATIONS[action.location];
     const run = action.choice === "fight" ? exploreDungeon(action, state.sword) : null;
-    if (action.choice === "fight" && !(run?.connected && isCurrentRun(action, state, profile.updated_at))) return "busy";
+    if (action.choice === "fight" && !(run?.valid && isCurrentRun(action, state, profile.updated_at))) return "busy";
     const ready = action.choice === "fight"
-        ? action.hp > 0 && action.hp <= snapshot(profile, action.starts[0]).state.hp
+        ? action.hp > 0 && action.hp <= snapshot(profile, action.startedAt).state.hp
         : state.hp >= location.cost;
     if (!ready) return "stamina";
-    const won = run && !run.lost, cleared = run?.cleared ?? 0, fallen = !!run?.fallen;
+    const won = run && !run.fallen && !run.fled, cleared = run?.cleared ?? 0, fallen = !!run?.fallen;
     const gold = run?.gold ?? location.safeGold;
     const logs = won === false ? 0 : location.logs;
     const xp = state.level === MAX_LEVEL ? 0 : Math.min(location.xp, EXPEDITION_DAILY_XP - state.dailyXp);

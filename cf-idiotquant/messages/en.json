@@ -7451,12 +7451,10 @@
       "full": "Stamina is full.",
       "dailyXp": "XP today {xp} / {limit}",
       "safe": "Grab stones",
-      "odds": "Win chance",
       "safeResult": "Scouted safely",
       "won": "You won!",
-      "lost": "You retreated",
       "gainedLogs": "+{count, plural, one {# log} other {# logs}}",
-      "loot": "Get out undefeated for {count, plural, one {# log} other {# logs}} too.",
+      "loot": "Get out without fleeing for {count, plural, one {# log} other {# logs}} too.",
       "gainedXp": "+{xp} XP",
       "levelUp": "Reached Lv. {level}! Stamina is full.",
       "swordStage": "Tier {stage}",
@@ -7481,10 +7479,16 @@
       "short": "Stamina",
       "cards": {
         "skip": "Show the result now",
-        "back": "Card not turned yet",
         "sword": "Sword, hit",
         "skull": "Skull, struck back",
-        "warning": "Skulls hurt you"
+        "pick": "Pick one",
+        "deck": "2 swords · 1 skull",
+        "yours": "Yours",
+        "option": "Draw card {number}",
+        "drew": {
+          "sword": "Sword!",
+          "skull": "Skull!"
+        }
       },
       "foes": {
         "forest": {
@@ -7540,11 +7544,9 @@
       "sameHp": "No stamina lost",
       "hurt": "−{hp} stamina",
       "cleared": "Done",
-      "bag": "Collected",
-      "keepAfterLoss": "{count, plural, =0 {Lose and keep nothing} other {Lose and keep only #}}",
       "notSaved": "The result is not saved yet.",
       "saveAgain": "Save again",
-      "rule": "No one knows how hard a skull hits. At 0 stamina you collapse, lose every whetstone, and your gear may weaken.",
+      "rule": "Draw a sword to strike for {least}–{most}. No one knows how hard a skull hits. At 0 stamina you collapse, lose every whetstone, and your gear may weaken.",
       "recoverLater": "Recovers after you leave.",
       "needHp": "Needs {hp} stamina",
       "noHp": "No stamina left",
@@ -7554,11 +7556,15 @@
       "fightFloor": "Fight {floor}",
       "fightAgain": "Fight again",
       "fromFirstFloor": "From floor 1",
-      "winChance": "{chance}% to win",
       "fighting": "Fighting",
-      "turningCards": "Turning cards",
       "fallen": "You collapsed…",
-      "lostGold": "Lost {count, plural, one {# whetstone} other {# whetstones}}"
+      "lostGold": "Lost {count, plural, one {# whetstone} other {# whetstones}}",
+      "foeHp": "{hp} / {max}",
+      "foeStamina": "Foe stamina {hp}",
+      "flee": "Flee",
+      "fled": "You fled",
+      "keepNothing": "Nothing to keep",
+      "pickCard": "Pick a card"
     },
     "isle": {
       "title": "KOSPI Island",
