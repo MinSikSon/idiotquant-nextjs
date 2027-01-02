@@ -18,6 +18,7 @@ const JEWEL_DETAIL = 2;
 const HELMET_FROM = 5;
 const HELMET_DROP = 1;
 const HAT_RIM = 17;
+const SWEPT_HATS: ReadonlySet<number> = new Set([2, 4]);
 const NECK = 22;
 const FACE: Record<DrawnFacing, readonly [from: number, to: number]> = { S: [8, 15], SE: [12, 16], E: [13, 17], NE: [0, -1], N: [0, -1] };
 const FRONT_HELMET_FACE = [8, 16] as const;
@@ -54,6 +55,11 @@ function hairOverClothes(figure: readonly SpritePixel[], form: HeroForm) {
     return [...hair, ...edge];
 }
 
+function sweptBack(hat: readonly SpritePixel[]) {
+    const across = hat.map(({ x }) => x), ends = Math.min(...across) + Math.max(...across);
+    return hat.map(pixel => ({ ...pixel, x: ends - pixel.x }));
+}
+
 export function gearedPicture(form: HeroForm, gear: HeroGear, facing: Facing = 'S'): Picture {
     const drawn = MIRRORED[facing] ?? facing as DrawnFacing, figure = pixelsOf(FORM_DRAWINGS[form][drawn]);
     const worn = (id: HeroSkillId) => {
@@ -62,12 +68,13 @@ export function gearedPicture(form: HeroForm, gear: HeroGear, facing: Facing = '
     };
     const head = figure.filter(({ y }) => y < NECK), turned = gear.pbr !== undefined && TURNED_HELMETS[gear.pbr]?.[drawn];
     const headgear = turned || worn('pbr'), helmeted = (gear.pbr ?? 0) >= HELMET_FROM, forward = !turned && drawn === 'SE' ? 1 : 0;
+    const hat = stacked([headgear], helmeted ? HELMET_DROP : 0), isSwept = drawn === 'SE' && SWEPT_HATS.has(gear.pbr ?? 0);
     const pixels = [
         ...stacked([worn('liquid')]), ...figure.filter(({ y }) => y >= NECK),
         ...stacked([worn('per'), worn('mktcap'), (gear.liquid ?? 0) >= FURRED_FROM && !worn('mktcap') && CAPE_FUR, worn('roe'), worn('w52'), worn('ncav')]),
         ...hairOverClothes(figure, form),
         ...headgear ? headUnder(head, form, drawn, { helmeted, turned: !!turned }) : head,
-        ...stacked([headgear], helmeted ? HELMET_DROP : 0).map(pixel => ({ ...pixel, x: pixel.x + forward })),
+        ...(isSwept ? sweptBack(hat) : hat).map(pixel => ({ ...pixel, x: pixel.x + forward })),
         ...stacked([worn('clean')]),
     ];
     return { ...FIGURE, pixels: drawn === facing ? pixels : pixels.map(pixel => ({ ...pixel, x: PORTRAIT.width - 1 - pixel.x })) };
