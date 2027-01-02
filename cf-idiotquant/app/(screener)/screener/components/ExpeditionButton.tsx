@@ -35,7 +35,8 @@ import styles from './expedition.module.css';
 import battle from './battle.module.css';
 
 type View = { kind: 'now' } | { kind: 'past' } | { kind: 'mail' } | { kind: 'album' } | { kind: 'journal'; id: number };
-type Tab = 'now' | 'album' | 'mail';
+const TABS = ['now', 'album'] as const;
+type Tab = typeof TABS[number];
 type Answer = { state?: ExpeditionState; attendance?: { xp: number; gained: number }; error?: string };
 
 const loadExpedition = async (signal: AbortSignal) => {
@@ -162,12 +163,12 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             footer: <button type="button" className={`${land.pixelButton} ${land.primary} ${land.withIcon} ${land.back}`} onClick={close}><Undo2 size={20} strokeWidth={2.5} aria-hidden="true" />{t('done')}</button>,
         };
         if (view.kind === 'mail') return {
-            title: t('mailTitle'), tab: 'mail',
+            title: t('mailTitle'),
             body: <MailingPage signedIn={!!userId} settings={mailing.settings} buildSaved={mailing.buildSaved} onSettings={mailing.onSettings} onReload={mailing.onReload}
                 confirmToken={confirmToken} onConfirmed={() => { setConfirmToken(null); onSettled(); }} />,
         };
         if (view.kind === 'album') return { ...album(), tab: 'album' };
-        return { ...now(), tab: 'now' };
+        return { ...now(), tab: userId ? 'now' : undefined };
     };
     const travelling = open && view.kind === 'past', shown = hydrated && open && !travelling ? page() : null;
 
@@ -183,9 +184,9 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             <span>{trip?.home ? t('receive') : stamina.state ? <StaminaLeft state={stamina.state} /> : t('prepare')}</span>
         </button>, header.infoTarget)}
         {travelling && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe, gear)} sword={sword()} onLeave={leavePast} onClose={close} onFinish={() => show({ kind: 'now' })} />}
-        {shown && <WoodSheet tall={!!userId} tabsBeside={!!shown.tab} label={shown.title} closeLabel={t('close')} onClose={close} footer={shown.footer}
+        {shown && <WoodSheet tall={!!userId} tabsBeside={shown.tab && 'always'} label={shown.title} closeLabel={t('close')} onClose={close} footer={shown.footer}
             tabs={shown.tab && <div role="tablist" className={land.sheetTabs}>
-                {(userId ? ['now', 'album', 'mail'] as const : ['now', 'mail'] as const).map(tab => <button key={tab} type="button" role="tab" aria-selected={tab === shown.tab} onClick={() => show({ kind: tab })}>{t(`tabs.${tab}`)}</button>)}
+                {TABS.map(tab => <button key={tab} type="button" role="tab" aria-selected={tab === shown.tab} onClick={() => show({ kind: tab })}>{t(`tabs.${tab}`)}</button>)}
             </div>}>
             <div className={styles.page}>{shown.body}{error && <p role="alert">{error}</p>}</div>
         </WoodSheet>}

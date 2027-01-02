@@ -33,6 +33,11 @@ export function scanTradingAmount(item: Record<string, any>, country: "KR" | "US
     return value / (country === "US" ? 1_000_000 : 100_000_000);
 }
 
+export function scanEquity(item: Record<string, any>, country: "KR" | "US"): number | null {
+    const bps = finiteNumber(item.bps), price = finiteNumber(item.last_price), cap = scanMarketCap(item, country);
+    return bps && price && price > 0 && cap > 0 ? bps * cap / price : null;
+}
+
 export function scanIncomeTax(item: Record<string, any>, country: "KR" | "US"): number | null {
     const value = finiteNumber(item.income_tax);
     return value === null ? null : value / (country === "US" ? 1_000_000 : 100_000_000);

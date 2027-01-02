@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type UIEvent } from 'react';
 import {
-    ArrowDownToLine, ArrowLeftRight, Banknote, BookOpen, Building2, Check, ChevronRight, Coins, Crown, Flag, Gauge, Globe, Mail, Network, Receipt, Scale, Scissors,
+    ArrowDownToLine, ArrowLeftRight, Banknote, BookOpen, Building2, Check, ChevronRight, Coins, Crown, DollarSign, Flag, Gauge, Globe, Landmark, Mail, Network, Receipt, Scale, Scissors,
     ShieldCheck, TrendingUp, Vault, type LucideIcon,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -31,7 +31,7 @@ const SKILL_ICONS: Record<ConditionId, LucideIcon> = {
     pbr: Scale, per: Coins, graham: BookOpen, ncav: Vault,
     profit: TrendingUp, roe: Gauge, cash: Banknote, tax: Receipt,
     clean: ShieldCheck, mktcap: Building2, liquid: ArrowLeftRight, w52: ArrowDownToLine, outlier: Scissors,
-    preferred: Crown, holding: Network, adr: Globe, china: Flag,
+    preferred: Crown, holding: Network, adr: Globe, china: Flag, equity: Landmark, price: DollarSign,
 };
 const SKILL_PANEL_ID = 'build-skill-panel';
 

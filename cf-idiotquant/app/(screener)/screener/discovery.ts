@@ -62,7 +62,14 @@ export const DISCOVERY_SKILLS: readonly Skill<ConditionId>[] = [
 const levelsBetween = (start: number, end: number, step: number) =>
     Array.from({ length: Math.round((end - start) / step) + 1 }, (_, index) => Number((start + index * step).toFixed(2)));
 
-export const PROGRESSION_SKILLS: readonly Skill<ConditionId>[] = DISCOVERY_SKILLS.map(skill => {
+const RISK_SKILLS: readonly Skill<ConditionId>[] = [
+    { id: 'equity', tree: 'safety', tier: 3, slot: 'center', icon: '자본', name: '자본 부족 제외',
+        desc: '자본이 바닥난 회사를 뺍니다.', levels: country => [{ label: '자본 부족 제외', patch: { minEquity: country === 'US' ? 2.5 : 0 } }] },
+    { id: 'price', tree: 'safety', tier: 3, slot: 'center', icon: '$', name: '동전주 제외',
+        desc: '주가가 너무 낮은 미국 종목을 뺍니다.', levels: () => [1, 5].map(value => ({ label: String(value), patch: { minPrice: value } })) },
+];
+
+export const PROGRESSION_SKILLS: readonly Skill<ConditionId>[] = [...DISCOVERY_SKILLS.map((skill): Skill<ConditionId> => {
     const numeric = (key: keyof ReturnType<Skill<ConditionId>['levels']>[number]['patch'], values: number[]) =>
         values.map(value => ({ label: String(value), patch: { [key]: value } }));
     switch (skill.id) {
@@ -78,9 +85,9 @@ export const PROGRESSION_SKILLS: readonly Skill<ConditionId>[] = DISCOVERY_SKILL
         case 'w52': return { ...skill, levels: () => numeric('maxW52Pos', levelsBetween(50, 10, -5)) };
         default: return skill;
     }
-});
+}), ...RISK_SKILLS];
 
-const US_ONLY_CONDITIONS = new Set<ConditionId>(['adr', 'china']);
+const US_ONLY_CONDITIONS = new Set<ConditionId>(['adr', 'china', 'price']);
 
 const STRATEGY_LEVEL_LIMITS: Partial<Record<DiscoveryStrategy, Partial<Build>>> = {
     near_ncav: { ncav: 1 },
@@ -263,7 +270,7 @@ export function recipeConditions(country: Country, recipe: DiscoveryRecipe) {
 }
 
 export function purchasedPoints(build: Build, floor: Build, tree?: TreeId) {
-    return DISCOVERY_SKILLS.reduce((points, skill) => tree && skill.tree !== tree ? points
+    return PROGRESSION_SKILLS.reduce((points, skill) => tree && skill.tree !== tree ? points
         : points + Math.max(0, conditionLevel(build, skill.id) - conditionLevel(floor, skill.id)), 0);
 }
 
@@ -388,7 +395,7 @@ export function discoverySteps(recipe: DiscoveryRecipe) {
     for (const tree of DISCOVERY_TREES) {
         if (!purchasedPoints(build, floor, tree)) continue;
         partial = { ...partial };
-        for (const skill of DISCOVERY_SKILLS) {
+        for (const skill of PROGRESSION_SKILLS) {
             if (skill.tree === tree) partial[skill.id] = conditionLevel(build, skill.id);
         }
         steps.push({ recipe: withDiscoveryBuild(recipe, partial), tree });
@@ -396,13 +403,16 @@ export function discoverySteps(recipe: DiscoveryRecipe) {
     return steps;
 }
 
+const UNUSED_RISK_FLAGS = new RegExp(`0{${RISK_SKILLS.length}}$`);
+const isProgressionLength = ({ length }: string) => length === PROGRESSION_SKILLS.length || length === DISCOVERY_SKILLS.length;
+
 export function discoveryCode(country: Country, recipe: DiscoveryRecipe) {
     if (recipe.progression) {
         const { build, applied, keystone, nodes } = recipeStar(recipe) ? recipe : withDiscoveryBuild(recipe, recipe.build);
         const flags = PROGRESSION_SKILLS.map(skill => {
             const level = applied?.[skill.id];
             return level === undefined || level >= conditionLevel(build, skill.id) ? '0' : (level + 1).toString(36);
-        }).join('');
+        }).join('').replace(UNUSED_RISK_FLAGS, '');
         return `6.${country === 'US' ? 'u' : 'k'}.${encodeStar(nodes!)}.${flags}${keystone ? `.${keystone}` : ''}`;
     }
     const { strategy, build, applied } = recipe;
@@ -415,10 +425,10 @@ export function discoveryCode(country: Country, recipe: DiscoveryRecipe) {
 }
 
 const readAppliedFlags = (build: Build, flags: string) => {
-    if (flags.length !== PROGRESSION_SKILLS.length) return null;
+    if (!isProgressionLength(flags)) return null;
     const applied: AppliedLevels = {};
     for (const [index, skill] of PROGRESSION_SKILLS.entries()) {
-        const flag = parseInt(flags[index], 36);
+        const flag = parseInt(flags[index] ?? '0', 36);
         if (Number.isNaN(flag) || flag > conditionLevel(build, skill.id)) return null;
         if (flag) applied[skill.id] = flag - 1;
     }
@@ -447,10 +457,10 @@ export function readDiscoveryCode(code: string | null) {
         const [, market, digits, flags, keystoneCode] = progress;
         const keystone = readKeystone(keystoneCode);
         if (!keystone) return null;
-        if (digits.length !== PROGRESSION_SKILLS.length || flags.length !== PROGRESSION_SKILLS.length) return null;
+        if (digits.length !== DISCOVERY_SKILLS.length || flags.length !== DISCOVERY_SKILLS.length) return null;
         const build = { ...EMPTY_BUILD };
         const applied: AppliedLevels = {};
-        for (const [index, skill] of PROGRESSION_SKILLS.entries()) {
+        for (const [index, skill] of PROGRESSION_SKILLS.slice(0, DISCOVERY_SKILLS.length).entries()) {
             build[skill.id] = parseInt(digits[index], 36);
             const flag = parseInt(flags[index], 36);
             if (build[skill.id]! > maxLevel(skill) || flag > build[skill.id]!) return null;

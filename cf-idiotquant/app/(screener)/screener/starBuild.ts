@@ -11,6 +11,8 @@ const ROOT = 'root';
 const NONE: Blocked = new Set();
 const CODE_DIGITS = '0123456789abcdefghijklmnopqrstuv';
 const BITS_PER_DIGIT = 5;
+const FIRST_MAP_LANDS = 95;
+const FIRST_MAP_DIGITS = FIRST_MAP_LANDS / BITS_PER_DIGIT;
 
 export const EMPTY_STAR: StarBuild = new Set();
 export const STAR_NODES: readonly StarNode[] = STAR_IDS.map(id => {
@@ -117,7 +119,7 @@ export function encodeStar(star: StarBuild): string {
         for (let bit = 0; bit < BITS_PER_DIGIT; bit++) if (star.has(STAR_IDS[start + bit])) digit |= 1 << bit;
         code += CODE_DIGITS[digit];
     }
-    return code;
+    return /^0*$/.test(code.slice(FIRST_MAP_DIGITS)) ? code.slice(0, FIRST_MAP_DIGITS) : code;
 }
 
 function readStars(code: string, ids: readonly StarNodeId[]): StarBuild | null {
@@ -137,13 +139,14 @@ function readStars(code: string, ids: readonly StarNodeId[]): StarBuild | null {
 }
 
 export function decodeStar(code: string, blocked = NONE): StarBuild | null {
-    const star = readStars(code, STAR_IDS);
+    const star = readStars(code.length === FIRST_MAP_DIGITS ? code.padEnd(Math.ceil(STAR_IDS.length / BITS_PER_DIGIT), '0') : code, STAR_IDS);
     return star && isConnectedStar(star, blocked) ? star : null;
 }
 
-const BRANCHED_MAP_IDS: readonly StarNodeId[] = [...STAR_IDS, 'ncav.1', 'ncav.4', 'pbr.4', 'ncav.6', 'ncav.9', 'per.1', 'per.6', 'per.6'];
+const FIRST_MAP_IDS = STAR_IDS.slice(0, FIRST_MAP_LANDS);
+const BRANCHED_MAP_IDS: readonly StarNodeId[] = [...FIRST_MAP_IDS, 'ncav.1', 'ncav.4', 'pbr.4', 'ncav.6', 'ncav.9', 'per.1', 'per.6', 'per.6'];
 
 export function readOldMapBuild(code: string, branched: boolean): Build | null {
-    const star = readStars(code, branched ? BRANCHED_MAP_IDS : STAR_IDS);
+    const star = readStars(code, branched ? BRANCHED_MAP_IDS : FIRST_MAP_IDS);
     return star && buildFromStar(star);
 }

@@ -136,6 +136,8 @@ const DUNGEON: Partial<Record<string, Stages>> = {
     mktcap: [[['gateA', 0, 30, .88], ['torch', -46, 34, .72], ['torch', 46, 34, .72]], [['pillar', -34, 30, .85], ['grave', 0, 24, .9], ['pillar', 34, 24, .85]], [['caveA', 0, 40, .88]]],
     w52: [[['observatory', 0, 36, .62], ['torch', 54, 38, .7]], [['witch', -4, 36, .78], ['shroom', 44, 32, .8]], [['deadB', -24, 24, .78], ['grave', 20, 22, .9], ['skull', 42, 36, .8]]],
     cash: [[['watermill', 0, 40, .62], ['torch', -54, 30, .7]]],
+    equity: [[['gateB', -4, 30, .88], ['pillar', -46, 34, .72], ['pillar', 46, 34, .72]]],
+    price: [[['grave', -26, 24, .9], ['gold', 18, 36, 1]], [['caveB', 0, 36, .9], ['gold', 44, 34, 1]]],
 };
 const VILLAGE: Partial<Record<string, Stages>> = {
     pbr: [[['mossrock', 0, 34, .66]], [['warehouse', 0, 34, .62]], [['hutA', -8, 24, .8], ['cartA', 38, 38, .72]]],

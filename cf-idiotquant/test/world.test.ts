@@ -47,9 +47,9 @@ function worldDb(t: TestContext) {
 const enter = async (db: ExpeditionDatabase, userId: string, now = NOW) => await enterWorld(db, userId, now) as WorldMe;
 const join = async (db: ExpeditionDatabase, userId: string, now = NOW) => await joinRanking(db, userId, 'lands', now) as Ranking;
 
-test('맵 끝은 맨 바깥 줄의 땅 17곳이고 기본 7포인트로 모두 닿는다', () => {
+test('맵 끝은 맨 바깥 줄의 땅 20곳이고 기본 7포인트로 모두 닿는다', () => {
     const ends = STAR_NODES.filter(node => isMapEnd(node.id));
-    assert.equal(ends.length, 17);
+    assert.equal(ends.length, 20);
     for (const { id } of ends) assert.ok(starPath(new Set(), id)!.length <= 7, id);
     assert.equal(reachesMapEnd(['pbr.1', 'pbr.2']), false);
     assert.equal(reachesMapEnd(['pbr.1', 'pbr.9']), true);

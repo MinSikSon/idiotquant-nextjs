@@ -24,8 +24,8 @@ export const BUILD_TREES: readonly { id: TreeId; label: string; desc: string }[]
 
 export type SkillId = 'pbr' | 'per' | 'ncav' | 'profit' | 'roe' | 'cash' | 'clean' | 'mktcap' | 'liquid' | 'w52' | 'outlier'
     | 'preferred' | 'holding' | 'adr' | 'china';
-export type ConditionId = SkillId | 'graham' | 'tax';
-type Level = { label: string; patch: Partial<BuildFilters & Pick<ScreenerFilters, 'minTrAmt' | 'minIncomeTax'>>; tag?: string };
+export type ConditionId = SkillId | 'graham' | 'tax' | 'equity' | 'price';
+type Level = { label: string; patch: Partial<BuildFilters & Pick<ScreenerFilters, 'minTrAmt' | 'minIncomeTax' | 'minEquity' | 'minPrice'>>; tag?: string };
 export interface Skill<Id extends ConditionId = SkillId> {
     id: Id;
     tree: TreeId;

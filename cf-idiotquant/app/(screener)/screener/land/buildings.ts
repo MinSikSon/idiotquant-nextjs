@@ -412,6 +412,25 @@ const BUILDINGS: Record<BuildingKind, Drawing | readonly Drawing[]> = {
             b.dots([[0, -32], [0, -33]], 'gold', 3, true);
         },
     ],
+    equity: b => {
+        b.box(-13, -2, 27, 2, 'stone', 2);
+        b.box(-11, -16, 23, 14, 'night', 2);
+        for (const left of [-11, -5, 2, 8]) b.box(left, -16, 4, 14, 'white', 3);
+        b.box(-13, -19, 27, 3, 'stone', 3);
+        b.polygon([[-13, -19], [0, -27], [13, -19]], 'blue', 3);
+        b.ball(0, -21, 1.6, 1.6, 'gold');
+    },
+    price: [
+        b => {
+            b.pile(0, 0, 18, 9);
+            b.flag(0, -8, 'red', 7);
+        },
+        b => {
+            b.pile(-5, 0, 16, 11);
+            b.pile(7, 0, 13, 8);
+            b.flag(-4, -10, 'red', 9);
+        },
+    ],
     'key.contrarian': b => {
         b.box(-9, -2, 17, 2, 'white', 2);
         b.shape(() => {
