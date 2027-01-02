@@ -10,8 +10,8 @@ const look = (form: HeroForm, gear: HeroGear, facing: Facing) => {
     return JSON.stringify([...shown].sort());
 };
 
-test("영웅은 여덟 방향의 모습이 모두 다르고 +9 투구를 써도 그렇다", () => {
-    for (const form of FORMS) for (const gear of [{}, { pbr: 9 }] as HeroGear[]) {
+test("영웅은 여덟 방향의 모습이 모두 다르고 어떤 모자나 투구를 써도 그렇다", () => {
+    for (const form of FORMS) for (const gear of [{}, ...Array.from({ length: 10 }, (_, pbr) => ({ pbr }))] as HeroGear[]) {
         assert.equal(new Set(FACINGS.map(facing => look(form, gear, facing))).size, FACINGS.length, form);
         for (const facing of FACINGS) assert.ok(gearedPicture(form, gear, facing).pixels.every(({ x, y }) => x >= 0 && x < 34 && y >= 0 && y < 40), `${form} ${facing}`);
     }
@@ -22,9 +22,9 @@ test("걷는 쪽을 바라본다", () => {
     for (const [x, y, facing] of steps) assert.equal(facingAlong(x, y), facing);
 });
 
-test("방향 그림이 있는 투구만 지도에서 쓴다", () => {
+test("지도에서는 모자나 투구만 쓴다", () => {
     assert.deepEqual(turnsOnMap({ pbr: 9, per: 3 }), { pbr: 9 });
-    assert.deepEqual(turnsOnMap({ pbr: 4 }), {});
+    assert.deepEqual(turnsOnMap({ pbr: 4, clean: 2 }), { pbr: 4 });
     assert.deepEqual(turnsOnMap({}), {});
 });
 
