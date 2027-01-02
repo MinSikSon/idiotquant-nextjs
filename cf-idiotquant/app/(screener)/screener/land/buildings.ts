@@ -431,6 +431,46 @@ const BUILDINGS: Record<BuildingKind, Drawing | readonly Drawing[]> = {
             b.flag(-4, -10, 'red', 9);
         },
     ],
+    ratio: b => {
+        b.box(-1, -20, 3, 20, 'stone', 2);
+        b.box(-6, -2, 13, 2, 'stone', 1);
+        b.box(-13, -21, 27, 2, 'wood', 3);
+        for (const [cx, material] of [[-10, 'water'], [11, 'gold']] as const) {
+            b.line(cx, -19, cx, -10, 'dark', 3, false);
+            b.drum(cx, -5, 5, 4, 'wood', 'plank', 0, 2);
+            b.ball(cx, -9, 3.6, 1.6, material);
+        }
+        b.ball(0, -23, 2, 2, 'gold');
+    },
+    operating: b => {
+        b.wall(-12, 25, 11, 'stone', 'stone');
+        b.polygon([[-13, -11], [-13, -18], [-5, -11], [-5, -18], [4, -11], [4, -18], [13, -11]], 'teal', 2);
+        b.box(8, -25, 4, 14, 'red', 2);
+        b.window(-9, -7);
+        b.window(6, -7);
+        b.door(0, 0, 5, 7, 'wood');
+    },
+    revenue: [
+        b => {
+            b.box(-11, -7, 21, 5, 'wood', 2);
+            b.pile(0, -7, 16, 6);
+            b.ball(-7, -1, 2.6, 2.6, 'dark');
+            b.ball(6, -1, 2.6, 2.6, 'dark');
+        },
+        b => {
+            b.house(0, 23, 9, 0.5, 8, 'orange', 'wood', 'board');
+            b.door(0, 0, 7, 7, 'dark');
+            b.pile(11, 0, 9, 5);
+        },
+    ],
+    impaired: b => {
+        b.box(-12, -2, 25, 2, 'stone', 1);
+        b.box(-10, -18, 5, 16, 'bone', 2);
+        b.box(-2, -9, 5, 7, 'bone', 2);
+        b.box(6, -13, 5, 11, 'bone', 2);
+        b.polygon([[-12, -18], [-4, -22], [-3, -18]], 'stone', 3);
+        b.box(-6, -3, 6, 2, 'stone', 3);
+    },
     'key.contrarian': b => {
         b.box(-9, -2, 17, 2, 'white', 2);
         b.shape(() => {

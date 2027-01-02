@@ -33,6 +33,7 @@ export const LAND_CELLS = {
     'tax.1': 85,
     'equity.1': 88,
     'price.1': 44, 'price.2': 33,
+    'ratio.1': 20, 'operating.1': 87, 'revenue.1': 8, 'revenue.2': 9, 'impaired.1': 99,
     'key.contrarian': 90, 'key.deepValue': 34, 'key.quality': 64, 'key.smallCap': 68,
 } as const;
 

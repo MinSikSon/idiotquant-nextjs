@@ -210,9 +210,10 @@ test("메뉴 지도는 고른 땅과 키스톤만 점령한 땅으로 그리고 
     }
 });
 
-test("메뉴 지도는 국내 빌드에서 미국 전용 땅을 숨긴다", () => {
-    assert.ok(previewScene("KR", recipeWith("pbr.1")).hidden.has("adr.1"));
-    assert.equal(previewScene("US", recipeWith("pbr.1")).hidden.size, 0);
+test("메뉴 지도는 다른 나라 전용 땅을 숨긴다", () => {
+    const korea = previewScene("KR", recipeWith("pbr.1")).hidden, america = previewScene("US", recipeWith("pbr.1")).hidden;
+    assert.deepEqual([korea.has("adr.1"), korea.has("revenue.1")], [true, false]);
+    assert.deepEqual([america.has("adr.1"), america.has("revenue.1")], [false, true]);
 });
 
 test("빌드 그림에서 통과한 조건의 땅만 색이 있고 나머지는 회색이다", () => {

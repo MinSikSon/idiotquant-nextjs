@@ -31,7 +31,7 @@ const SKILL_ICONS: Record<ConditionId, LucideIcon> = {
     pbr: Scale, per: Coins, graham: BookOpen, ncav: Vault,
     profit: TrendingUp, roe: Gauge, cash: Banknote, tax: Receipt,
     clean: ShieldCheck, mktcap: Building2, liquid: ArrowLeftRight, w52: ArrowDownToLine, outlier: Scissors,
-    preferred: Crown, holding: Network, adr: Globe, china: Flag, equity: Landmark, price: DollarSign,
+    preferred: Crown, holding: Network, adr: Globe, china: Flag, equity: Landmark, price: DollarSign, ratio: Scale, operating: TrendingUp, revenue: Coins, impaired: Landmark,
 };
 const SKILL_PANEL_ID = 'build-skill-panel';
 

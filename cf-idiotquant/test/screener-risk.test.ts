@@ -96,3 +96,46 @@ test('꺼 둔 위험 조건은 종목을 빼지 않고, 끈 상태가 코드에 
     assert.equal(applyDiscovery([gone], 'KR', off).length, 1);
     assert.equal(readDiscoveryCode(discoveryCode('KR', off))?.recipe.applied?.equity, 0);
 });
+
+const kr = (ticker: string, figures: object | null, current_assets: number | null = 100) =>
+    ({ ticker, country: 'KR', last_price: 1000, market_cap: 500, bps: 10, current_assets, risk_financials: figures });
+
+test('유동비율·영업적자·매출·자본잠식 제외: 분석 화면과 같은 경계로 빼고 값이 없으면 남긴다', () => {
+    const unknown = [kr('NONE', null), kr('NULLS', { current_liabilities: null, capital_stock: null, total_equity: null, revenue: null, operating_income: null })];
+    const left = (land: string, rows: Record<string, unknown>[]) => tickers([...rows, ...unknown], 'KR', land).filter(ticker => ticker !== 'NONE' && ticker !== 'NULLS');
+    assert.deepEqual(left('ratio.1', [kr('SHORT', { current_liabilities: 101 }), kr('EVEN', { current_liabilities: 100 }), kr('NO_ASSETS', { current_liabilities: 100 }, null)]), ['EVEN', 'NO_ASSETS']);
+    assert.deepEqual(left('operating.1', [kr('LOSS', { operating_income: -0.1 }), kr('ZERO', { operating_income: 0 })]), ['ZERO']);
+    assert.deepEqual(left('revenue.1', [kr('R49', { revenue: 49.9 }), kr('R50', { revenue: 50 }), kr('R99', { revenue: 99 })]), ['R50', 'R99']);
+    assert.deepEqual(left('revenue.2', [kr('R99', { revenue: 99 }), kr('R100', { revenue: 100 })]), ['R100']);
+    assert.deepEqual(left('impaired.1', [kr('HALF', { capital_stock: 10, total_equity: 5 }), kr('LESS', { capital_stock: 10, total_equity: 5.1 }), kr('GONE', { capital_stock: 10, total_equity: -1 })]), ['LESS']);
+    for (const land of ['ratio.1', 'operating.1', 'revenue.2', 'impaired.1']) assert.deepEqual(tickers(unknown, 'KR', land), ['NONE', 'NULLS'], land);
+});
+
+test('국내 전용 위험 땅은 미국 지도에 없고 미국 종목을 빼지 않는다', () => {
+    const shown = new Set(discoverySkillsFor('US', null, true).map(skill => skill.id));
+    for (const id of ['ratio', 'operating', 'revenue', 'impaired'] as const) assert.ok(!shown.has(id), id);
+    const stock = { ticker: 'US', country: 'US', last_price: 10, market_cap: 1e9, bps: 10, current_assets: 1, risk_financials: { revenue: 1, operating_income: -1, current_liabilities: 9 } };
+    for (const land of ['ratio.1', 'operating.1', 'revenue.2', 'impaired.1']) assert.deepEqual(tickers([stock], 'US', land), ['US'], land);
+});
+
+test('국내 전용 땅을 더하기 전에 저장한 코드는 한 글자도 바뀌지 않고 열린다', () => {
+    for (const code of [
+        '6.k.000000000800000k6001.00000000000000000', '6.k.000000000800000k6001.0000000000000000010', '6.u.00006000000000000064.00000000000000000',
+        '6.u.00006000000000000064.0000000000000000001', '6.u.00006000000000000062.00000000000000000', '6.k.004000508000000000g.00000000000000000',
+    ]) {
+        const read = readDiscoveryCode(code);
+        assert.ok(read, code);
+        assert.equal(discoveryCode(read.country, read.recipe), code);
+    }
+});
+
+test('국내 전용 땅을 찍거나 끈 빌드도 공유 코드로 되살아난다', () => {
+    for (const land of ['ratio.1', 'operating.1', 'revenue.1', 'revenue.2', 'impaired.1']) {
+        const recipe = only(land), off = applyDiscoveryLevel(recipe, land.split('.')[0] as never, 0);
+        for (const saved of [recipe, off]) {
+            const read = readDiscoveryCode(discoveryCode('KR', saved));
+            assert.deepEqual(read?.recipe.nodes, saved.nodes, land);
+            assert.deepEqual(read?.recipe.applied, saved.applied, land);
+        }
+    }
+});
