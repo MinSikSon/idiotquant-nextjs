@@ -75,7 +75,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const [updated, setUpdated] = useState<{ userId: string; state: ExpeditionState }>();
     const [view, setView] = useState<View>({ kind: initialView });
     const [location, setLocation] = useState<ExpeditionLocation>('forest');
-    const stamina = useStaminaExpedition(userId, !mobile || open && view.kind === 'now'), reveal = useCardReveal(stamina.result);
+    const stamina = useStaminaExpedition(userId, !mobile || open && view.kind === 'now'), reveal = useCardReveal(stamina.dealt, !stamina.pending);
     const [confirmToken, setConfirmToken] = useState(mailing.confirmToken);
     const [pending, setPending] = useState(false);
     const [grown, setGrown] = useState<{ xp: number; gained: number }>();

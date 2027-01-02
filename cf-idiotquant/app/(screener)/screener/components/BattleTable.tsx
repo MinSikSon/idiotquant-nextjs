@@ -2,26 +2,27 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { CARDS_DEALT, type BattleCard, type StaminaResult } from '@/lib/staminaExpedition';
+import { CARDS_DEALT, type BattleCard } from '@/lib/staminaExpedition';
 import { cardImage } from '../land/images';
 import styles from './battle.module.css';
 
+const FIRST_TURN_MS = 400;
 const TURN_MS = 1000;
 const NO_CARDS: readonly BattleCard[] = [];
 
 export type CardReveal = { cards: readonly BattleCard[]; revealing: boolean; finish: () => void };
 
-export function useCardReveal(result: StaminaResult | undefined): CardReveal {
-    const dealt = result?.kind === 'expedition' && result.cards || NO_CARDS;
+export function useCardReveal(dealt: readonly BattleCard[] = NO_CARDS, saved: boolean): CardReveal {
     const [turned, setTurned] = useState({ dealt, count: 0 });
-    const count = Math.min(dealt.length, turned.dealt === dealt ? turned.count : 1), revealing = count < dealt.length;
+    const due = turned.dealt === dealt ? turned.count : 0, waiting = due < dealt.length;
+    const count = saved ? due : Math.min(due, dealt.length - 1);
     useEffect(() => {
-        if (!revealing) return;
+        if (!waiting) return;
         const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const timer = window.setTimeout(() => setTurned({ dealt, count: still ? dealt.length : count + 1 }), still ? 0 : TURN_MS);
+        const timer = window.setTimeout(() => setTurned({ dealt, count: still ? dealt.length : due + 1 }), still ? 0 : due ? TURN_MS : FIRST_TURN_MS);
         return () => window.clearTimeout(timer);
-    }, [dealt, count, revealing]);
-    return { cards: dealt.slice(0, count), revealing, finish: () => setTurned({ dealt, count: dealt.length }) };
+    }, [dealt, due, waiting]);
+    return { cards: dealt.slice(0, Math.max(0, count)), revealing: count < dealt.length, finish: () => setTurned({ dealt, count: dealt.length }) };
 }
 
 export function BattleTable({ chance, reveal: { cards, revealing, finish }, won, onLeave }: {

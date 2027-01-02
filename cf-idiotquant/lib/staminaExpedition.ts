@@ -1,3 +1,4 @@
+import { randomFrom } from "@/app/(screener)/screener/land/pixels";
 import { SWORD_POWERS } from "@/app/(screener)/screener/land/skills";
 
 export const STAMINA_RECOVERY_MS = 4 * 60 * 1000;
@@ -16,6 +17,7 @@ export type ExpeditionChoice = "safe" | "fight";
 export type BattleCard = "sword" | "skull";
 
 export const CARDS_DEALT = 3;
+export const BATTLE_START_LIMIT_MS = 60_000;
 const CARDS_TO_SETTLE = 2;
 
 const SWORD_UPGRADES = [
@@ -44,7 +46,6 @@ export const maxStamina = (level: number) => 29 + level;
 export const nextSwordUpgrade = (sword: number) => SWORD_UPGRADES[sword - 1] ?? null;
 export const isExpeditionLocation = (value: unknown): value is ExpeditionLocation =>
     typeof value === "string" && Object.hasOwn(LOCATIONS, value);
-export const isExpeditionChoice = (value: unknown): value is ExpeditionChoice => value === "safe" || value === "fight";
 
 export function expeditionWinChance(location: ExpeditionLocation, sword: number): number {
     const power = SWORD_POWERS[sword - 1] ?? SWORD_POWERS[0];
@@ -53,6 +54,14 @@ export function expeditionWinChance(location: ExpeditionLocation, sword: number)
 }
 
 export const swordCardChance = (winChance: number) => 100 * (.5 - Math.sin(Math.asin(1 - winChance / 50) / 3));
+
+export type BattleStart = { seed: string; startedAt: number };
+
+export function battleRolls({ seed, startedAt }: BattleStart) {
+    const hash = [...`${seed}:${startedAt}`].reduce((sum, char) => Math.imul(sum ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261);
+    const random = randomFrom(hash);
+    return Array.from({ length: CARDS_DEALT }, () => random() * 100);
+}
 
 export function dealCards(winChance: number, rolls: readonly number[]) {
     const chance = swordCardChance(winChance), cards: BattleCard[] = [];
@@ -78,14 +87,16 @@ export type StaminaExpeditionState = {
     nextSwordRate: number | null;
     dailyXp: number;
     dailyXpLimit: number;
+    seed: string;
     now: number;
 };
 
-export type StaminaExpeditionCommand = { id: string; location: ExpeditionLocation; choice: ExpeditionChoice };
+export type ExpeditionPlay = { location: ExpeditionLocation } & ({ choice: "safe" } | { choice: "fight" } & BattleStart);
+export type StaminaExpeditionCommand = { id: string } & ExpeditionPlay;
 export type StaminaUpgradeCommand = { id: string; expectedSword: number };
 
 export type StaminaResult =
-    | { kind: "expedition"; location: ExpeditionLocation; choice: ExpeditionChoice; won: boolean | null; cards?: BattleCard[]; gold: number; logs: number; xp: number; levelsGained: number }
+    | { kind: "expedition"; location: ExpeditionLocation; choice: ExpeditionChoice; won: boolean | null; gold: number; logs: number; xp: number; levelsGained: number }
     | { kind: "upgrade"; sword: number; cost: number }
     | { kind: "upgrade_failed"; sword: number; cost: number };
 

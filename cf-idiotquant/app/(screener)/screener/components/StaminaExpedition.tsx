@@ -53,7 +53,7 @@ export function StaminaLeft({ state }: { state: StaminaExpeditionState }) {
     return <>{hp} / {state.maxHp}</>;
 }
 
-export function StaminaExpedition({ state, result, error, loading, pending, fighting, reload, reveal, traveler, winner, location, onLocation, children }: Expedition & {
+export function StaminaExpedition({ state, result, error, loading, pending, dealt, reload, reveal, traveler, winner, location, onLocation, children }: Expedition & {
     reveal: CardReveal;
     traveler: Traveler;
     winner: Traveler;
@@ -74,7 +74,8 @@ export function StaminaExpedition({ state, result, error, loading, pending, figh
 
     const place = LOCATIONS[location], chance = expeditionWinChance(location, state.sword);
     const played = !pending && result !== earlier && result?.kind === 'expedition' && result.location === location ? result : undefined;
-    const outcome = reveal.revealing ? undefined : played, turn = played && reveal.revealing ? reveal.cards.length : 0;
+    const battling = !!dealt && (pending || !!played);
+    const outcome = reveal.revealing ? undefined : played, turn = battling && reveal.revealing ? reveal.cards.length : 0;
     const gold = state.gold - (reveal.revealing && result?.kind === 'expedition' ? result.gold : 0);
     const note = hp < place.cost ? t('lowHp', { cost: place.cost }) : place.logs > 0 ? t('loot', { count: place.logs }) : null;
 
@@ -86,7 +87,7 @@ export function StaminaExpedition({ state, result, error, loading, pending, figh
             <small>{wait > 0 ? t('recovery', { time: durationText(words, wait) }) : t('full')}</small>
             <small>{t('dailyXp', { xp: state.dailyXp, limit: state.dailyXpLimit })}</small>
         </div>
-        <div className={styles.field} data-place={location} data-fighting={pending || undefined} data-turn={turn ? reveal.cards[turn - 1] : undefined} data-result={outcome && (outcome.won === null ? 'safe' : outcome.won ? 'won' : 'lost')} style={{ '--foe': foeWidth(location) } as CSSProperties}>
+        <div className={styles.field} data-place={location} data-fighting={pending && !turn || undefined} data-turn={turn ? reveal.cards[turn - 1] : undefined} data-result={outcome && (outcome.won === null ? 'safe' : outcome.won ? 'won' : 'lost')} style={{ '--foe': foeWidth(location) } as CSSProperties}>
             <b>{t(`places.${location}`)}</b>
             <div key={`hero${turn}`} className={styles.fighter}><Hero {...traveler} /></div>
             {outcome?.won && <div className={`${styles.fighter} ${styles.winner}`}><Hero {...winner} /></div>}
@@ -101,7 +102,7 @@ export function StaminaExpedition({ state, result, error, loading, pending, figh
                 {outcome.levelsGained > 0 && <p>{t('levelUp', { level: state.level })}</p>}
             </div>}</div>
         </div>
-        {fighting || played?.cards ? <BattleTable chance={chance} reveal={reveal} won={outcome?.won ?? undefined} onLeave={() => setEarlier(result)} /> : <>
+        {battling ? <BattleTable chance={chance} reveal={reveal} won={outcome?.won ?? undefined} onLeave={() => setEarlier(result)} /> : <>
         <ul className={styles.places}>{locations.map(id => <li key={id}>
             <button type="button" aria-pressed={id === location} aria-label={t('destinationOption', { place: t(`places.${id}`), cost: LOCATIONS[id].cost })} data-far={hp < LOCATIONS[id].cost || undefined} disabled={pending} onClick={() => onLocation(id)}>
                 <img alt="" src={foeImage(id)} /><span>{t(`spots.${id}`)}</span><b>♥ {LOCATIONS[id].cost}</b>

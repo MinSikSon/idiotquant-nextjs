@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
-import { isExpeditionChoice, isExpeditionLocation } from "@/lib/staminaExpedition";
+import { isExpeditionLocation } from "@/lib/staminaExpedition";
 import { expeditionDatabase } from "@/lib/server/expedition";
 import { playStaminaExpedition, staminaExpeditionState, upgradeExpeditionSword } from "@/lib/server/staminaExpedition";
 import { errorText, requestLocale } from "@/lib/server/requestLocale";
@@ -20,14 +20,16 @@ async function handle(req: Request, method: "GET" | "POST") {
     try {
         if (method === "GET") return reply({ state: await staminaExpeditionState(db, userId) });
         const body = await req.json().catch(() => null) as {
-            action?: unknown; id?: unknown; location?: unknown; choice?: unknown; expectedSword?: unknown;
+            action?: unknown; id?: unknown; location?: unknown; choice?: unknown; expectedSword?: unknown; seed?: unknown; startedAt?: unknown;
         } | null;
         if (typeof body?.id !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(body.id)) {
             return reply({ error: t("expeditionUnavailable") }, 400);
         }
-        const { action, id, location, choice, expectedSword } = body;
-        const answer = action === "play" && isExpeditionLocation(location) && isExpeditionChoice(choice)
-            ? await playStaminaExpedition(db, userId, { id, location, choice })
+        const { action, id, location, choice, expectedSword, seed, startedAt } = body;
+        const play = choice === "safe" ? { choice } as const
+            : choice === "fight" && typeof seed === "string" && typeof startedAt === "number" && Number.isSafeInteger(startedAt) ? { choice, seed, startedAt } as const : null;
+        const answer = action === "play" && isExpeditionLocation(location) && play
+            ? await playStaminaExpedition(db, userId, { id, location, ...play })
             : action === "upgrade" && typeof expectedSword === "number" && Number.isInteger(expectedSword) && expectedSword >= 1 && expectedSword <= 20
                 ? await upgradeExpeditionSword(db, userId, { id, expectedSword })
                 : null;

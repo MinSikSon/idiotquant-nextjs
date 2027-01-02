@@ -3,16 +3,17 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { kstDay } from '@/lib/attendance';
 import { updateAttendance } from '@/components/attendance';
-import type { ExpeditionChoice, ExpeditionLocation, StaminaExpeditionState, StaminaResult } from '@/lib/staminaExpedition';
+import { battleRolls, dealCards, expeditionWinChance, type BattleCard, type ExpeditionChoice, type ExpeditionLocation, type ExpeditionPlay, type StaminaExpeditionState, type StaminaResult } from '@/lib/staminaExpedition';
 import { refreshForge } from './useForge';
 
-type Command = { action: 'play'; location: ExpeditionLocation; choice: ExpeditionChoice }
+type Command = { action: 'play' } & ExpeditionPlay
     | { action: 'upgrade'; expectedSword: number };
 type Answer = { state?: StaminaExpeditionState; result?: StaminaResult; error?: string };
-type View = Answer & { loading: boolean; pending: boolean };
+type View = Answer & { dealt?: readonly BattleCard[]; loading: boolean; pending: boolean };
 type Store = {
     view: View;
     listeners: Set<() => void>;
+    receivedAt: number;
     retry?: { command: Command; id: string };
 };
 
@@ -24,13 +25,14 @@ const emptyView = () => empty;
 function storeFor(userId: string) {
     let store = stores.get(userId);
     if (!store) {
-        store = { view: empty, listeners: new Set() };
+        store = { view: empty, listeners: new Set(), receivedAt: 0 };
         stores.set(userId, store);
     }
     return store;
 }
 
 function publish(store: Store, change: Partial<View>) {
+    if (change.state) store.receivedAt = performance.now();
     store.view = { ...store.view, ...change };
     for (const listener of store.listeners) listener();
 }
@@ -45,12 +47,21 @@ async function load(store: Store) {
         : { loading: false, error: 'unavailable' });
 }
 
+function prepare({ retry, view: { state }, receivedAt }: Store, location: ExpeditionLocation, choice: ExpeditionChoice): Command | null {
+    if (choice === 'safe') return { action: 'play', location, choice };
+    if (retry?.command.action === 'play' && retry.command.choice === 'fight' && retry.command.location === location) return retry.command;
+    return state ? { action: 'play', location, choice, seed: state.seed, startedAt: Math.round(state.now + performance.now() - receivedAt) } : null;
+}
+
+const deal = (command: Command, sword: number) => command.action === 'play' && command.choice === 'fight'
+    ? dealCards(expeditionWinChance(command.location, sword), battleRolls(command)).cards : undefined;
+
 async function submit(store: Store, userId: string, command: Command) {
     if (store.view.pending || store.view.loading) return;
     const sameCommand = JSON.stringify(store.retry?.command) === JSON.stringify(command);
     const id = sameCommand && store.retry ? store.retry.id : crypto.randomUUID();
     store.retry = { command, id };
-    publish(store, { pending: true, error: undefined, result: undefined });
+    publish(store, { pending: true, error: undefined, result: undefined, dealt: store.view.state && deal(command, store.view.state.sword) });
 
     const response = await fetch(path, {
         method: 'POST',
@@ -65,9 +76,9 @@ async function submit(store: Store, userId: string, command: Command) {
             updateAttendance(userId, answer.state.totalXp);
             if (command.action === 'upgrade' || (answer.result?.kind === 'expedition' && answer.result.logs > 0)) refreshForge(userId);
         }
-        publish(store, { ...answer, pending: false });
+        publish(store, { ...answer, pending: false, ...!answer.result && { dealt: undefined } });
     } else {
-        publish(store, { pending: false, error: 'unavailable' });
+        publish(store, { pending: false, dealt: undefined, error: 'unavailable' });
     }
 }
 
@@ -96,13 +107,13 @@ export function useStaminaExpedition(userId: string | undefined, enabled = true)
     const retry = store?.retry?.command;
     return {
         ...view,
-        fighting: view.pending && retry?.action === 'play' && retry.choice === 'fight',
         retryUpgrade: store && userId && retry?.action === 'upgrade' && !view.pending
             ? () => { void submit(store, userId, retry); }
             : undefined,
         reload: () => { if (store) void load(store); },
         play: (location: ExpeditionLocation, choice: ExpeditionChoice) => {
-            if (store && userId) void submit(store, userId, { action: 'play', location, choice });
+            const command = store && prepare(store, location, choice);
+            if (store && userId && command) void submit(store, userId, command);
         },
         upgrade: (expectedSword: number) => {
             if (store && userId) void submit(store, userId, { action: 'upgrade', expectedSword });

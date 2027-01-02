@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
-import { LOCATIONS, STAMINA_RECOVERY_MS, dealCards, swordCardChance, type ExpeditionLocation } from "@/lib/staminaExpedition";
+import { LOCATIONS, STAMINA_RECOVERY_MS, battleRolls, dealCards, expeditionWinChance, swordCardChance, type ExpeditionLocation } from "@/lib/staminaExpedition";
 import { foePicture } from "@/app/(screener)/screener/land/foes";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
 import { playStaminaExpedition, staminaExpeditionState, upgradeExpeditionSword } from "@/lib/server/staminaExpedition";
@@ -268,23 +268,51 @@ test("칼이나 해골이 먼저 두 장 나오면 남은 카드는 뒤집지 �
     assert.deepEqual(dealCards(50, [0, 99, 99]), { cards: ["sword", "skull", "skull"], won: false });
 });
 
-test("전투 카드와 보상은 같은 요청을 다시 보내도 처음 결과 그대로다", async () => {
+const battleStart = (seed: string, winning: boolean, location: ExpeditionLocation) => {
+    const startedAt = Array.from({ length: 1000 }, (_, offset) => start + offset)
+        .find(at => dealCards(expeditionWinChance(location, 1), battleRolls({ seed, startedAt: at })).won === winning);
+    assert(startedAt !== undefined);
+    return { seed, startedAt };
+};
+
+test("시드와 시작 시각이 같으면 카드도 같고, 시각이 달라지면 적힌 승률대로 이긴다", () => {
+    const seed = "4f0f5d0e-7f1e-4d53-9a4c-1f0b6a3f2c11";
+    assert.deepEqual(battleRolls({ seed, startedAt: start }), battleRolls({ seed, startedAt: start }));
+    const battles = 20_000;
+    for (const winChance of [5, 42, 70, 95]) {
+        const wins = Array.from({ length: battles }, (_, index) => dealCards(winChance, battleRolls({ seed, startedAt: start + index * 137 })).won).filter(Boolean).length;
+        assert.ok(Math.abs(wins / battles * 100 - winChance) < 1.5, `${winChance}% → ${wins / battles * 100}%`);
+    }
+});
+
+test("서버는 앱과 같은 카드로 승패를 저장하고, 쓴 시드로는 다시 싸울 수 없다", async () => {
     const { db } = expeditionDatabase();
-    const command = { id: "fight", location: "forest", choice: "fight" } as const;
-    const first = await playStaminaExpedition(db, user, command, start, [0, 99, 0]);
-    const replay = await playStaminaExpedition(db, user, command, start, [99, 99, 99]);
+    const { seed } = await staminaExpeditionState(db, user, start);
+    const command = { id: "fight", location: "forest", choice: "fight", ...battleStart(seed, true, "forest") } as const;
+    const first = await playStaminaExpedition(db, user, command, start);
+    const replay = await playStaminaExpedition(db, user, command, start);
     assert("result" in first && first.result.kind === "expedition" && "result" in replay);
-    assert.deepEqual(first.result.cards, ["sword", "skull", "sword"]);
     assert.equal(first.result.won, true);
     assert.deepEqual(replay.result, first.result);
     assert.equal(replay.state.gold, 10);
+    assert.notEqual(first.state.seed, seed);
 
-    const lost = await playStaminaExpedition(db, user, { ...command, id: "lost" }, start, [99, 99, 0]);
+    const reused = await playStaminaExpedition(db, user, { ...command, id: "reused" }, start);
+    assert.equal("error" in reused && reused.error, "busy");
+    assert.equal(reused.state.hp, first.state.hp);
+
+    const lost = await playStaminaExpedition(db, user, { ...command, id: "lost", ...battleStart(first.state.seed, false, "forest") }, start);
     assert("result" in lost && lost.result.kind === "expedition");
     assert.equal(lost.result.won, false);
     assert.equal(lost.state.gold, 12);
+});
 
-    const safe = await playStaminaExpedition(db, user, { ...command, id: "safe", choice: "safe" }, start);
-    assert("result" in safe && safe.result.kind === "expedition");
-    assert.equal(safe.result.cards, undefined);
+test("서버 시각과 1분 넘게 차이 나는 시작 시각으로는 싸울 수 없다", async () => {
+    const { db } = expeditionDatabase();
+    const { seed } = await staminaExpeditionState(db, user, start);
+    for (const startedAt of [start - 60_001, start + 60_001]) {
+        const late = await playStaminaExpedition(db, user, { id: `at-${startedAt}`, location: "forest", choice: "fight", seed, startedAt }, start);
+        assert.equal("error" in late && late.error, "busy");
+        assert.equal(late.state.hp, 30);
+    }
 });

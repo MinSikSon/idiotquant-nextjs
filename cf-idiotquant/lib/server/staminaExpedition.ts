@@ -1,7 +1,7 @@
 import { attendanceLevel, kstDay, MAX_LEVEL } from "@/lib/attendance";
 import { heroSword } from "@/app/(screener)/screener/land/skills";
 import {
-    CARDS_DEALT, EXPEDITION_DAILY_XP, LOCATIONS, STAMINA_RECOVERY_MS, dealCards, expeditionWinChance, maxStamina, nextSwordUpgrade,
+    BATTLE_START_LIMIT_MS, EXPEDITION_DAILY_XP, LOCATIONS, STAMINA_RECOVERY_MS, battleRolls, dealCards, expeditionWinChance, maxStamina, nextSwordUpgrade,
     type StaminaExpeditionCommand, type StaminaExpeditionState, type StaminaMutation, type StaminaResult, type StaminaUpgradeCommand,
 } from "@/lib/staminaExpedition";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
@@ -98,7 +98,7 @@ function snapshot(profile: Profile, requestedAt: number): Snapshot {
             level, xp, need, totalXp: profile.total_xp, hp, maxHp, now, gold: profile.gold, sword: profile.sword,
             nextRecoveryAt: hp === maxHp ? null : recoveredAt + STAMINA_RECOVERY_MS,
             nextSwordCost: upgrade?.cost ?? null, nextSwordRate: upgrade?.rate ?? null,
-            dailyXp, dailyXpLimit: EXPEDITION_DAILY_XP,
+            dailyXp, dailyXpLimit: EXPEDITION_DAILY_XP, seed: profile.write_token,
         },
     };
 }
@@ -108,7 +108,7 @@ export async function staminaExpeditionState(db: ExpeditionDatabase, userId: str
 }
 
 type Action =
-    | ({ kind: "expedition"; rolls: readonly number[] } & StaminaExpeditionCommand)
+    | ({ kind: "expedition" } & StaminaExpeditionCommand)
     | ({ kind: "upgrade"; roll: number } & StaminaUpgradeCommand);
 type MutationError = Extract<StaminaMutation, { error: string }>["error"];
 type Update = { result: StaminaResult; hp: number; gold: number; sword: number; xp: number; level: number };
@@ -127,15 +127,15 @@ function calculate(action: Action, state: StaminaExpeditionState): Update | Muta
     }
     const location = LOCATIONS[action.location];
     if (state.hp < location.cost) return "stamina";
-    const battle = action.choice === "fight" ? dealCards(expeditionWinChance(action.location, state.sword), action.rolls) : null;
-    const won = battle?.won ?? null;
+    if (action.choice === "fight" && (action.seed !== state.seed || Math.abs(state.now - action.startedAt) > BATTLE_START_LIMIT_MS)) return "busy";
+    const won = action.choice === "fight" ? dealCards(expeditionWinChance(action.location, state.sword), battleRolls(action)).won : null;
     const gold = won === null ? location.safeGold : won ? location.winGold : location.loseGold;
     const logs = won === false ? 0 : location.logs;
     const xp = state.level === MAX_LEVEL ? 0 : Math.min(location.xp, EXPEDITION_DAILY_XP - state.dailyXp);
     const { level } = attendanceLevel(state.totalXp + xp);
     const hp = level > state.level ? maxStamina(level) : state.hp - location.cost;
     return {
-        result: { kind: "expedition", location: action.location, choice: action.choice, won, ...battle && { cards: battle.cards }, gold, logs, xp, levelsGained: level - state.level },
+        result: { kind: "expedition", location: action.location, choice: action.choice, won, gold, logs, xp, levelsGained: level - state.level },
         hp, gold: state.gold + gold, sword: state.sword, xp, level,
     };
 }
@@ -202,8 +202,8 @@ async function mutate(db: ExpeditionDatabase, userId: string, action: Action, no
     return { state: snapshot(profile, now).state, error: "busy" };
 }
 
-export const playStaminaExpedition = (db: ExpeditionDatabase, userId: string, command: StaminaExpeditionCommand, now = Date.now(), rolls = Array.from({ length: CARDS_DEALT }, () => Math.random() * 100)) =>
-    mutate(db, userId, { ...command, kind: "expedition", rolls }, now);
+export const playStaminaExpedition = (db: ExpeditionDatabase, userId: string, command: StaminaExpeditionCommand, now = Date.now()) =>
+    mutate(db, userId, { ...command, kind: "expedition" }, now);
 
 export const upgradeExpeditionSword = (db: ExpeditionDatabase, userId: string, command: StaminaUpgradeCommand, now = Date.now(), roll = Math.random() * 100) =>
     mutate(db, userId, { ...command, kind: "upgrade", roll }, now);
