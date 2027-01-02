@@ -1,8 +1,9 @@
 import { attendanceLevel, kstDay, MAX_LEVEL } from "@/lib/attendance";
+import { GEARS, isPlus } from "@/app/(screener)/screener/land/forge";
 import { heroSword } from "@/app/(screener)/screener/land/skills";
 import {
-    CLOCK_TOLERANCE_MS, EXPEDITION_DAILY_XP, LOCATIONS, STAMINA_RECOVERY_MS, exploreDungeon, maxStamina, nextSwordUpgrade,
-    type DungeonRun, type StaminaExpeditionCommand, type StaminaExpeditionState, type StaminaMutation, type StaminaResult, type StaminaUpgradeCommand,
+    CLOCK_TOLERANCE_MS, EXPEDITION_DAILY_XP, GEAR_LOSS_CHANCE, LOCATIONS, STAMINA_RECOVERY_MS, exploreDungeon, maxStamina, nextSwordUpgrade,
+    type DungeonRun, type GearLoss, type StaminaExpeditionCommand, type StaminaExpeditionState, type StaminaMutation, type StaminaResult, type StaminaUpgradeCommand,
 } from "@/lib/staminaExpedition";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
 
@@ -107,8 +108,9 @@ export async function staminaExpeditionState(db: ExpeditionDatabase, userId: str
     return snapshot(await loadProfile(db, userId, now), now).state;
 }
 
+type GearRolls = readonly [lost: number, gear: number];
 type Action =
-    | ({ kind: "expedition" } & StaminaExpeditionCommand)
+    | ({ kind: "expedition"; gearRolls: GearRolls } & StaminaExpeditionCommand)
     | ({ kind: "upgrade"; roll: number } & StaminaUpgradeCommand);
 type MutationError = Extract<StaminaMutation, { error: string }>["error"];
 type Update = { result: StaminaResult; hp: number; gold: number; sword: number; xp: number; level: number };
@@ -116,7 +118,7 @@ type Update = { result: StaminaResult; hp: number; gold: number; sword: number; 
 const isCurrentRun = ({ seed, starts }: DungeonRun, state: StaminaExpeditionState, seededAt: number) =>
     seed === state.seed && starts[0] >= seededAt - CLOCK_TOLERANCE_MS && starts[starts.length - 1] <= state.now + CLOCK_TOLERANCE_MS;
 
-function calculate(action: Action, state: StaminaExpeditionState, seededAt: number): Update | MutationError {
+function calculate(action: Action, state: StaminaExpeditionState, profile: Profile): Update | MutationError {
     if (action.kind === "upgrade") {
         const { nextSwordCost: cost, nextSwordRate: rate } = state;
         if (state.sword !== action.expectedSword || cost === null || rate === null) return "sword_changed";
@@ -130,18 +132,33 @@ function calculate(action: Action, state: StaminaExpeditionState, seededAt: numb
     }
     const location = LOCATIONS[action.location];
     const run = action.choice === "fight" ? exploreDungeon(action, state.sword) : null;
-    if (action.choice === "fight" && !(run?.connected && isCurrentRun(action, state, seededAt))) return "busy";
-    if (state.hp < (run?.hpNeeded ?? location.cost)) return "stamina";
-    const won = run && !run.lost, cleared = run?.cleared ?? 0;
+    if (action.choice === "fight" && !(run?.connected && isCurrentRun(action, state, profile.updated_at))) return "busy";
+    const ready = action.choice === "fight"
+        ? action.hp > 0 && action.hp <= snapshot(profile, action.starts[0]).state.hp
+        : state.hp >= location.cost;
+    if (!ready) return "stamina";
+    const won = run && !run.lost, cleared = run?.cleared ?? 0, fallen = !!run?.fallen;
     const gold = run?.gold ?? location.safeGold;
     const logs = won === false ? 0 : location.logs;
     const xp = state.level === MAX_LEVEL ? 0 : Math.min(location.xp, EXPEDITION_DAILY_XP - state.dailyXp);
     const { level } = attendanceLevel(state.totalXp + xp);
-    const hp = level > state.level ? maxStamina(level) : Math.max(0, state.hp - (run?.damage ?? location.cost));
+    const hp = level > state.level ? maxStamina(level) : fallen ? 0 : Math.max(0, state.hp - (run?.damage ?? location.cost));
     return {
-        result: { kind: "expedition", location: action.location, choice: action.choice, won, cleared, gold, logs, xp, levelsGained: level - state.level },
+        result: { kind: "expedition", location: action.location, choice: action.choice, won, cleared, fallen, gearLoss: null, gold, logs, xp, levelsGained: level - state.level },
         hp, gold: state.gold + gold, sword: state.sword, xp, level,
     };
+}
+
+async function loseGear(db: ExpeditionDatabase, userId: string, [lost, pick]: GearRolls): Promise<GearLoss | null> {
+    if (lost >= GEAR_LOSS_CHANCE) return null;
+    const rows = await db.prepare("SELECT gear, plus FROM screener_forge_gear WHERE user_id = ? AND plus > 0 ORDER BY gear").bind(userId).all<GearLoss>()
+        .catch(failure => {
+            if (!/no such table/i.test(String(failure))) throw failure;
+            return { results: [] };
+        });
+    const gears = (rows.results ?? []).filter(({ gear, plus }) => GEARS.includes(gear) && isPlus(plus));
+    const chosen = gears[Math.floor(pick * gears.length)];
+    return chosen ? { gear: chosen.gear, plus: chosen.plus - 1 } : null;
 }
 
 async function readReceipt(db: ExpeditionDatabase, userId: string, id: string): Promise<StaminaResult | null> {
@@ -169,12 +186,14 @@ async function mutate(db: ExpeditionDatabase, userId: string, action: Action, no
             const latest = await staminaExpeditionState(db, userId, now);
             return matchesResult(action, receipt) ? { state: latest, result: receipt } : { state: latest, error: "request_conflict" };
         }
-        const update = calculate(action, state, profile.updated_at);
+        const update = calculate(action, state, profile);
         if (typeof update === "string") return { state, error: update };
 
+        const gearLoss = action.kind === "expedition" && update.result.kind === "expedition" && update.result.fallen ? await loseGear(db, userId, action.gearRolls) : null;
+        const result: StaminaResult = update.result.kind === "expedition" ? { ...update.result, gearLoss } : update.result;
         const token = crypto.randomUUID();
         const recovery = update.hp === maxStamina(update.level) ? state.now : current.recoveredAt;
-        const serializedResult = JSON.stringify(update.result);
+        const serializedResult = JSON.stringify(result);
         const logs = update.result.kind === "expedition" ? update.result.logs : 0;
         const materials = logs > 0 ? [
             db.prepare(FORGE_MATERIALS_TABLE),
@@ -182,15 +201,21 @@ async function mutate(db: ExpeditionDatabase, userId: string, action: Action, no
                 SELECT user_id, 'log', ? FROM stamina_expedition_profiles WHERE user_id = ? AND write_token = ?
                 ON CONFLICT (user_id, material) DO UPDATE SET count = count + excluded.count`).bind(logs, userId, token),
         ] : [];
+        const gearChange = gearLoss ? [
+            db.prepare(`UPDATE screener_forge_gear SET plus = ?, stamp = ? WHERE user_id = ? AND gear = ?
+                AND EXISTS (SELECT 1 FROM stamina_expedition_profiles WHERE user_id = ? AND write_token = ?)`)
+                .bind(gearLoss.plus, token, userId, gearLoss.gear, userId, token),
+        ] : [];
         const [applied] = await db.batch([
             db.prepare(`UPDATE stamina_expedition_profiles
                 SET hp = ?, recovered_at = ?, updated_at = ?, account_level = ?, gold = ?, sword = ?, xp_day = ?, daily_xp = ?, write_token = ?
                 WHERE user_id = ? AND write_token = ?
                   AND COALESCE((SELECT xp FROM user_attendance WHERE user_id = ?), 0) = ?
                   AND NOT EXISTS (SELECT 1 FROM stamina_expedition_receipts WHERE user_id = ? AND request_id = ?)
+                  ${gearLoss ? "AND EXISTS (SELECT 1 FROM screener_forge_gear WHERE user_id = ? AND gear = ? AND plus = ?)" : ""}
                 RETURNING user_id`)
                 .bind(update.hp, recovery, state.now, update.level, update.gold, update.sword, day, state.dailyXp + update.xp, token,
-                    userId, profile.write_token, userId, profile.total_xp, userId, action.id),
+                    userId, profile.write_token, userId, profile.total_xp, userId, action.id, ...gearLoss ? [userId, gearLoss.gear, gearLoss.plus + 1] : []),
             db.prepare(`INSERT INTO stamina_expedition_receipts (user_id, request_id, result)
                 SELECT user_id, ?, ? FROM stamina_expedition_profiles WHERE user_id = ? AND write_token = ?`)
                 .bind(action.id, serializedResult, userId, token),
@@ -199,15 +224,16 @@ async function mutate(db: ExpeditionDatabase, userId: string, action: Action, no
                 ON CONFLICT (user_id) DO UPDATE SET xp = xp + excluded.xp`)
                 .bind(update.xp, userId, token, update.xp),
             ...materials,
+            ...gearChange,
         ]);
         profile = (await readProfile(db, userId)) ?? profile;
-        if (applied.results?.length) return { state: snapshot(profile, now).state, result: update.result };
+        if (applied.results?.length) return { state: snapshot(profile, now).state, result };
     }
     return { state: snapshot(profile, now).state, error: "busy" };
 }
 
-export const playStaminaExpedition = (db: ExpeditionDatabase, userId: string, command: StaminaExpeditionCommand, now = Date.now()) =>
-    mutate(db, userId, { ...command, kind: "expedition" }, now);
+export const playStaminaExpedition = (db: ExpeditionDatabase, userId: string, command: StaminaExpeditionCommand, now = Date.now(), gearRolls: GearRolls = [Math.random(), Math.random()]) =>
+    mutate(db, userId, { ...command, kind: "expedition", gearRolls }, now);
 
 export const upgradeExpeditionSword = (db: ExpeditionDatabase, userId: string, command: StaminaUpgradeCommand, now = Date.now(), roll = Math.random() * 100) =>
     mutate(db, userId, { ...command, kind: "upgrade", roll }, now);

@@ -1,5 +1,5 @@
 import { randomFrom } from "@/app/(screener)/screener/land/pixels";
-import { SWORD_POWERS } from "@/app/(screener)/screener/land/skills";
+import { SWORD_POWERS, type HeroSkillId } from "@/app/(screener)/screener/land/skills";
 
 export const STAMINA_RECOVERY_MS = 4 * 60 * 1000;
 export const EXPEDITION_DAILY_XP = 10;
@@ -22,6 +22,8 @@ export const FLOORS = [0, 1, 2, 3] as const;
 export const BOSS_FLOOR = 3;
 const FLOOR_POWERS = [.6, .8, 1, 1.4] as const;
 const CARDS_TO_SETTLE = 2;
+const DAMAGE_SPREAD = .5;
+export const GEAR_LOSS_CHANCE = .3;
 
 const SWORD_UPGRADES = [
     { cost: 20, rate: 95 },
@@ -65,7 +67,8 @@ export type BattleStart = { seed: string; startedAt: number };
 export function battleRolls({ seed, startedAt }: BattleStart) {
     const hash = [...`${seed}:${startedAt}`].reduce((sum, char) => Math.imul(sum ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261);
     const random = randomFrom(hash);
-    return Array.from({ length: CARDS_DEALT }, () => random() * 100);
+    const cards = Array.from({ length: CARDS_DEALT }, () => random() * 100);
+    return { cards, damages: Array.from({ length: CARDS_DEALT }, () => random()) };
 }
 
 export function dealCards(winChance: number, rolls: readonly number[]) {
@@ -78,24 +81,42 @@ export function dealCards(winChance: number, rolls: readonly number[]) {
     return { cards, won: count("sword") === CARDS_TO_SETTLE };
 }
 
-export type DungeonRun = { location: ExpeditionLocation; seed: string; starts: readonly number[] };
+export const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
 
-export const floorsGold = (location: ExpeditionLocation, cleared: number) => LOCATIONS[location].floorGold.slice(0, cleared).reduce<number>((sum, gold) => sum + gold, 0);
+export type DungeonRun = { location: ExpeditionLocation; seed: string; hp: number; starts: readonly number[] };
+
+export const floorsGold = (location: ExpeditionLocation, cleared: number) => sum(LOCATIONS[location].floorGold.slice(0, cleared));
 export const goldAfterLoss = (gold: number) => Math.floor(gold * 3 / 10);
-export const hitDamage = (location: ExpeditionLocation, cards: readonly BattleCard[]) => LOCATIONS[location].hit * cards.filter(card => card === "skull").length;
 
-export function exploreDungeon({ location, seed, starts }: DungeonRun, sword: number) {
-    const battles = starts.map((startedAt, floor) => dealCards(floorWinChance(location, floor as Floor, sword), battleRolls({ seed, startedAt })));
-    const cleared = battles.filter(battle => battle.won).length, lost = cleared < battles.length;
-    const cards = battles[battles.length - 1].cards;
-    const damage = battles.reduce((sum, battle) => sum + hitDamage(location, battle.cards), 0);
+export function damageRange(location: ExpeditionLocation): readonly [number, number] {
+    const { hit } = LOCATIONS[location];
+    return [Math.round(hit * (1 - DAMAGE_SPREAD)), Math.round(hit * (1 + DAMAGE_SPREAD))];
+}
+
+export function fightFloor(location: ExpeditionLocation, floor: Floor, sword: number, hp: number, start: BattleStart) {
+    const rolls = battleRolls(start), { cards, won } = dealCards(floorWinChance(location, floor, sword), rolls.cards);
+    const [least, most] = damageRange(location);
+    const hits = cards.map((card, index) => card === "skull" ? least + Math.floor(rolls.damages[index] * (most - least + 1)) : 0);
+    const last = hits.findIndex((_, index) => sum(hits.slice(0, index + 1)) >= hp), fallen = last >= 0;
+    return fallen ? { cards: cards.slice(0, last + 1), hits: hits.slice(0, last + 1), won: false, fallen } : { cards, hits, won, fallen };
+}
+
+export function exploreDungeon({ location, seed, hp, starts }: DungeonRun, sword: number) {
+    const battles: (ReturnType<typeof fightFloor> & { hp: number })[] = [];
+    let left = hp;
+    for (const [floor, startedAt] of starts.entries()) {
+        const battle = fightFloor(location, floor as Floor, sword, left, { seed, startedAt });
+        battles.push({ ...battle, hp: left });
+        left = Math.max(0, left - sum(battle.hits));
+    }
+    const battle = battles[battles.length - 1];
+    const cleared = battles.filter(({ won }) => won).length, lost = cleared < battles.length;
     const gold = floorsGold(location, cleared);
     return {
-        cards, cleared, lost, damage,
+        battle, cleared, lost, fallen: battle.fallen, hp: left, damage: hp - left,
         over: lost || starts.length === FLOORS.length,
-        gold: lost ? goldAfterLoss(gold) : gold,
-        hpNeeded: damage - hitDamage(location, cards) + LOCATIONS[location].hit,
-        connected: battles.slice(0, -1).every(battle => battle.won) && starts.every((startedAt, floor) => floor === 0 || startedAt > starts[floor - 1]),
+        gold: battle.fallen ? 0 : lost ? goldAfterLoss(gold) : gold,
+        connected: battles.slice(0, -1).every(({ won }) => won) && starts.every((startedAt, floor) => floor === 0 || startedAt > starts[floor - 1]),
     };
 }
 
@@ -117,12 +138,18 @@ export type StaminaExpeditionState = {
     now: number;
 };
 
+export function staminaAt({ hp, maxHp, nextRecoveryAt }: StaminaExpeditionState, time: number): number {
+    const healed = nextRecoveryAt === null ? 0 : Math.max(0, Math.floor((time - nextRecoveryAt) / STAMINA_RECOVERY_MS) + 1);
+    return Math.min(maxHp, hp + healed);
+}
+
+export type GearLoss = { gear: HeroSkillId; plus: number };
 export type ExpeditionPlay = { choice: "safe"; location: ExpeditionLocation } | { choice: "fight" } & DungeonRun;
 export type StaminaExpeditionCommand = { id: string } & ExpeditionPlay;
 export type StaminaUpgradeCommand = { id: string; expectedSword: number };
 
 export type StaminaResult =
-    | { kind: "expedition"; location: ExpeditionLocation; choice: ExpeditionChoice; won: boolean | null; cleared: number; gold: number; logs: number; xp: number; levelsGained: number }
+    | { kind: "expedition"; location: ExpeditionLocation; choice: ExpeditionChoice; won: boolean | null; cleared: number; fallen: boolean; gearLoss: GearLoss | null; gold: number; logs: number; xp: number; levelsGained: number }
     | { kind: "upgrade"; sword: number; cost: number }
     | { kind: "upgrade_failed"; sword: number; cost: number };
 

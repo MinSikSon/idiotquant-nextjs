@@ -7450,9 +7450,7 @@
       "recovery": "+1 stamina in {time}",
       "full": "Stamina is full.",
       "dailyXp": "XP today {xp} / {limit}",
-      "destinationOption": "{place} · −{hp} stamina per hit",
-      "lowHp": "You need {hp} stamina to enter.",
-      "safe": "Scout",
+      "safe": "Grab stones",
       "odds": "Win chance",
       "safeResult": "Scouted safely",
       "won": "You won!",
@@ -7482,12 +7480,11 @@
       },
       "short": "Stamina",
       "cards": {
-        "leave": "Choose a place",
         "skip": "Show the result now",
         "back": "Card not turned yet",
         "sword": "Sword, hit",
         "skull": "Skull, struck back",
-        "hit": "−{hp} stamina per skull"
+        "warning": "Skulls hurt you"
       },
       "foes": {
         "forest": {
@@ -7535,10 +7532,8 @@
         "2": "Floor 3",
         "3": "Boss"
       },
-      "enter": "Enter",
-      "goDeeper": "{floor}",
-      "fightBoss": "Fight boss",
-      "leave": "Leave",
+      "fightBoss": "Fight the boss",
+      "leave": "Leave here",
       "left": "You got out safely",
       "bossWon": "Boss defeated!",
       "unhurt": "Won without a scratch!",
@@ -7549,8 +7544,21 @@
       "keepAfterLoss": "{count, plural, =0 {Lose and keep nothing} other {Lose and keep only #}}",
       "notSaved": "The result is not saved yet.",
       "saveAgain": "Save again",
-      "rule": "Two swords win. Each skull costs {hp} stamina.",
-      "recoverLater": "Recovers after you leave."
+      "rule": "No one knows how hard a skull hits. At 0 stamina you collapse, lose every whetstone, and your gear may weaken.",
+      "recoverLater": "Recovers after you leave.",
+      "needHp": "Needs {hp} stamina",
+      "noHp": "No stamina left",
+      "keepGold": "Keep {count}",
+      "elsewhere": "Go elsewhere",
+      "choosePlace": "Choose a place",
+      "fightFloor": "Fight {floor}",
+      "fightAgain": "Fight again",
+      "fromFirstFloor": "From floor 1",
+      "winChance": "{chance}% to win",
+      "fighting": "Fighting",
+      "turningCards": "Turning cards",
+      "fallen": "You collapsed…",
+      "lostGold": "Lost {count, plural, one {# whetstone} other {# whetstones}}"
     },
     "isle": {
       "title": "KOSPI Island",

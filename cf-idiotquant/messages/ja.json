@@ -7450,9 +7450,7 @@
       "recovery": "{time}後に体力が1回復",
       "full": "体力は満タンです。",
       "dailyXp": "今日の経験 {xp} / {limit}",
-      "destinationOption": "{place} · 当たると体力 −{hp}",
-      "lowHp": "入るには体力が{hp}必要です。",
-      "safe": "安全探索",
+      "safe": "砥石だけ拾う",
       "odds": "勝率",
       "safeResult": "無事に探索しました",
       "won": "勝ちました！",
@@ -7482,12 +7480,11 @@
       },
       "short": "体力",
       "cards": {
-        "leave": "行き先を選ぶ",
         "skip": "結果をすぐ見る",
         "back": "まだめくっていないカード",
         "sword": "剣、命中",
         "skull": "どくろ、反撃された",
-        "hit": "どくろ1枚で体力 −{hp}"
+        "warning": "どくろが出ると傷つきます"
       },
       "foes": {
         "forest": {
@@ -7535,10 +7532,8 @@
         "2": "3階",
         "3": "ボス"
       },
-      "enter": "入る",
-      "goDeeper": "{floor}へ",
-      "fightBoss": "ボスに挑む",
-      "leave": "出る",
+      "fightBoss": "ボスと戦う",
+      "leave": "ここで出る",
       "left": "無事に出てきました",
       "bossWon": "ボスを倒しました！",
       "unhurt": "無傷で勝ちました！",
@@ -7549,8 +7544,21 @@
       "keepAfterLoss": "負けると{count, plural, =0 {すべて失います} other {#個だけ残ります}}",
       "notSaved": "結果をまだ保存できていません。",
       "saveAgain": "もう一度保存",
-      "rule": "剣が2枚で勝ち、どくろ1枚で体力が{hp}減ります。",
-      "recoverLater": "ダンジョンを出ると回復します。"
+      "rule": "どくろでどれだけ傷つくかはわかりません。体力が0になると倒れて砥石をすべて失い、装備が弱くなることもあります。",
+      "recoverLater": "ダンジョンを出ると回復します。",
+      "needHp": "体力{hp}必要",
+      "noHp": "体力切れ",
+      "keepGold": "{count}個もらう",
+      "elsewhere": "ほかへ行く",
+      "choosePlace": "行き先を選ぶ",
+      "fightFloor": "{floor}で戦う",
+      "fightAgain": "もう一度戦う",
+      "fromFirstFloor": "1階からやり直す",
+      "winChance": "勝つ確率 {chance}%",
+      "fighting": "戦闘中",
+      "turningCards": "カードをめくり中",
+      "fallen": "倒れました…",
+      "lostGold": "集めた砥石{count}個を失いました"
     },
     "isle": {
       "title": "KOSPI島",

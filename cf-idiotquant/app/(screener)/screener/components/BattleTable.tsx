@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { CARDS_DEALT, LOCATIONS, type BattleCard, type ExpeditionLocation } from '@/lib/staminaExpedition';
+import { CARDS_DEALT, type BattleCard } from '@/lib/staminaExpedition';
 import { cardImage } from '../land/images';
 import styles from './battle.module.css';
 
@@ -10,7 +10,7 @@ const FIRST_TURN_MS = 400;
 const TURN_MS = 1000;
 const NO_CARDS: readonly BattleCard[] = [];
 
-export type CardReveal = { cards: readonly BattleCard[]; hidden: readonly BattleCard[]; revealing: boolean; finish: () => void };
+export type CardReveal = { cards: readonly BattleCard[]; revealing: boolean; finish: () => void };
 
 export function useCardReveal(dealt: readonly BattleCard[] = NO_CARDS, saved: boolean): CardReveal {
     const [turned, setTurned] = useState({ dealt, count: 0 });
@@ -22,20 +22,18 @@ export function useCardReveal(dealt: readonly BattleCard[] = NO_CARDS, saved: bo
         const timer = window.setTimeout(() => setTurned({ dealt, count: still ? dealt.length : due + 1 }), still ? 0 : due ? TURN_MS : FIRST_TURN_MS);
         return () => window.clearTimeout(timer);
     }, [dealt, due, waiting]);
-    return { cards: dealt.slice(0, Math.max(0, count)), hidden: dealt.slice(Math.max(0, count)), revealing: count < dealt.length, finish: () => setTurned({ dealt, count: dealt.length }) };
+    return { cards: dealt.slice(0, Math.max(0, count)), revealing: count < dealt.length, finish: () => setTurned({ dealt, count: dealt.length }) };
 }
 
-export function BattleTable({ location, chance, reveal: { cards, revealing, finish }, won, onLeave }: {
-    location: ExpeditionLocation;
+export function BattleTable({ chance, reveal: { cards, revealing, finish }, won }: {
     chance: number;
     reveal: CardReveal;
     won: boolean | undefined;
-    onLeave: () => void;
 }) {
     const t = useTranslations('expedition.stamina');
     return <div className={styles.table} data-won={won || undefined}>
         <div className={styles.felt}>
-            <p><strong>{t('odds')} {chance}%</strong>{won === undefined ? <span>{t('cards.hit', { hp: LOCATIONS[location].hit })}</span> : <button type="button" onClick={onLeave}>{t('cards.leave')}</button>}</p>
+            <p><strong>{t('odds')} {chance}%</strong><span>{t('cards.warning')}</span></p>
             <ol>{Array.from({ length: CARDS_DEALT }, (_, index) => {
                 const card = cards[index];
                 return <li key={index} data-card={card}>
