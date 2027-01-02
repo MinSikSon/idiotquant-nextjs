@@ -37,3 +37,16 @@ test("술사의 긴 머리는 갑옷을 입어도 맨몸과 같은 자리에 보
         for (const [spot, color] of hair) assert.equal(shown({ per: 9, mktcap: 9, liquid: 9 }).get(spot), color, `${facing} ${spot}`);
     }
 });
+
+test("비스듬히 서면 모자 끝과 깃털이 바라보는 반대쪽으로 향한다", () => {
+    for (const plus of [2, 4] as const) {
+        const tip = (facing: Facing) => {
+            const { pixels } = gearedPicture("rookie", { pbr: plus }, facing), top = Math.min(...pixels.map(({ y }) => y));
+            const middle = (row: number[]) => (Math.min(...row) + Math.max(...row)) / 2;
+            return middle(pixels.filter(({ y }) => y === top).map(({ x }) => x)) - middle(pixels.filter(({ y }) => y === 16).map(({ x }) => x));
+        };
+        assert.ok(tip("S") > 0, `+${plus} S`);
+        assert.ok(tip("SE") < 0, `+${plus} SE`);
+        assert.ok(tip("SW") > 0, `+${plus} SW`);
+    }
+});
